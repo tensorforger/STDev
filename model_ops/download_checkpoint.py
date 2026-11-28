@@ -3,8 +3,10 @@ Downloads the newest checkpoint of one or more runs (pretraining, distillation, 
 checkpoints bucket and converts each to a ComfyUI ready safetensors file (EMA or raw weights plus model config
 and architecture metadata).
 
-Usage: python model_ops/download_checkpoint.py [--run wan_pretrain_v1 wan_distill_v1 wan_small_s20m flux_pretrain_v1 ...]
-       [--weights ema|raw] [--output-dir DIR]
+Persistent buffers (H3 translator: linear base, residual statistics) are stored next to the weights.
+
+Usage: python model_ops/download_checkpoint.py [--run wan_pretrain_v1 wan_distill_v1 wan_small_s20m flux_pretrain_v1
+       h3_translator_v1 h3_distill_v1 ...] [--weights ema|raw] [--output-dir DIR]
 """
 
 import argparse
@@ -16,6 +18,8 @@ from safetensors.torch import save_file
 
 from stdev.flux_pretrain.model import FluxUpscalerTransformer
 from stdev.flux_pretrain.model import ModelConfig as FluxModelConfig
+from stdev.h3_distill.student import H3StudentTransformer
+from stdev.h3_pretrain.model import H3TranslatorTransformer
 from stdev.s3_tools import download_archive, get_s3_client
 from stdev.wan_distill.student import WanStudentTransformer
 from stdev.wan_pretrain.model import ModelConfig as WanModelConfig
@@ -24,16 +28,29 @@ from stdev.wan_pretrain.model import WanUpscalerTransformer
 BUCKET_NAME = "checkpoints"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT_DIRECTORY = REPOSITORY_ROOT / "models" / "latent_upscale_models"
-VAE_BY_RUN_PREFIX = {"wan_": "wan_2_1", "flux_": "flux_2"}
+VAE_BY_RUN_PREFIX = {"wan_": "wan_2_1", "flux_": "flux_2", "h3_": "h3_image"}
 DEFAULT_ARCHITECTURE_BY_VAE = {
     "wan_2_1": "WanUpscalerTransformer",
     "flux_2": "FluxUpscalerTransformer",
+    "h3_image": "H3TranslatorTransformer",
 }
 ARCHITECTURES = {
     "WanUpscalerTransformer": (WanUpscalerTransformer, WanModelConfig),
     "WanStudentTransformer": (WanStudentTransformer, WanModelConfig),
     "FluxUpscalerTransformer": (FluxUpscalerTransformer, FluxModelConfig),
+    "H3TranslatorTransformer": (H3TranslatorTransformer, FluxModelConfig),
+    "H3StudentTransformer": (H3StudentTransformer, FluxModelConfig),
 }
+H3_ARCHITECTURES = ("H3TranslatorTransformer", "H3StudentTransformer")
+COMPILED_PREFIX = "_orig_mod."
+
+
+def build_model(architecture: str, model_config: dict, checkpoint: dict) -> torch.nn.Module:
+    model_class, config_class = ARCHITECTURES[architecture]
+    if architecture in H3_ARCHITECTURES:
+        config = config_class(**{**model_config, "residual_std": tuple(model_config["residual_std"])})
+        return model_class(config, tuple(checkpoint["residual_mean"]))
+    return model_class(config_class(**model_config))
 
 
 def find_latest_key(client, run: str) -> str:
@@ -51,17 +68,21 @@ def convert(
     model_config = dict(checkpoint["model_config"])
     architecture = checkpoint.get("architecture", DEFAULT_ARCHITECTURE_BY_VAE[vae_name])
     step = checkpoint["state"]["step"]
+    raw_state = {
+        name.replace(COMPILED_PREFIX, ""): tensor for name, tensor in checkpoint["model"].items()
+    }
     if weights == "ema":
-        model_class, config_class = ARCHITECTURES[architecture]
-        names = [name for name, _ in model_class(config_class(**model_config)).named_parameters()]
+        model = build_model(architecture, model_config, checkpoint)
+        names = [name for name, _ in model.named_parameters()]
         tensors = {
             name: tensor.float().contiguous()
             for name, tensor in zip(names, checkpoint["ema"], strict=True)
         }
+        for name, _ in model.named_buffers():
+            if name in raw_state:
+                tensors[name] = raw_state[name].float().contiguous()
     else:
-        tensors = {
-            name: tensor.float().contiguous() for name, tensor in checkpoint["model"].items()
-        }
+        tensors = {name: tensor.float().contiguous() for name, tensor in raw_state.items()}
     output_directory.mkdir(parents=True, exist_ok=True)
     output_path = output_directory / f"{vae_name}_{run}_{weights}_step{step:09d}.safetensors"
     metadata = {

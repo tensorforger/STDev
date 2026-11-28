@@ -192,3 +192,19 @@ Findings:
 3. Practical conclusion: ~25-30 min with a short decay is enough; the remaining gap to the teacher (~+6-10% patch_fid,
    ~+8% fid) is not a training length problem. Candidates: a better objective (e.g. a few-step student, or
    distribution matching / adversarial post-training), or more diverse pairs (reuse 1.5).
+
+## ComfyUI development nodes (2026-11-28)
+
+Module `src/stdev/comfy_nodes/h3_image/` (category `STDev/H3-Image`): `Load H3 -> FLUX.2 Translator` + `Translate H3
+Latent to FLUX.2` (multi-step, cfg on hff vs negative hff, shift, noise scale) and `Load H3 -> FLUX.2 Distilled
+Translator` + `Translate H3 Latent to FLUX.2 (1 step)` (guidance, hff). Input: ComfyUI H3-Image VAE latents
+[B, 24, 1, h, w] (same mean / std normalization as training); output: ComfyUI FLUX.2 latents [B, 128, h, w] for a FLUX.2
+VAE (small decoder `flux2-vae_small.safetensors`). Any latent size (replicate padding to the window grid, then
+cropped). hff defaults to -1 (null, as benchmarked).
+
+Models: `python model_ops/download_checkpoint.py --run h3_translator_v1 h3_distill_v1 h3_distill_v2 --weights raw`
+(the files keep the float32 linear base / residual buffers; the loader keeps them float32 in bf16 mode).
+
+End to end check inside ComfyUI (`dev/h3_comfy_nodes/check_nodes.py`, ComfyUI H3 encode -> node -> FLUX.2 small
+decode, 6 Axis images incl. one 1008x752): mean PSNR H3 native 30.09, translator 30 steps 30.31, student v1 30.32,
+student v2 30.35; 30 steps ~1.5 s per 1024 image (bf16, RTX 5090, eager).
