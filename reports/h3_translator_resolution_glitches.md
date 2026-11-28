@@ -51,3 +51,29 @@ ComfyUI API server and save raw H3 latents; analysis uses the production `steppe
   with labelled spots), because standard patch_fid on Axis 1024 will not see this failure.
 - No inference-time setting avoids the hallucination class (hff, teacher vs student, translator seed). Decode -> H3
   encode before translation removes only the off-manifold class.
+
+## Follow-up (2026-11-28): VAE architecture, posterior sampling, real photos
+
+Question: is the H3 VAE non-local ("coordination" tokens) so that latents differ by resolution? Scripts:
+`scripts/h3_glitch_analysis/posterior.py`, `posterior_stats.py`, `real_glitch_test.py`.
+
+- **Encoder** (ComfyUI `EncoderFCN3D`, also STDev's training encoder): fully convolutional with GroupNorm, run in
+  256 px tiles in both. GroupNorm statistics are per tile, the only non-local part (the reason untiled encoding gives
+  ~30% different latents). Tile overlaps adapt to the image size (exactly 64 px at 1024, uneven at other sizes), which
+  only moves the tile seams.
+- **Decoder**: ViT with 4 register tokens and RoPE positions normalized to the decoded extent, run in fixed 256 px
+  tiles, so its registers are per tile and never reach the translator (the latent has no extra tokens).
+- **Posterior sampling mismatch**: ComfyUI's H3 `VAEEncode` returns a posterior sample (mean + std x fixed seed 42
+  noise); STDev trained the translator on the posterior mode. Posterior std is small (rms 0.02-0.04 normalized, up to
+  0.1-0.18 in flat areas of some photos), not elevated at glitch spots, and glitches on real photos appear identically
+  with mode and sampled encodings: not the cause (still a small train / inference mismatch worth fixing: use the mean).
+- **Generated latents are not posterior samples**: their residual against the posterior mean of their own H3 decode
+  is 0.13-0.17 rms = 7-8.5x the posterior std, equally at 1024 and 2-4 MP (generator specific, decoder invisible).
+- **Real photos glitch too** (6 photos, 5 of 12 photo / scale runs done; GPU shared): human_014 at 4 MP gets pink
+  blotches on the forehead and purple/white highlights on a buckle, at ~1 MP a glare blob in one eye; human_073 at
+  ~1 MP a cheek blotch. Same with mode and sampled latents, photo and H3 decode clean. So glitches are not exclusive
+  to generated latents nor to resolutions other than 1024, but larger / more frequent in flat regions at 2-4 MP
+  content scale. The encoder path has no generator and no resolution dependent tokens, so the cause is the
+  translator's response to local latent content.
+- Consequence: high resolution real photos give exact (H3 mode latent, FLUX.2 latent) pairs at the failing content
+  scale, the right data both for the fine-tune and as ground truth for weight edits (instead of H3 decode proxies).
