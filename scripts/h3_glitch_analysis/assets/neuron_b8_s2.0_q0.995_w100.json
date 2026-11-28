@@ -1,0 +1,11 @@
+{
+ "dev_excess": -1.0046597719192505,
+ "dev_cases_improved": 6,
+ "dev_spot_score": 0.9273108839988708,
+ "dev_collateral": 0.03468544781208038,
+ "heldout_excess": 0.8528217077255249,
+ "heldout_cases_improved": 5,
+ "heldout_spot_score": 1.7676218748092651,
+ "heldout_collateral": 0.022434627637267113,
+ "control_change": 0.00796487182378769
+}

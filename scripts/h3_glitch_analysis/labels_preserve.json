@@ -1,0 +1,58 @@
+[
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/street_2048x2048_s202_00001_.latent",
+  "name": "preserve_street_2048x2048_s202_00",
+  "row": 67,
+  "column": 54,
+  "glitch": false
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/interior_1664x2496_s101_00001_.latent",
+  "name": "preserve_interior_1664x2496_s101_",
+  "row": 139,
+  "column": 77,
+  "glitch": false
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/street_1664x2496_s101_00001_.latent",
+  "name": "preserve_street_1664x2496_s101_00",
+  "row": 61,
+  "column": 43,
+  "glitch": false
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/street_2368x1760_s303_00001_.latent",
+  "name": "preserve_street_2368x1760_s303_00",
+  "row": 80,
+  "column": 33,
+  "glitch": false
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/beauty_1664x2496_s101_00001_.latent",
+  "name": "preserve_beauty_1664x2496_s101_00",
+  "row": 52,
+  "column": 33,
+  "glitch": false
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/fashion_2048x2048_s202_00001_.latent",
+  "name": "preserve_fashion_2048x2048_s202_0",
+  "row": 106,
+  "column": 93,
+  "glitch": false
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/interior_2368x1760_s303_00001_.latent",
+  "name": "preserve_interior_2368x1760_s303_",
+  "row": 34,
+  "column": 55,
+  "glitch": false
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/interior_2048x2048_s202_00001_.latent",
+  "name": "preserve_interior_2048x2048_s202_",
+  "row": 28,
+  "column": 109,
+  "glitch": false
+ }
+]

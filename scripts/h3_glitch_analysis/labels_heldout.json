@@ -1,0 +1,44 @@
+[
+ {
+  "latent": "/home/user/comfyui/output/h3_user/u261_00001_.latent",
+  "name": "ring",
+  "row": 86,
+  "column": 35,
+  "glitch": true
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_glitch/long_1664x2496_s33_00001_.latent",
+  "name": "wall_green",
+  "row": 11,
+  "column": 11,
+  "glitch": true
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/fashion_2048x2048_s202_00001_.latent",
+  "name": "hair_green",
+  "row": 22,
+  "column": 55,
+  "glitch": true
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/fashion_2048x2048_s202_00001_.latent",
+  "name": "hair_sheen",
+  "row": 31,
+  "column": 82,
+  "glitch": true
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/portrait_man_2048x2048_s202_00001_.latent",
+  "name": "hair_pink",
+  "row": 12,
+  "column": 78,
+  "glitch": true
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_glitch/long_1664x2496_s22_00001_.latent",
+  "name": "bag_purple",
+  "row": 80,
+  "column": 23,
+  "glitch": true
+ }
+]

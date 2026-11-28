@@ -1,0 +1,37 @@
+[
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/portrait_man_1024x1024_s404_00001_.latent",
+  "name": "control_portrait_man",
+  "row": 32,
+  "column": 32,
+  "glitch": false
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/beauty_1024x1024_s404_00001_.latent",
+  "name": "control_beauty",
+  "row": 32,
+  "column": 32,
+  "glitch": false
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/interior_1024x1024_s404_00001_.latent",
+  "name": "control_interior",
+  "row": 32,
+  "column": 32,
+  "glitch": false
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/street_1024x1024_s404_00001_.latent",
+  "name": "control_street",
+  "row": 32,
+  "column": 32,
+  "glitch": false
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/fashion_1024x1024_s404_00001_.latent",
+  "name": "control_fashion",
+  "row": 32,
+  "column": 32,
+  "glitch": false
+ }
+]

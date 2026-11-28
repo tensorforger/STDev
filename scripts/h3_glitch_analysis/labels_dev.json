@@ -1,0 +1,44 @@
+[
+ {
+  "latent": "/home/user/comfyui/output/h3_user/u261_00001_.latent",
+  "name": "lip",
+  "row": 49,
+  "column": 59,
+  "glitch": true
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_user/u261_00001_.latent",
+  "name": "watch",
+  "row": 96,
+  "column": 47,
+  "glitch": true
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_glitch/long_1664x2496_s11_00001_.latent",
+  "name": "shoulder",
+  "row": 80,
+  "column": 67,
+  "glitch": true
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_glitch/long_1664x2496_s11_00001_.latent",
+  "name": "hair_purple",
+  "row": 33,
+  "column": 66,
+  "glitch": true
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/fashion_1664x2496_s101_00001_.latent",
+  "name": "jeans_teal",
+  "row": 104,
+  "column": 55,
+  "glitch": true
+ },
+ {
+  "latent": "/home/user/comfyui/output/h3_failure/fashion_1664x2496_s101_00001_.latent",
+  "name": "chin_line",
+  "row": 56,
+  "column": 56,
+  "glitch": true
+ }
+]
