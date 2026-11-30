@@ -5,7 +5,7 @@ per image (its index), hff null (default, the practical case) or the ground trut
 `distill_runs/RUN/evaluations/<snapshot>_<weights>_cfg<guidance>_<hff>/metrics.json`.
 
 Usage: CUDA_VISIBLE_DEVICES=0 python -m stdev.h3_distill.evaluation --snapshot distill_runs/RUN/snapshots/snapshot_000100.safetensors
-           [--weights raw|ema] [--guidance 1.0] [--hff null|truth] [--taef2]
+           [--weights raw|ema] [--guidance 1.0] [--hff null|truth] [--taef2] [--multires]
 """
 
 import argparse
@@ -20,7 +20,7 @@ from tqdm import tqdm
 from stdev.flux_distill.student import seeded_noise
 from stdev.flux_pretrain.model import LATENT_CHANNELS
 from stdev.h3_benchmark.benchmark import H3BenchmarkDataset, build_fid_evaluator, evaluate_quality
-from stdev.h3_distill.config import TEACHER_CHECKPOINT, TEACHER_WEIGHTS
+from stdev.h3_distill.config import MULTIRES_TEACHER_CHECKPOINT, MULTIRES_TEACHER_WEIGHTS, TEACHER_CHECKPOINT, TEACHER_WEIGHTS
 from stdev.h3_distill.student import build_student_from_teacher, translate_single_step
 from stdev.h3_pretrain.config import REPOSITORY_ROOT
 
@@ -38,9 +38,13 @@ def main() -> None:
     parser.add_argument("--guidance", type=float, default=1.0)
     parser.add_argument("--hff", choices=("null", "truth"), default="null")
     parser.add_argument("--taef2", action="store_true")
+    parser.add_argument("--multires", action="store_true", help="student skeleton from the multi-resolution teacher")
     arguments = parser.parse_args()
     torch.backends.cudnn.benchmark = True
-    student = build_student_from_teacher(TEACHER_CHECKPOINT, TEACHER_WEIGHTS)
+    if arguments.multires:
+        student = build_student_from_teacher(MULTIRES_TEACHER_CHECKPOINT, MULTIRES_TEACHER_WEIGHTS)
+    else:
+        student = build_student_from_teacher(TEACHER_CHECKPOINT, TEACHER_WEIGHTS)
     snapshot_tensors = load_file(str(arguments.snapshot))
     snapshot = {}
     for prefix in (f"{arguments.weights}.", "buffers."):

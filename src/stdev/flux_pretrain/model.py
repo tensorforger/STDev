@@ -335,10 +335,13 @@ class FluxUpscalerTransformer(nn.Module):
         nn.init.zeros_(self.output.weight)
         nn.init.zeros_(self.output.bias)
 
-    def compile_blocks(self) -> None:
+    def compile_blocks(self, dynamic: bool = False) -> None:
+        """
+        dynamic: one shape-agnostic graph per module (any latent size, no recompilation), else one graph per shape.
+        """
         for module in self.modules():
             if isinstance(module, (TransformerBlock, SourceEncoder)):
-                module.compile(dynamic=False)
+                module.compile(dynamic=dynamic)
 
     def forward(
         self,

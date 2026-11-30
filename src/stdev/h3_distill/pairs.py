@@ -5,7 +5,10 @@ pretraining count shares, inputs with their corruptions), draw a condition (hff:
 for part of the non-null samples, negative = null hff) and a noise seed, sample the teacher and write safetensors
 shards (latents_source: H3, latents_generated: FLUX.2 fp16) into the run's pair directory.
 
-Usage: CUDA_VISIBLE_DEVICES=0 python -m stdev.h3_distill.pairs --run-name RUN --generator-index 0
+`--multires`: inputs of the multi-resolution fine-tune cache (one sample per shard, area classes in equal shares by
+deficit), one pair per output shard in the class directory, shape-agnostic compiled teacher (MULTIRES_TEACHER_*).
+
+Usage: CUDA_VISIBLE_DEVICES=0 python -m stdev.h3_distill.pairs --run-name RUN --generator-index 0 [--multires]
 """
 
 import argparse
@@ -16,6 +19,7 @@ import random
 import threading
 import time
 from collections import Counter
+from pathlib import Path
 
 import torch
 
@@ -24,6 +28,9 @@ from stdev.flux_distill.student import seeded_noise
 from stdev.flux_pretrain.cache import list_shards
 from stdev.flux_pretrain.model import LATENT_CHANNELS, shift_sigmas
 from stdev.h3_distill.config import (
+    MULTIRES_INPUT_CACHE,
+    MULTIRES_TEACHER_CHECKPOINT,
+    MULTIRES_TEACHER_WEIGHTS,
     PRETRAIN_CACHE,
     SHARD_SAMPLES,
     TEACHER_BATCH_SIZE,
@@ -33,7 +40,7 @@ from stdev.h3_distill.config import (
     TEACHER_WEIGHTS,
 )
 from stdev.h3_distill.student import build_teacher
-from stdev.h3_pretrain.config import PAIR_TYPES
+from stdev.h3_pretrain.config import AREA_CLASSES, PAIR_TYPES
 from stdev.h3_pretrain.model import H3TranslatorTransformer
 
 PREFETCHED_JOBS = 3
@@ -42,19 +49,21 @@ INFERENCE_DTYPE = torch.bfloat16
 DYNAMO_CACHE_SIZE_LIMIT = 64
 
 
-def load_teacher(device: torch.device) -> H3TranslatorTransformer:
+def load_teacher(
+    device: torch.device, checkpoint_path: Path = TEACHER_CHECKPOINT, weights: str = TEACHER_WEIGHTS, dynamic: bool = False
+) -> H3TranslatorTransformer:
     """
-    Pretrained translator (TEACHER_WEIGHTS of TEACHER_CHECKPOINT), bf16 with float32 linear base and residual
-    statistics, compiled blocks.
+    Pretrained translator (weights of checkpoint_path), bf16 with float32 linear base and residual statistics,
+    compiled blocks (shape-agnostic with dynamic).
     """
-    checkpoint = torch.load(TEACHER_CHECKPOINT, map_location="cpu", weights_only=False)
-    model = build_teacher(checkpoint, TEACHER_WEIGHTS)
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    model = build_teacher(checkpoint, weights)
     del checkpoint
     model = model.to(device, INFERENCE_DTYPE).eval().requires_grad_(False)
     model.linear_base.float()
     model.residual_mean = model.residual_mean.float()
     model.residual_std = model.residual_std.float()
-    model.compile_blocks()
+    model.compile_blocks(dynamic=dynamic)
     return model
 
 
@@ -110,11 +119,82 @@ def sample_teacher(
     return model.from_residual(samples, latents_base)
 
 
+def run_multires_generator(run_name: str, generator_index: int) -> None:
+    """
+    One pair per input sample of its own shape: the area class with the largest deficit against its count share, a
+    random input of that class, teacher sampling with batch 1 (doubled for guided samples), one output shard.
+    """
+    device = torch.device("cuda")
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.benchmark = False
+    torch._dynamo.config.cache_size_limit = DYNAMO_CACHE_SIZE_LIMIT
+    output_directory = pairs_directory(run_name)
+    output_directory.mkdir(parents=True, exist_ok=True)
+    writer_name = f"generator{generator_index}"
+    statistics_path = output_directory / f"statistics_{writer_name}.json"
+    model = load_teacher(device, MULTIRES_TEACHER_CHECKPOINT, MULTIRES_TEACHER_WEIGHTS, dynamic=True)
+    shard_paths = {area_class.name: list_shards(MULTIRES_INPUT_CACHE / area_class.name) for area_class in AREA_CLASSES}
+    generator = random.Random(int.from_bytes(os.urandom(8), "little"))
+    produced: Counter = Counter()
+    if statistics_path.exists():
+        produced.update(json.loads(statistics_path.read_text()).get("produced", {}))
+    jobs: queue.Queue = queue.Queue(maxsize=4 * PREFETCHED_JOBS)
+
+    def prefetch() -> None:
+        planned: Counter = Counter(produced)
+        while True:
+            total = sum(planned.values()) + 1
+            area_class = max(AREA_CLASSES, key=lambda candidate: candidate.count_share - planned[candidate.name] / total)
+            planned[area_class.name] += 1
+            try:
+                jobs.put((area_class, load_job(area_class, shard_paths[area_class.name], generator, count=1, input_shards=1)))
+            except Exception as error:
+                jobs.put(error)
+                return
+
+    threading.Thread(target=prefetch, daemon=True).start()
+    start_time = time.perf_counter()
+    last_statistics = 0.0
+    session_samples = 0
+    session_megapixels = 0.0
+    print(f"{writer_name}: started (multires)", flush=True)
+    while True:
+        item = jobs.get()
+        if isinstance(item, Exception):
+            raise item
+        area_class, job = item
+        latents_source = job["latents_source"].to(device)  # [1, 24, h, w]
+        noise = seeded_noise(job["noise_seed"], (LATENT_CHANNELS, 2 * latents_source.shape[2], 2 * latents_source.shape[3]), device)
+        latents = sample_teacher(model, latents_source, noise, job["hff"].to(device), job["guidance"].to(device))
+        write_pair_shard(
+            output_directory / area_class.name,
+            writer_name,
+            {**job, "latents_source": job["latents_source"].half(), "latents_generated": latents.half().cpu()},
+        )
+        produced[area_class.name] += 1
+        session_samples += 1
+        session_megapixels += latents.shape[2] * latents.shape[3] * 64 / 1e6
+        now = time.perf_counter()
+        if now - last_statistics > STATISTICS_INTERVAL_SECONDS:
+            elapsed = now - start_time
+            statistics_path.write_text(json.dumps({"produced": dict(produced), "samples_per_second": session_samples / elapsed}))
+            print(
+                f"{writer_name}: {sum(produced.values())} samples, {session_samples / elapsed:.2f} samples/s, "
+                f"{session_megapixels / elapsed:.2f} MP/s, {json.dumps(dict(produced))}",
+                flush=True,
+            )
+            last_statistics = now
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-name", required=True)
     parser.add_argument("--generator-index", type=int, required=True)
+    parser.add_argument("--multires", action="store_true")
     arguments = parser.parse_args()
+    if arguments.multires:
+        run_multires_generator(arguments.run_name, arguments.generator_index)
+        return
     device = torch.device("cuda")
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.benchmark = True

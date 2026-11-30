@@ -7,6 +7,7 @@ teacher computes exactly the teacher velocity at sigma 1. The student always run
 from pathlib import Path
 
 import torch
+import torch.utils.checkpoint
 
 from stdev.flux_distill.student import STUDENT_SIGMA, GuidedConditioningEncoder
 from stdev.flux_pretrain.model import ModelConfig
@@ -62,8 +63,11 @@ class H3StudentTransformer(H3TranslatorTransformer):
         stacked = torch.cat([noise, latents_base.to(noise.dtype)], dim=1)  # [B, 64, H, W]
         features = self.input_conv(stacked) + self.source_encoder(latents_source.to(noise.dtype))
         tokens = features.permute(0, 2, 3, 1)  # [B, H, W, D]
-        for block in self.blocks:
-            tokens = block(tokens, condition)
+        for index, block in enumerate(self.blocks):
+            if self.training and index < self.checkpointed_blocks:
+                tokens = torch.utils.checkpoint.checkpoint(block, tokens, condition, use_reentrant=False)
+            else:
+                tokens = block(tokens, condition)
         shift, scale = self.output_modulation(condition)[:, None, None, :].chunk(2, dim=-1)
         velocity = self.output(self.output_norm(tokens) * (1 + scale) + shift)  # [B, H, W, 32]
         return velocity.permute(0, 3, 1, 2)

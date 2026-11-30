@@ -6,11 +6,17 @@ ramp by ACCUMULATION_SCHEDULE (training hours, LR held), constant LR until `cont
 length in hours), then linear decay to zero over that length and the end of training (safety stop at
 MAX_TRAINING_HOURS). `control/stop` (or SIGTERM) saves a checkpoint and exits; a restart resumes from the latest
 checkpoint. Rank 0 keeps an EMA, saves benchmark snapshots every BENCHMARK_INTERVAL_SECONDS and checkpoints, and
-uploads a checkpoint to R2 every UPLOAD_INTERVAL_SECONDS.
+uploads a checkpoint to R2 every UPLOAD_INTERVAL_SECONDS. The loss is a token weighted mean over the global batch.
+
+Multi-resolution fine-tune (`--multires`): area classes (AREA_CLASSES) instead of pair types, one sample of its own
+shape per rank and micro-step, shape-agnostic compiled blocks (dynamic=True). `--init-checkpoint` starts from the
+weights of a pretraining checkpoint instead of the Steppe-Flux.2 base; `--decay-start-hours` / `--decay-hours` start
+the LR decay automatically (a `control/decay` file still takes precedence).
 
 Usage: CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6 torchrun --nproc-per-node 7 -m stdev.h3_pretrain.trainer
            --run-name NAME --data-run-name DATA [--learning-rate LR] [--max-training-hours H] [--max-steps N]
-           [--no-upload] [--benchmark-interval-seconds S]
+           [--no-upload] [--benchmark-interval-seconds S] [--multires] [--init-checkpoint PATH]
+           [--decay-start-hours H --decay-hours D] [--accumulation N]
 """
 
 import os
@@ -42,6 +48,7 @@ from stdev.flux_pretrain.model import LATENT_CHANNELS, shift_sigmas
 from stdev.h3_pretrain.config import (
     ACCUMULATION_SCHEDULE,
     ADAM_BETAS,
+    AREA_CLASSES,
     BASE_LEARNING_RATE,
     BENCHMARK_INTERVAL_SECONDS,
     CHECKPOINT_INTERVAL_SECONDS,
@@ -59,6 +66,7 @@ from stdev.h3_pretrain.config import (
     LOG_INTERVAL_STEPS,
     MAX_TRAINING_HOURS,
     MODEL,
+    MULTIRES_DATA_WORKERS_PER_CLASS,
     PAIR_TYPES,
     RESIDUAL_MEAN,
     SEED,
@@ -132,10 +140,13 @@ def sample_training_sigmas(batch_size: int, device: torch.device) -> torch.Tenso
     return shift_sigmas(torch.sigmoid(torch.randn(batch_size, device=device)), TRAINING_SIGMA_SHIFT)
 
 
-def choose_pair_type(step: int, micro_step: int) -> PairType:
-    probabilities = micro_step_probabilities()
+def choose_pair_type(groups: tuple, step: int, micro_step: int) -> PairType:
+    """
+    Pair type (or area class) of a micro-step, the same on all ranks.
+    """
+    probabilities = micro_step_probabilities(groups)
     generator = random.Random(f"{SEED}-{step}-{micro_step}")
-    return generator.choices(PAIR_TYPES, weights=[probabilities[pair_type.name] for pair_type in PAIR_TYPES])[0]
+    return generator.choices(groups, weights=[probabilities[group.name] for group in groups])[0]
 
 
 def gradient_group(name: str, depth: int) -> str:
@@ -272,11 +283,13 @@ def read_producer_statistics(data_paths: PretrainPaths) -> dict:
         return {}
 
 
-def make_data_loaders(data_paths: PretrainPaths, rank: int) -> dict[str, DataLoader]:
-    probabilities = micro_step_probabilities()
+def make_data_loaders(data_paths: PretrainPaths, rank: int, groups: tuple, multires: bool) -> dict[str, DataLoader]:
+    probabilities = micro_step_probabilities(groups)
     loaders: dict[str, DataLoader] = {}
-    for pair_type in PAIR_TYPES:
+    for pair_type in groups:
         workers = DATA_WORKERS_PER_TYPE if probabilities[pair_type.name] > 0.05 else 1
+        if multires:
+            workers = MULTIRES_DATA_WORKERS_PER_CLASS
         loaders[pair_type.name] = DataLoader(
             PairTypeDataset(data_paths.cache / pair_type.name, seed=f"{SEED}-{rank}-{pair_type.name}"),
             batch_size=pair_type.micro_batch_size,
@@ -288,20 +301,33 @@ def make_data_loaders(data_paths: PretrainPaths, rank: int) -> dict[str, DataLoa
     return loaders
 
 
-def warm_compile(model: H3TranslatorTransformer, distributed_model: DistributedDataParallel, device: torch.device) -> None:
+def warm_compile(
+    model: H3TranslatorTransformer, distributed_model: DistributedDataParallel, device: torch.device, multires: bool
+) -> None:
     """
-    Compiles forward and backward of every pair type shape before the clock starts (no gradient sync).
+    Compiles forward and backward before the clock starts (no gradient sync): every pair type shape, or for multires
+    two non-square shapes (shape-agnostic graphs) at every gradient checkpointing setting of the area classes.
     """
-    for pair_type in PAIR_TYPES:
-        batch_size = pair_type.micro_batch_size
-        model.checkpointed_blocks = pair_type.checkpointed_blocks
+    if multires:
+        warm_cases = [
+            (1, latent_size, checkpointed_blocks)
+            for checkpointed_blocks in sorted({area_class.checkpointed_blocks for area_class in AREA_CLASSES})
+            for latent_size in ((96, 136), (72, 112))
+        ]
+    else:
+        warm_cases = [
+            (pair_type.micro_batch_size, pair_type.target_latent_size, pair_type.checkpointed_blocks)
+            for pair_type in PAIR_TYPES
+        ]
+    for batch_size, (height, width), checkpointed_blocks in warm_cases:
+        model.checkpointed_blocks = checkpointed_blocks
         with distributed_model.no_sync():
             with torch.autocast("cuda", dtype=TRAINING_DTYPE):
                 velocity = distributed_model(
-                    torch.randn(batch_size, LATENT_CHANNELS, *pair_type.target_latent_size, device=device),
+                    torch.randn(batch_size, LATENT_CHANNELS, height, width, device=device),
                     torch.rand(batch_size, device=device),
-                    torch.randn(batch_size, H3_CHANNELS, *pair_type.source_latent_size, device=device),
-                    torch.randn(batch_size, LATENT_CHANNELS, *pair_type.target_latent_size, device=device),
+                    torch.randn(batch_size, H3_CHANNELS, height // 2, width // 2, device=device),
+                    torch.randn(batch_size, LATENT_CHANNELS, height, width, device=device),
                     torch.rand(batch_size, device=device),
                     torch.ones(batch_size, dtype=torch.bool, device=device),
                 )
@@ -319,8 +345,14 @@ def main() -> None:
     parser.add_argument("--max-steps", type=int, default=0, help="smoke test: stop after N steps of this session")
     parser.add_argument("--no-upload", action="store_true")
     parser.add_argument("--benchmark-interval-seconds", type=float, default=BENCHMARK_INTERVAL_SECONDS)
+    parser.add_argument("--multires", action="store_true")
+    parser.add_argument("--init-checkpoint", type=Path, default=None)
+    parser.add_argument("--decay-start-hours", type=float, default=0.0, help="0: decay only via control/decay")
+    parser.add_argument("--decay-hours", type=float, default=0.0)
+    parser.add_argument("--accumulation", type=int, default=0, help="fixed accumulation factor, 0: ACCUMULATION_SCHEDULE")
     arguments = parser.parse_args()
     max_seconds = arguments.max_training_hours * 3600.0
+    groups = AREA_CLASSES if arguments.multires else PAIR_TYPES
 
     faulthandler.register(signal.SIGUSR1, all_threads=True)
     local_rank = int(os.environ["LOCAL_RANK"])
@@ -330,7 +362,7 @@ def main() -> None:
     rank = distributed.get_rank()
     world_size = distributed.get_world_size()
     is_main = rank == 0
-    torch.backends.cudnn.benchmark = True
+    torch.backends.cudnn.benchmark = not arguments.multires
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
     torch._dynamo.config.cache_size_limit = DYNAMO_CACHE_SIZE_LIMIT
@@ -343,9 +375,16 @@ def main() -> None:
 
     torch.manual_seed(SEED)
     model = H3TranslatorTransformer(MODEL, RESIDUAL_MEAN, LINEAR_BASE_PATH)
-    fresh_tensors = initialize_from_steppe(model, STEPPE_CHECKPOINT_PATH)
-    if is_main:
-        print(f"trainer: Steppe-Flux.2 init, fresh tensors {fresh_tensors}", flush=True)
+    if arguments.init_checkpoint is not None:
+        init_checkpoint = torch.load(arguments.init_checkpoint, map_location="cpu", weights_only=False)
+        model.load_state_dict({name.replace("_orig_mod.", ""): tensor for name, tensor in init_checkpoint["model"].items()})
+        if is_main:
+            print(f"trainer: init from {arguments.init_checkpoint} (step {init_checkpoint['state']['step']}, raw weights)", flush=True)
+        del init_checkpoint
+    else:
+        fresh_tensors = initialize_from_steppe(model, STEPPE_CHECKPOINT_PATH)
+        if is_main:
+            print(f"trainer: Steppe-Flux.2 init, fresh tensors {fresh_tensors}", flush=True)
     model = model.to(device)
     torch.manual_seed(SEED * 1000 + rank + int(time.time()) % 100000)
     optimizer = torch.optim.AdamW(
@@ -367,7 +406,7 @@ def main() -> None:
     if is_main and not ema_parameters:
         ema_parameters = [parameter.detach().float().clone() for parameter in model.parameters()]
 
-    model.compile_blocks()
+    model.compile_blocks(dynamic=arguments.multires)
     distributed_model = DistributedDataParallel(model, device_ids=[local_rank], gradient_as_bucket_view=True)
     distributed_model.register_comm_hook(None, default_hooks.bf16_compress_hook)
     parameters = list(model.parameters())
@@ -375,20 +414,21 @@ def main() -> None:
     parameter_groups = [GRADIENT_GROUPS.index(gradient_group(name, MODEL.depth)) for name in parameter_names]
 
     compile_start = time.perf_counter()
-    warm_compile(model, distributed_model, device)
+    warm_compile(model, distributed_model, device, arguments.multires)
     if is_main:
         parameter_count = sum(parameter.numel() for parameter in parameters)
         print(
             f"trainer: {parameter_count / 1e6:.1f}M parameters, {world_size} ranks, compiled in "
             f"{time.perf_counter() - compile_start:.0f}s, lr {arguments.learning_rate:.2e}, "
-            f"open ended schedule (max {arguments.max_training_hours} h)",
+            f"open ended schedule (max {arguments.max_training_hours} h, automatic decay at "
+            f"{arguments.decay_start_hours} h over {arguments.decay_hours} h), multires {arguments.multires}",
             flush=True,
         )
-    loaders = make_data_loaders(data_paths, rank)
+    loaders = make_data_loaders(data_paths, rank, groups, arguments.multires)
     iterators = {name: iter(loader) for name, loader in loaders.items()}
     summary_writer = SummaryWriter(str(paths.tensorboard / "train")) if is_main else None
     if is_main:
-        summary_writer.add_text("config", json.dumps({**vars(arguments), "model": MODEL.__dict__}), state.step)
+        summary_writer.add_text("config", json.dumps({**vars(arguments), "model": MODEL.__dict__}, default=str), state.step)
 
     termination_requested = False
 
@@ -398,10 +438,11 @@ def main() -> None:
 
     signal.signal(signal.SIGTERM, request_termination)
 
-    type_names = [pair_type.name for pair_type in PAIR_TYPES]
+    type_names = [group.name for group in groups]
+    grouped_statistics_name = "all" if arguments.multires else groups[0].name
     sigma_bins = len(SIGMA_BIN_EDGES) + 1
     type_offset = 0
-    sigma_offset = type_offset + 2 * len(PAIR_TYPES)
+    sigma_offset = type_offset + 2 * len(groups)
     variant_offset = sigma_offset + 2 * sigma_bins
     dataset_offset = variant_offset + 2 * len(SOURCE_VARIANTS)
     statistics = torch.zeros(dataset_offset + 2 * len(DATASETS), device=device)
@@ -426,15 +467,26 @@ def main() -> None:
         statistics[offset + count : offset + 2 * count] += torch.bincount(indices, minlength=count).float()
 
     while True:
-        accumulation = state.accumulation_factor(schedule_seconds)
+        accumulation = arguments.accumulation or state.accumulation_factor(schedule_seconds)
         learning_rate = state.learning_rate(arguments.learning_rate, schedule_seconds)
         for parameter_group in optimizer.param_groups:
             parameter_group["lr"] = learning_rate
-        step_units = 0.0
-        step_samples = 0
+        micro_batches = []
         for micro_step in range(accumulation):
-            pair_type = choose_pair_type(state.step, micro_step)
-            batch = next(iterators[pair_type.name])
+            pair_type = choose_pair_type(groups, state.step, micro_step)
+            micro_batches.append((pair_type, next(iterators[pair_type.name])))
+        local_counts = [
+            (batch["latents_target"].shape[0] * batch["latents_target"].shape[-2] * batch["latents_target"].shape[-1], batch["latents_target"].shape[0])
+            for _, batch in micro_batches
+        ]
+        step_counts = torch.tensor(
+            [sum(tokens for tokens, _ in local_counts), sum(samples for _, samples in local_counts)], device=device, dtype=torch.float64
+        )
+        distributed.all_reduce(step_counts)
+        global_tokens = step_counts[0].item()
+        step_units = global_tokens / TOKENS_PER_UNIT
+        step_samples = int(step_counts[1].item())
+        for micro_step, ((pair_type, batch), (micro_tokens, _)) in enumerate(zip(micro_batches, local_counts)):
             latents_source = batch["latents_source"].to(device, non_blocking=True)
             latents_target = batch["latents_target"].to(device, non_blocking=True)
             hff = batch["hff"].to(device, non_blocking=True)
@@ -455,17 +507,15 @@ def main() -> None:
                     velocity = distributed_model(noisy_residual, sigmas, latents_source, latents_base, hff, hff_mask)
                 sample_losses = (velocity.float() - (noise - residual)).square().mean(dim=(1, 2, 3))  # [B]
                 loss = sample_losses.mean()
-                (loss / accumulation).backward()
+                (loss * (micro_tokens * world_size / global_tokens)).backward()
             detached_losses = sample_losses.detach()
             type_index = type_names.index(pair_type.name)
             statistics[type_offset + 2 * type_index] += detached_losses.mean()
             statistics[type_offset + 2 * type_index + 1] += 1
             add_grouped(sigma_offset, sigma_bins, torch.bucketize(sigmas, sigma_edges), detached_losses)
-            if pair_type is PAIR_TYPES[0]:
+            if arguments.multires or pair_type is groups[0]:
                 add_grouped(variant_offset, len(SOURCE_VARIANTS), variant_index, detached_losses)
                 add_grouped(dataset_offset, len(DATASETS), dataset_index, detached_losses)
-            step_units += world_size * batch_size * pair_type.tokens_per_sample / TOKENS_PER_UNIT
-            step_samples += world_size * batch_size
 
         is_log_step = (state.step + 1) % LOG_INTERVAL_STEPS == 0
         if is_log_step and is_main:
@@ -505,6 +555,9 @@ def main() -> None:
                 control[1] = state.training_seconds
                 if state.decay_start_seconds < 0:
                     control[2] = read_decay_hours(paths)
+                    automatic_decay = arguments.decay_start_hours > 0 and arguments.decay_hours > 0
+                    if control[2] == 0 and automatic_decay and state.training_seconds >= arguments.decay_start_hours * 3600.0:
+                        control[2] = arguments.decay_hours
             control[0] += float(termination_requested)
             distributed.all_reduce(control, op=distributed.ReduceOp.MAX)
             state.training_seconds = control[1].item()
@@ -514,7 +567,8 @@ def main() -> None:
                 state.decay_start_seconds = schedule_seconds
                 state.decay_seconds = decay_hours * 3600.0 if decay_hours > 0 else 0.4 * schedule_seconds
                 if is_main:
-                    paths.decay_request.rename(paths.control / "decay.accepted")
+                    if paths.decay_request.exists():
+                        paths.decay_request.rename(paths.control / "decay.accepted")
                     print(
                         f"trainer: LR decay started at {schedule_seconds / 3600:.2f} h, step {state.step}, "
                         f"over {state.decay_seconds / 3600:.2f} h",
@@ -538,7 +592,7 @@ def main() -> None:
                     sums, counts = values[: len(names)], values[len(names) :]
                     return {name: total / count for name, total, count in zip(names, sums, counts) if count > 0}
 
-                type_losses = statistics[type_offset : type_offset + 2 * len(PAIR_TYPES)].view(-1, 2).tolist()
+                type_losses = statistics[type_offset : type_offset + 2 * len(groups)].view(-1, 2).tolist()
                 total_loss = sum(loss_sum for loss_sum, _ in type_losses) / max(1.0, sum(count for _, count in type_losses))
                 producer = read_producer_statistics(data_paths)
                 produced_total = producer.get("produced_samples_total", 0)
@@ -575,9 +629,9 @@ def main() -> None:
                 for name, value in grouped_means(sigma_offset, bin_names).items():
                     scalars[f"loss_by_sigma/{name}"] = value
                 for name, value in grouped_means(variant_offset, SOURCE_VARIANTS).items():
-                    scalars[f"loss_by_variant_{PAIR_TYPES[0].name}/{name}"] = value
+                    scalars[f"loss_by_variant_{grouped_statistics_name}/{name}"] = value
                 for name, value in grouped_means(dataset_offset, DATASETS).items():
-                    scalars[f"loss_by_dataset_{PAIR_TYPES[0].name}/{name}"] = value
+                    scalars[f"loss_by_dataset_{grouped_statistics_name}/{name}"] = value
                 for group_name, group_norm in zip(GRADIENT_GROUPS, group_norm_sums.tolist()):
                     scalars[f"grad_norm_by_group/{group_name}"] = group_norm
                 for name, value in scalars.items():

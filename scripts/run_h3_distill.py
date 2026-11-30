@@ -7,7 +7,11 @@ Launches the H3 -> FLUX.2 translator single step rectified flow distillation on 
    (raw), plus EMA, ground truth hff, cfg 2 and TAEF2 for the final snapshot, in parallel on all GPUs; summary in
    distill_runs/RUN/evaluations/summary.md
 
-Usage: python scripts/run_h3_distill.py --run-name RUN [--training-minutes M] [--decay-fraction F]
+Usage: python scripts/run_h3_distill.py --run-name RUN [--training-minutes M] [--decay-fraction F] [--warmup-steps N]
+       [--multires]
+
+Multi-resolution student from the EMA of the multi-resolution fine-tune (30 min, warmup then linear decay to zero):
+    python scripts/run_h3_distill.py --run-name h3_distill_multires --multires --training-minutes 30 --decay-fraction 1.0
 """
 
 import argparse
@@ -20,7 +24,16 @@ import time
 from pathlib import Path
 
 from stdev.flux_distill.pairs import count_pairs
-from stdev.h3_distill.config import DECAY_FRACTION, GENERATOR_GPUS, MIN_PAIRS_TO_START, RUNS_DIRECTORY, TRAINER_GPU, TRAINING_MINUTES
+from stdev.h3_distill.config import (
+    DECAY_FRACTION,
+    GENERATOR_GPUS,
+    MIN_PAIRS_TO_START,
+    MULTIRES_MIN_PAIRS_TO_START,
+    RUNS_DIRECTORY,
+    TRAINER_GPU,
+    TRAINING_MINUTES,
+    WARMUP_STEPS,
+)
 from stdev.h3_pretrain.config import ENV_PATH, REPOSITORY_ROOT
 from stdev.video_downloader.stream_videos import load_env_file
 
@@ -76,53 +89,15 @@ def write_summary(run_directory: Path) -> None:
         "| evaluation | minutes | samples | patch_fid | fid | psnr | low_res_mse 1e-4 | chroma dE00 | TAEF2 patch_fid / fid | latent_mse |\n"
         "|---|---|---|---|---|---|---|---|---|---|\n"
     )
+    (run_directory / "evaluations").mkdir(exist_ok=True)
     (run_directory / "evaluations" / "summary.md").write_text(header + "\n".join(rows) + "\n")
     print(header + "\n".join(rows), flush=True)
 
 
-def main() -> None:
-    load_env_file(ENV_PATH)
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--run-name", required=True)
-    parser.add_argument("--training-minutes", type=float, default=TRAINING_MINUTES)
-    parser.add_argument("--decay-fraction", type=float, default=DECAY_FRACTION)
-    arguments = parser.parse_args()
-    run_directory = RUNS_DIRECTORY / arguments.run_name
-    logs = run_directory / "logs"
-    logs.mkdir(parents=True, exist_ok=True)
-    python = sys.executable
-
-    def generator_command(index: int) -> list[str]:
-        return [python, "-m", "stdev.h3_distill.pairs", "--run-name", arguments.run_name, "--generator-index", str(index)]
-
-    generators = {index: start_process(generator_command(index), logs / f"generator{index}.log", gpu) for index, gpu in enumerate(GENERATOR_GPUS)}
-    restarts = {index: 0 for index in generators}
-
-    def check_generators() -> None:
-        for index, process in generators.items():
-            if process.poll() is not None and restarts[index] < MAX_GENERATOR_RESTARTS:
-                restarts[index] += 1
-                print(f"launcher: generator {index} exited with {process.returncode}, restart {restarts[index]}", flush=True)
-                generators[index] = start_process(generator_command(index), logs / f"generator{index}.log", GENERATOR_GPUS[index])
-
-    while count_pairs(arguments.run_name) < MIN_PAIRS_TO_START:
-        check_generators()
-        time.sleep(POLL_INTERVAL_SECONDS)
-    print(f"launcher: {count_pairs(arguments.run_name)} pairs, starting trainer", flush=True)
-    trainer = start_process(
-        [python, "-m", "stdev.h3_distill.trainer", "--run-name", arguments.run_name, "--training-minutes", str(arguments.training_minutes), "--decay-fraction", str(arguments.decay_fraction)],
-        logs / "trainer.log",
-        TRAINER_GPU,
-    )
-    while trainer.poll() is None:
-        check_generators()
-        time.sleep(POLL_INTERVAL_SECONDS)
-    for process in generators.values():
-        stop_process(process)
-    print(f"launcher: trainer exited with {trainer.returncode}, {count_pairs(arguments.run_name)} pairs produced", flush=True)
-    if trainer.returncode != 0:
-        raise SystemExit("launcher: TRAINER FAILED")
-
+def evaluate(run_directory: Path, logs: Path, python: str, multires_arguments: list[str]) -> None:
+    """
+    Runs every evaluation job of the run's snapshots in parallel on all GPUs, then writes the summary.
+    """
     pending = evaluation_jobs(run_directory / "snapshots")
     free_gpus = list(GENERATOR_GPUS) + [TRAINER_GPU]
     running: dict[int, subprocess.Popen] = {}
@@ -137,7 +112,7 @@ def main() -> None:
             job = pending.pop(0)
             gpu = free_gpus.pop(0)
             running[gpu] = start_process(
-                [python, "-m", "stdev.h3_distill.evaluation", "--snapshot", *job],
+                [python, "-m", "stdev.h3_distill.evaluation", "--snapshot", *job, *multires_arguments],
                 logs / f"evaluation_{Path(job[0]).stem}_{'_'.join(argument.strip('-') for argument in job[1:])}.log",
                 gpu,
             )
@@ -146,6 +121,60 @@ def main() -> None:
     if failures:
         raise SystemExit(f"launcher: {failures} EVALUATIONS FAILED")
 
+
+def main() -> None:
+    load_env_file(ENV_PATH)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-name", required=True)
+    parser.add_argument("--training-minutes", type=float, default=TRAINING_MINUTES)
+    parser.add_argument("--decay-fraction", type=float, default=DECAY_FRACTION)
+    parser.add_argument("--warmup-steps", type=int, default=WARMUP_STEPS)
+    parser.add_argument("--multires", action="store_true")
+    parser.add_argument("--evaluate-only", action="store_true", help="only (re)run the evaluation of a finished run")
+    arguments = parser.parse_args()
+    multires_arguments = ["--multires"] if arguments.multires else []
+    min_pairs_to_start = MULTIRES_MIN_PAIRS_TO_START if arguments.multires else MIN_PAIRS_TO_START
+    run_directory = RUNS_DIRECTORY / arguments.run_name
+    logs = run_directory / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    python = sys.executable
+
+    def generator_command(index: int) -> list[str]:
+        return [python, "-m", "stdev.h3_distill.pairs", "--run-name", arguments.run_name, "--generator-index", str(index), *multires_arguments]
+
+    if arguments.evaluate_only:
+        evaluate(run_directory, logs, python, multires_arguments)
+        return
+    generators = {index: start_process(generator_command(index), logs / f"generator{index}.log", gpu) for index, gpu in enumerate(GENERATOR_GPUS)}
+    restarts = {index: 0 for index in generators}
+
+    def check_generators() -> None:
+        for index, process in generators.items():
+            if process.poll() is not None and restarts[index] < MAX_GENERATOR_RESTARTS:
+                restarts[index] += 1
+                print(f"launcher: generator {index} exited with {process.returncode}, restart {restarts[index]}", flush=True)
+                generators[index] = start_process(generator_command(index), logs / f"generator{index}.log", GENERATOR_GPUS[index])
+
+    while count_pairs(arguments.run_name) < min_pairs_to_start:
+        check_generators()
+        time.sleep(POLL_INTERVAL_SECONDS)
+    print(f"launcher: {count_pairs(arguments.run_name)} pairs, starting trainer", flush=True)
+    trainer = start_process(
+        [python, "-m", "stdev.h3_distill.trainer", "--run-name", arguments.run_name, "--training-minutes", str(arguments.training_minutes), "--decay-fraction", str(arguments.decay_fraction),
+         "--warmup-steps", str(arguments.warmup_steps), *multires_arguments],
+        logs / "trainer.log",
+        TRAINER_GPU,
+    )
+    while trainer.poll() is None:
+        check_generators()
+        time.sleep(POLL_INTERVAL_SECONDS)
+    for process in generators.values():
+        stop_process(process)
+    print(f"launcher: trainer exited with {trainer.returncode}, {count_pairs(arguments.run_name)} pairs produced", flush=True)
+    if trainer.returncode != 0:
+        raise SystemExit("launcher: TRAINER FAILED")
+
+    evaluate(run_directory, logs, python, multires_arguments)
 
 if __name__ == "__main__":
     main()

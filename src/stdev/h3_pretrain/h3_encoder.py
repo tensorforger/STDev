@@ -72,6 +72,63 @@ class BatchedTileH3Encoder:
         moments = self.model.quant_conv(self.model.encoder(tiles[:, :, None]))[:, :, -1]
         return moments[:, : moments.shape[1] // 2]
 
+    def _tile_layout(self, height: int, width: int) -> tuple[list, list]:
+        """
+        returns:
+            y and x tiles: (positions, lengths, overlaps) of the released tiling
+        """
+        model = self.model
+        y_tiles = model._split_tiles(height, model.tile_sample_min_height, model.tile_sample_min_overlap_height)
+        x_tiles = model._split_tiles(width, model.tile_sample_min_width, model.tile_sample_min_overlap_width)
+        return y_tiles, x_tiles
+
+    def _cut_tiles(self, pixels: torch.Tensor) -> torch.Tensor:
+        """
+        args:
+            pixels: [B, 3, H, W], channel_order: RGB, pixel_values: [0...1]
+        returns:
+            tiles: [tiles * B, 3, 256, 256], ImageNet normalized, tile major
+        """
+        image = (pixels - self.vae.pixel_mean) / self.vae.pixel_std
+        (y_indices, y_lengths, _), (x_indices, x_lengths, _) = self._tile_layout(*image.shape[-2:])
+        return torch.cat(
+            [
+                image[..., y_position : y_position + y_length, x_position : x_position + x_length]
+                for y_position, y_length in zip(y_indices, y_lengths)
+                for x_position, x_length in zip(x_indices, x_lengths)
+            ]
+        )
+
+    def _encode_all_tiles(self, tiles: torch.Tensor) -> torch.Tensor:
+        """
+        args:
+            tiles: [N, 3, 256, 256], ImageNet normalized
+        returns:
+            latents: [N, 24, 16, 16], raw posterior mode, dtype: torch.float32
+        """
+        dtype = torch.bfloat16 if self.use_bfloat16 else torch.float32
+        tile_count = tiles.shape[0]
+        padding = -tile_count % self.tiles_per_call
+        tiles = torch.cat([tiles, tiles[:1].expand(padding, -1, -1, -1)]).to(dtype)
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.use_bfloat16):
+            return torch.cat([self.tile_encoder(chunk).float() for chunk in tiles.split(self.tiles_per_call)])[:tile_count]
+
+    def _stitch(self, encoded: torch.Tensor, batch_size: int, height: int, width: int) -> torch.Tensor:
+        """
+        args:
+            encoded: [tiles * B, 24, 16, 16], tile major
+        returns:
+            latents: [B, 24, H / 16, W / 16], normalized H3 latents, dtype: torch.float32
+        """
+        model = self.model
+        (y_indices, _, y_overlaps), (x_indices, _, x_overlaps) = self._tile_layout(height, width)
+        encoded_tiles = encoded.split(batch_size)
+        columns = len(x_indices)
+        rows = [list(encoded_tiles[row * columns : (row + 1) * columns]) for row in range(len(y_indices))]
+        ratio = model.spatial_compression_ratio
+        latents = model._stitch_tiles(rows, [overlap // ratio for overlap in y_overlaps], [overlap // ratio for overlap in x_overlaps])
+        return (latents - self.vae.mean[:, :, 0]) / self.vae.std[:, :, 0]
+
     @torch.no_grad()
     def encode(self, pixels: torch.Tensor) -> torch.Tensor:
         """
@@ -80,27 +137,19 @@ class BatchedTileH3Encoder:
         returns:
             latents: [B, 24, H / 16, W / 16], normalized H3 latents, dtype: torch.float32
         """
-        model = self.model
-        image = (pixels - self.vae.pixel_mean) / self.vae.pixel_std
-        batch_size, _, height, width = image.shape
-        y_indices, y_lengths, y_overlaps = model._split_tiles(height, model.tile_sample_min_height, model.tile_sample_min_overlap_height)
-        x_indices, x_lengths, x_overlaps = model._split_tiles(width, model.tile_sample_min_width, model.tile_sample_min_overlap_width)
-        tiles = torch.cat(
-            [
-                image[..., y_position : y_position + y_length, x_position : x_position + x_length]
-                for y_position, y_length in zip(y_indices, y_lengths)
-                for x_position, x_length in zip(x_indices, x_lengths)
-            ]
-        )  # [tiles * B, 3, 256, 256], tile major
-        dtype = torch.bfloat16 if self.use_bfloat16 else torch.float32
-        tile_count = tiles.shape[0]
-        padding = -tile_count % self.tiles_per_call
-        tiles = torch.cat([tiles, tiles[:1].expand(padding, -1, -1, -1)]).to(dtype)
-        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.use_bfloat16):
-            encoded = torch.cat([self.tile_encoder(chunk).float() for chunk in tiles.split(self.tiles_per_call)])[:tile_count]
-        encoded_tiles = encoded.split(batch_size)
-        columns = len(x_indices)
-        rows = [list(encoded_tiles[row * columns : (row + 1) * columns]) for row in range(len(y_indices))]
-        ratio = model.spatial_compression_ratio
-        latents = model._stitch_tiles(rows, [overlap // ratio for overlap in y_overlaps], [overlap // ratio for overlap in x_overlaps])
-        return (latents - self.vae.mean[:, :, 0]) / self.vae.std[:, :, 0]
+        batch_size, _, height, width = pixels.shape
+        return self._stitch(self._encode_all_tiles(self._cut_tiles(pixels)), batch_size, height, width)
+
+    @torch.no_grad()
+    def encode_images(self, images: list[torch.Tensor]) -> list[torch.Tensor]:
+        """
+        Encodes images of different sizes with the tiles of all images in shared encoder calls.
+
+        args:
+            images: list of [1, 3, H_i, W_i], channel_order: RGB, pixel_values: [0...1], H_i and W_i multiples of 16 and >= 256
+        returns:
+            latents: list of [1, 24, H_i / 16, W_i / 16], normalized H3 latents, dtype: torch.float32
+        """
+        tiles = [self._cut_tiles(image) for image in images]
+        encoded = self._encode_all_tiles(torch.cat(tiles)).split([tile.shape[0] for tile in tiles])
+        return [self._stitch(part, 1, *image.shape[-2:]) for part, image in zip(encoded, images)]

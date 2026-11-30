@@ -12,6 +12,11 @@ checkpoint up to MAX_TRAINER_RESTARTS times. Exits 0 when training is done, 1 wh
 `touch pretrain_runs/RUN/control/stop` saves a checkpoint and stops; relaunching the same command resumes.
 
 Usage: python scripts/run_h3_pretrain.py --run-name RUN --data-run-name DATA [--learning-rate LR]
+
+Multi-resolution fine-tune (random aspect and resolution up to 4 MP, shape-agnostic compile, see the trainer):
+    python scripts/run_h3_pretrain.py --run-name h3_translator_v1_multires --data-run-name h3_multires_data --multires
+        --init-checkpoint finetune_runs/base/checkpoint_000050590.pt --learning-rate 3e-4 --accumulation 3
+        --decay-start-hours 1.2 --decay-hours 0.8
 """
 
 import argparse
@@ -25,9 +30,12 @@ from pathlib import Path
 
 from stdev.flux_pretrain.cache import list_shards
 from stdev.h3_pretrain.config import (
+    AREA_CLASSES,
     BASE_LEARNING_RATE,
     ENCODER_GPUS,
     ENV_PATH,
+    MULTIRES_WARMUP_MIN_SAMPLES,
+    MULTIRES_WARMUP_MIN_SHARDS_PER_CLASS,
     PAIR_TYPES,
     REPOSITORY_ROOT,
     TRAINING_GPUS,
@@ -83,24 +91,33 @@ def kill_hung_trainer(trainer: subprocess.Popen) -> None:
     trainer.wait()
 
 
-def cache_is_warm(data_paths: PretrainPaths) -> bool:
-    if not all(len(list_shards(data_paths.cache / pair_type.name)) >= WARMUP_MIN_SHARDS_PER_TYPE for pair_type in PAIR_TYPES):
+def cache_is_warm(data_paths: PretrainPaths, multires: bool) -> bool:
+    groups = AREA_CLASSES if multires else PAIR_TYPES
+    min_shards = MULTIRES_WARMUP_MIN_SHARDS_PER_CLASS if multires else WARMUP_MIN_SHARDS_PER_TYPE
+    if not all(len(list_shards(data_paths.cache / group.name)) >= min_shards for group in groups):
         return False
     try:
         produced = json.loads(data_paths.producer_statistics.read_text())["produced_samples_total"]
     except (FileNotFoundError, json.JSONDecodeError, KeyError):
         return False
-    return produced >= WARMUP_MIN_SAMPLES
+    return produced >= (MULTIRES_WARMUP_MIN_SAMPLES if multires else WARMUP_MIN_SAMPLES)
 
 
 def main() -> None:
     load_env_file(ENV_PATH)
     os.environ.setdefault("NCCL_DEBUG", "WARN")
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-name", required=True)
     parser.add_argument("--data-run-name", required=True)
     parser.add_argument("--learning-rate", type=float, default=BASE_LEARNING_RATE)
+    parser.add_argument("--multires", action="store_true")
+    parser.add_argument("--init-checkpoint", type=Path, default=None)
+    parser.add_argument("--decay-start-hours", type=float, default=0.0)
+    parser.add_argument("--decay-hours", type=float, default=0.0)
+    parser.add_argument("--accumulation", type=int, default=0)
     arguments = parser.parse_args()
+    multires_arguments = ["--multires"] if arguments.multires else []
 
     paths = run_paths(arguments.run_name)
     data_paths = run_paths(arguments.data_run_name)
@@ -118,7 +135,10 @@ def main() -> None:
 
     services = {
         "producer": (
-            [python, "-m", "stdev.h3_pretrain.producer", "--run-name", arguments.data_run_name, "--encoder-gpus", *(str(gpu) for gpu in ENCODER_GPUS)],
+            [
+                python, "-m", "stdev.h3_pretrain.producer", "--run-name", arguments.data_run_name,
+                "--encoder-gpus", *(str(gpu) for gpu in ENCODER_GPUS), *multires_arguments,
+            ],
             None,
         ),
         "benchmark": (
@@ -142,7 +162,16 @@ def main() -> None:
         arguments.data_run_name,
         "--learning-rate",
         str(arguments.learning_rate),
+        "--decay-start-hours",
+        str(arguments.decay_start_hours),
+        "--decay-hours",
+        str(arguments.decay_hours),
+        "--accumulation",
+        str(arguments.accumulation),
+        *multires_arguments,
     ]
+    if arguments.init_checkpoint is not None:
+        trainer_arguments += ["--init-checkpoint", str(arguments.init_checkpoint.resolve())]
     processes = {name: start_process(command, paths.logs / f"{name}.log", gpus) for name, (command, gpus) in services.items()}
     restarts = {name: 0 for name in services}
 
@@ -156,7 +185,7 @@ def main() -> None:
             print(f"launcher: {name} exited with {processes[name].returncode}, restart {restarts[name]}", flush=True)
             processes[name] = start_process(command, paths.logs / f"{name}.log", gpus)
 
-    while not cache_is_warm(data_paths):
+    while not cache_is_warm(data_paths, arguments.multires):
         check_services()
         time.sleep(POLL_INTERVAL_SECONDS)
     print("launcher: cache warm, starting trainer", flush=True)

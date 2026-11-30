@@ -6,7 +6,12 @@ generators (rolling pair directory, reused when the trainer is faster). Fixed tr
 linear decay over the last DECAY_FRACTION. Snapshots (raw + EMA, bf16) every SNAPSHOT_INTERVAL_SECONDS and at the end
 for the evaluation; a full checkpoint at the end (uploaded to R2).
 
+`--multires`: teacher / student init = MULTIRES_TEACHER_* (EMA of the multi-resolution fine-tune), area classes of
+the multi-resolution pairs (one sample of its own shape per micro-step, gradient checkpointing per class),
+MULTIRES_ACCUMULATION micro-steps with a token weighted loss, shape-agnostic compiled student.
+
 Usage: CUDA_VISIBLE_DEVICES=7 python -m stdev.h3_distill.trainer --run-name RUN [--training-minutes M] [--max-steps N]
+           [--warmup-steps N] [--multires]
 """
 
 import os
@@ -33,6 +38,10 @@ from stdev.h3_distill.config import (
     GRADIENT_CLIP_NORM,
     LEARNING_RATE,
     LOG_INTERVAL_STEPS,
+    MULTIRES_ACCUMULATION,
+    MULTIRES_DATA_WORKERS_PER_CLASS,
+    MULTIRES_TEACHER_CHECKPOINT,
+    MULTIRES_TEACHER_WEIGHTS,
     RUNS_DIRECTORY,
     SEED,
     SNAPSHOT_INTERVAL_SECONDS,
@@ -47,7 +56,7 @@ from stdev.flux_distill.pairs import PairDataset, count_pairs, pairs_directory
 from stdev.flux_distill.student import seeded_noise
 from stdev.flux_pretrain.model import LATENT_CHANNELS
 from stdev.h3_distill.student import build_student_from_teacher
-from stdev.h3_pretrain.config import ENV_PATH, PAIR_TYPES, micro_step_probabilities
+from stdev.h3_pretrain.config import AREA_CLASSES, ENV_PATH, PAIR_TYPES, micro_step_probabilities
 from stdev.h3_pretrain.model import H3_CHANNELS
 
 TRAINING_DTYPE = torch.bfloat16
@@ -92,10 +101,17 @@ def main() -> None:
     parser.add_argument("--decay-fraction", type=float, default=DECAY_FRACTION)
     parser.add_argument("--max-steps", type=int, default=0, help="smoke test")
     parser.add_argument("--no-upload", action="store_true")
+    parser.add_argument("--warmup-steps", type=int, default=WARMUP_STEPS)
+    parser.add_argument("--multires", action="store_true")
     arguments = parser.parse_args()
+    multires = arguments.multires
+    groups = AREA_CLASSES if multires else PAIR_TYPES
+    teacher_checkpoint = MULTIRES_TEACHER_CHECKPOINT if multires else TEACHER_CHECKPOINT
+    teacher_weights = MULTIRES_TEACHER_WEIGHTS if multires else TEACHER_WEIGHTS
+    accumulation = MULTIRES_ACCUMULATION if multires else ACCUMULATION
     total_seconds = arguments.training_minutes * 60.0
     device = torch.device("cuda")
-    torch.backends.cudnn.benchmark = True
+    torch.backends.cudnn.benchmark = not multires
     torch.backends.cuda.matmul.allow_tf32 = True
     torch._dynamo.config.cache_size_limit = 64
     run_directory = RUNS_DIRECTORY / arguments.run_name
@@ -104,21 +120,29 @@ def main() -> None:
     (run_directory / "checkpoints").mkdir(exist_ok=True)
 
     torch.manual_seed(SEED)
-    model = build_student_from_teacher(TEACHER_CHECKPOINT, TEACHER_WEIGHTS)
+    model = build_student_from_teacher(teacher_checkpoint, teacher_weights)
     model = model.to(device).train()
     ema_parameters = [parameter.detach().float().clone() for parameter in model.parameters()]
     optimizer = torch.optim.AdamW(model.parameters(), lr=arguments.learning_rate, betas=ADAM_BETAS, weight_decay=WEIGHT_DECAY, fused=True)
     save_snapshot(snapshots_directory, model, ema_parameters, {"step": 0, "training_seconds": 0.0, "samples_seen": 0})
-    model.compile_blocks()
+    model.compile_blocks(dynamic=multires)
 
     compile_start = time.perf_counter()
-    for pair_type in PAIR_TYPES:
-        batch_size = pair_type.micro_batch_size
+    if multires:
+        warm_cases = [
+            (1, latent_size, checkpointed_blocks)
+            for checkpointed_blocks in sorted({area_class.checkpointed_blocks for area_class in AREA_CLASSES})
+            for latent_size in ((96, 136), (72, 112))
+        ]
+    else:
+        warm_cases = [(pair_type.micro_batch_size, pair_type.target_latent_size, 0) for pair_type in PAIR_TYPES]
+    for batch_size, (height, width), checkpointed_blocks in warm_cases:
+        model.checkpointed_blocks = checkpointed_blocks
         with torch.autocast("cuda", dtype=TRAINING_DTYPE):
             velocity = model(
-                torch.randn(batch_size, LATENT_CHANNELS, *pair_type.target_latent_size, device=device),
-                torch.randn(batch_size, H3_CHANNELS, *pair_type.source_latent_size, device=device),
-                torch.randn(batch_size, LATENT_CHANNELS, *pair_type.target_latent_size, device=device),
+                torch.randn(batch_size, LATENT_CHANNELS, height, width, device=device),
+                torch.randn(batch_size, H3_CHANNELS, height // 2, width // 2, device=device),
+                torch.randn(batch_size, LATENT_CHANNELS, height, width, device=device),
                 torch.rand(batch_size, device=device),
                 torch.ones(batch_size, dtype=torch.bool, device=device),
                 torch.ones(batch_size, device=device),
@@ -128,60 +152,64 @@ def main() -> None:
     torch.cuda.synchronize()
     print(f"trainer: compiled in {time.perf_counter() - compile_start:.0f}s, {count_pairs(arguments.run_name)} pairs available", flush=True)
 
-    probabilities = micro_step_probabilities()
+    probabilities = micro_step_probabilities(groups)
     loaders = {
         pair_type.name: iter(
             DataLoader(
                 PairDataset(pairs_directory(arguments.run_name) / pair_type.name, seed=f"{SEED}-{pair_type.name}"),
                 batch_size=pair_type.micro_batch_size,
-                num_workers=DATA_WORKERS_PER_TYPE,
+                num_workers=MULTIRES_DATA_WORKERS_PER_CLASS if multires else DATA_WORKERS_PER_TYPE,
                 pin_memory=True,
                 persistent_workers=True,
                 prefetch_factor=4,
             )
         )
-        for pair_type in PAIR_TYPES
+        for pair_type in groups
     }
     summary_writer = SummaryWriter(str(run_directory / "tensorboard"))
-    summary_writer.add_text("config", json.dumps({**vars(arguments), "teacher": str(TEACHER_CHECKPOINT), "teacher_weights": TEACHER_WEIGHTS}), 0)
-    type_names = [pair_type.name for pair_type in PAIR_TYPES]
+    summary_writer.add_text("config", json.dumps({**vars(arguments), "teacher": str(teacher_checkpoint), "teacher_weights": teacher_weights}), 0)
+    type_names = [pair_type.name for pair_type in groups]
     step = 0
     samples_seen = 0
     training_seconds = 0.0
     next_snapshot_seconds = SNAPSHOT_INTERVAL_SECONDS
-    statistics = torch.zeros(2 * len(PAIR_TYPES) + 2 * len(LOSS_GROUPS), device=device)
+    statistics = torch.zeros(2 * len(groups) + 2 * len(LOSS_GROUPS), device=device)
     gradient_norm_sum = 0.0
     interval_samples = 0
     interval_start = time.perf_counter()
     step_start = time.perf_counter()
     while True:
-        warmup_factor = min(1.0, (step + 1) / WARMUP_STEPS)
+        warmup_factor = min(1.0, (step + 1) / arguments.warmup_steps)
         decay_factor = min(1.0, max(0.0, 1.0 - training_seconds / total_seconds) / arguments.decay_fraction)
         learning_rate = arguments.learning_rate * warmup_factor * decay_factor
         for group in optimizer.param_groups:
             group["lr"] = learning_rate
-        for micro_step in range(ACCUMULATION):
-            pair_type = random.Random(f"{SEED}-{step}-{micro_step}").choices(PAIR_TYPES, weights=[probabilities[name] for name in type_names])[0]
-            batch = next(loaders[pair_type.name])
+        micro_batches = []
+        for micro_step in range(accumulation):
+            pair_type = random.Random(f"{SEED}-{step}-{micro_step}").choices(groups, weights=[probabilities[name] for name in type_names])[0]
+            micro_batches.append((pair_type, next(loaders[pair_type.name])))
+        micro_tokens = [batch["latents_generated"][:, 0].numel() for _, batch in micro_batches]
+        for (pair_type, batch), tokens in zip(micro_batches, micro_tokens):
+            model.checkpointed_blocks = pair_type.checkpointed_blocks
             latents_source = batch["latents_source"].to(device, non_blocking=True).float()
             latents_generated = batch["latents_generated"].to(device, non_blocking=True).float()
             hff = batch["hff"].to(device, non_blocking=True)
             guidance = batch["guidance"].to(device, non_blocking=True)
             hff_mask = ~torch.isnan(hff)
-            noise = seeded_noise(batch["noise_seed"], (LATENT_CHANNELS, *pair_type.target_latent_size), device)
+            noise = seeded_noise(batch["noise_seed"], (LATENT_CHANNELS, *latents_generated.shape[-2:]), device)
             latents_base = model.linear_base(latents_source)
             residual = model.to_residual(latents_generated, latents_base)
             with torch.autocast("cuda", dtype=TRAINING_DTYPE):
                 velocity = model(noise, latents_source, latents_base, torch.nan_to_num(hff, nan=0.0), hff_mask, guidance)
             sample_losses = (velocity.float() - (noise - residual)).square().mean(dim=(1, 2, 3))  # [B]
-            (sample_losses.mean() / ACCUMULATION).backward()
+            (sample_losses.mean() * (tokens / sum(micro_tokens))).backward()
             type_index = type_names.index(pair_type.name)
             statistics[2 * type_index] += sample_losses.detach().mean()
             statistics[2 * type_index + 1] += 1
-            groups = torch.where(~hff_mask, 0, torch.where(guidance != 1.0, 2, 1))
-            offset = 2 * len(PAIR_TYPES)
-            statistics[offset : offset + len(LOSS_GROUPS)] += torch.zeros(len(LOSS_GROUPS), device=device).index_add_(0, groups, sample_losses.detach())
-            statistics[offset + len(LOSS_GROUPS) :] += torch.bincount(groups, minlength=len(LOSS_GROUPS)).float()
+            condition_groups = torch.where(~hff_mask, 0, torch.where(guidance != 1.0, 2, 1))
+            offset = 2 * len(groups)
+            statistics[offset : offset + len(LOSS_GROUPS)] += torch.zeros(len(LOSS_GROUPS), device=device).index_add_(0, condition_groups, sample_losses.detach())
+            statistics[offset + len(LOSS_GROUPS) :] += torch.bincount(condition_groups, minlength=len(LOSS_GROUPS)).float()
             samples_seen += latents_source.shape[0]
             interval_samples += latents_source.shape[0]
         gradient_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), GRADIENT_CLIP_NORM)
@@ -198,7 +226,7 @@ def main() -> None:
         if step % LOG_INTERVAL_STEPS == 0:
             elapsed = now - interval_start
             values = statistics.tolist()
-            offset = 2 * len(PAIR_TYPES)
+            offset = 2 * len(groups)
             group_sums, group_counts = values[offset : offset + len(LOSS_GROUPS)], values[offset + len(LOSS_GROUPS) :]
             scalars = {
                 "train/loss": sum(group_sums) / max(1.0, sum(group_counts)),
@@ -245,7 +273,8 @@ def main() -> None:
                     "model_config": model.config.__dict__,
                     "residual_mean": model.residual_mean.flatten().tolist(),
                     "architecture": "H3StudentTransformer",
-                    "teacher": str(TEACHER_CHECKPOINT),
+                    "teacher": str(teacher_checkpoint),
+                    "teacher_weights": teacher_weights,
                 },
                 checkpoint_path,
             )

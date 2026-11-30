@@ -218,6 +218,26 @@ Glitch tests of the fine-tunes (`reports/h3_translator_finetune_glitch_check.md`
 **Default from now on:** every pretrain run trains with random aspect ratios and resolutions up to ~4 MP (whole images, targets encoded at the training resolution), not only fixed size square crops.
 
 
+### 26. Multi-resolution fine-tune and 1-step distillation of the H3 translator (2026-11-30, 8x RTX 5090)
+
+- `h3_translator_v1` (raw, step 50,590) was fine-tuned for 2 h with the pretrain data and recipe (ReLAION : 4KLSDB online,
+  corruption, hff dropout, 6 training + 2 encoder GPUs). Every target has a random resolution: log-uniform area of
+  0.26-4.2 MP, aspect ratio from the source image or 1:4-4:1, sides 512-4096 px (multiples of 64), with whole-image
+  encodes at the training resolution. Ranks are synchronized by 8 area classes (batch 1 per rank), the loss is token
+  weighted, and the model is compiled shape-agnostic (`dynamic=True`: no recompiles, 1.5x faster than eager). LR 3e-4,
+  automatic linear decay over the last 0.8 h. Code: `--multires` in `h3_pretrain/` and `h3_distill/` and both
+  launchers.
+- **The colour glitches are gone:** the user found none on ~20 generated images at 1-8 MP and any aspect ratio. Every
+  known glitch spot of the base is clean, already after 0.5 h. Base glitch areas correlate with blurry, mostly
+  invisible anomalies of the P-H3-Image VAE decode, so both are likely exposed to the same high resolution issue.
+- Axis 1k (1024 squares, null hff): patch_fid 1.64 / fid 3.02 (EMA 1.62 / 3.00) vs base 1.57 / 2.92. That is a small cost
+  on the base's own training distribution, and it still beats the H3 decoder on every quality metric.
+- 1-step distillation (v1 recipe, 30 min, teacher and student init = fine-tune EMA, multi-resolution online pairs, warmup then a
+  full linear decay): patch_fid 1.70 / fid 3.19 (+5% / +6% vs its teacher; v1 student 1.67 / 3.17, within noise). No glitches
+  in ComfyUI. It replaces the v1 student.
+- Report: `reports/h3_translator_multires_finetune.md`. Checkpoints on R2: `checkpoints/h3_translator_v1_multires/`,
+  `checkpoints/h3_distill_multires/`.
+
 ## Open problems
 
 1. Flux.2 tested at scale as the direct hr latent generator. Autoresearch 2 found that Wan 2.1 VAE requires generation of residuals. So, is there a single optimal approach for all VAEs? Or universal abstraction that covers both modes? Need to find out if recipe advantages can be transfered across VAEs.

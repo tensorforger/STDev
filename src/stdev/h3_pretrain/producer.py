@@ -1,5 +1,5 @@
 """
-Online data producer of the H3 -> FLUX.2 translator pretraining. CPU processes download ReLAION images (online,
+Online data producer of the H3 -> FLUX.2 translator pretraining (and of the multi-resolution fine-tune). CPU processes download ReLAION images (online,
 from urls) and stream 4KLSDB train_x4 parquet files from the Hugging Face Hub (readers of the FLUX.2 pretrain).
 Preprocess workers draw a pair type, take a large random square crop and build the clean target and the (possibly
 corrupted) H3 encoder input of the same side. The encoder (one process per GPU) takes samples from the two datasets by
@@ -7,7 +7,11 @@ deficit against DATASET_SHARES, encodes the target with the FLUX.2 VAE and the s
 (released tiling, batched tiles, single frame 2D convolutions, bf16), computes the target hff and writes shards per
 pair type into the rolling cache (latents_source: H3 [N, 24, s/16, s/16], latents_target: FLUX.2 [N, 32, s/8, s/8]).
 
-Usage: python -m stdev.h3_pretrain.producer --run-name NAME --encoder-gpus 7 [--max-seconds S]
+`--multires`: samples of random aspect and resolution (corruption.make_multires_pair), one sample per shard in the
+directory of its area class (AREA_CLASSES); the FLUX.2 encoder runs eager (every sample has its own shape), the H3
+tiles of several images share encoder calls.
+
+Usage: python -m stdev.h3_pretrain.producer --run-name NAME --encoder-gpus 7 [--max-seconds S] [--multires]
 """
 
 import argparse
@@ -30,6 +34,7 @@ import torch
 from stdev.flux_pretrain.cache import EncodedShard, evict_oldest_shards, list_shards, write_shard
 from stdev.flux_pretrain.producer import list_lsdb_files, put_until_stopped, run_lsdb_reader
 from stdev.h3_pretrain.config import (
+    AREA_CLASSES,
     CACHE_SIZE_LIMIT_BYTES,
     DATASET_SHARES,
     DATASETS,
@@ -44,6 +49,8 @@ from stdev.h3_pretrain.config import (
     IMAGE_JOB_QUEUE_SIZE,
     LSDB_READER_PROCESSES,
     MIN_IMAGE_SOURCE_SIDE,
+    MULTIRES_ENCODE_MAX_MEGAPIXELS,
+    MULTIRES_ENCODE_MAX_SAMPLES,
     PAIR_TYPE_BY_NAME,
     PAIR_TYPES,
     PREPROCESS_PROCESSES_PER_DATASET,
@@ -51,9 +58,10 @@ from stdev.h3_pretrain.config import (
     SAMPLE_QUEUE_SIZE,
     SOURCE_VARIANTS,
     PairType,
+    area_class_of,
     run_paths,
 )
-from stdev.h3_pretrain.corruption import make_pair
+from stdev.h3_pretrain.corruption import make_multires_pair, make_pair
 from stdev.hff.immerkaer import estimate_immerkaer
 from stdev.pretrain.config import PretrainPaths
 from stdev.pretrain.producer import run_download_worker
@@ -65,8 +73,14 @@ STATE_SAVE_INTERVAL_SECONDS = 30.0
 ENCODER_SHUTDOWN_TIMEOUT_SECONDS = 120.0
 ENCODER_READY_BATCHES = 8
 ENCODER_PENDING_SHARDS = 4
-PAIR_NAMES = [pair_type.name for pair_type in PAIR_TYPES]
-COUNTER_NAMES = PAIR_NAMES + [f"dataset_{name}" for name in DATASETS] + [f"variant_{name}" for name in SOURCE_VARIANTS]
+
+
+def pair_names(multires: bool) -> list[str]:
+    return [group.name for group in (AREA_CLASSES if multires else PAIR_TYPES)]
+
+
+def counter_names(multires: bool) -> list[str]:
+    return pair_names(multires) + [f"dataset_{name}" for name in DATASETS] + [f"variant_{name}" for name in SOURCE_VARIANTS]
 
 
 def draw_pair_type(generator: random.Random) -> PairType:
@@ -74,11 +88,15 @@ def draw_pair_type(generator: random.Random) -> PairType:
 
 
 def run_preprocess_worker(
-    dataset_name: str, bytes_queue: multiprocessing.Queue, sample_queue: multiprocessing.Queue, stop_event: Event
+    dataset_name: str,
+    bytes_queue: multiprocessing.Queue,
+    sample_queue: multiprocessing.Queue,
+    stop_event: Event,
+    multires: bool,
 ) -> None:
     """
-    Sample: dict with pair_name, dataset_index, variant_index, target ([S, S, 3], RGB, uint8, clean) and
-    source ([S, S, 3], RGB, uint8, H3 encoder input).
+    Sample: dict with pair_name (pair type or area class), dataset_index, variant_index, target ([H, W, 3], RGB,
+    uint8, clean) and source ([H, W, 3], RGB, uint8, H3 encoder input); H = W = side unless multires.
     """
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     cv2.setNumThreads(1)
@@ -92,10 +110,15 @@ def run_preprocess_worker(
         image = cv2.imdecode(np.frombuffer(item[-1], dtype=np.uint8), cv2.IMREAD_COLOR)
         if image is None or min(image.shape[:2]) < MIN_IMAGE_SOURCE_SIDE:
             continue
-        pair_type = draw_pair_type(generator)
-        target, source, variant = make_pair(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), pair_type.side, generator)
+        if multires:
+            target, source, variant = make_multires_pair(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), generator)
+            pair_name = area_class_of(target.shape[1], target.shape[0]).name
+        else:
+            pair_type = draw_pair_type(generator)
+            target, source, variant = make_pair(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), pair_type.side, generator)
+            pair_name = pair_type.name
         sample = {
-            "pair_name": pair_type.name,
+            "pair_name": pair_name,
             "dataset_index": DATASETS.index(dataset_name),
             "variant_index": SOURCE_VARIANTS.index(variant),
             "target": target,
@@ -104,11 +127,11 @@ def run_preprocess_worker(
         put_until_stopped(sample_queue, sample, stop_event)
 
 
-def load_produced_counts(paths: PretrainPaths) -> dict[str, int]:
+def load_produced_counts(paths: PretrainPaths, names: list[str]) -> dict[str, int]:
     if not paths.producer_statistics.exists():
-        return {name: 0 for name in COUNTER_NAMES}
+        return {name: 0 for name in names}
     produced = json.loads(paths.producer_statistics.read_text()).get("produced", {})
-    return {name: int(produced.get(name, 0)) for name in COUNTER_NAMES}
+    return {name: int(produced.get(name, 0)) for name in names}
 
 
 def run_encoder_worker(
@@ -117,11 +140,13 @@ def run_encoder_worker(
     run_root: str,
     stop_event: Event,
     produced_counts: SynchronizedArray,
+    multires: bool,
 ) -> None:
     """
     A feeder thread takes samples by dataset deficit and groups them per pair type into encode batches; the
     main thread encodes them (compiled FLUX.2 and H3 encoders, fixed batch shapes); a writer thread writes a shard of a
-    pair type when it holds shard_samples samples. Waits while the encoder pause file exists.
+    pair type when it holds shard_samples samples. Waits while the encoder pause file exists. Multires: groups of
+    differently shaped samples (H3 tiles encoded together, FLUX.2 eager per sample), one shard per sample.
     """
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     from stdev.h3_pretrain.h3_encoder import BatchedTileH3Encoder
@@ -132,8 +157,12 @@ def run_encoder_worker(
     torch.cuda.set_device(gpu_index)
     device = torch.device("cuda", gpu_index)
     torch.backends.cudnn.benchmark = True
+    names = counter_names(multires)
+    group_names = pair_names(multires)
     vae = Flux2VAE(str(FLUX_VAE_DIRECTORY), device=device, dtype=torch.bfloat16)
-    vae.model.encoder.compile(dynamic=False)
+    if not multires:
+        vae.model.encoder.compile(dynamic=False)
+    torch.backends.cudnn.benchmark = not multires
     h3_vae = MiniMaxH3ImageVAE(str(H3_VAE_DIRECTORY), device=device, dtype=torch.bfloat16, use_tiling=True)
     h3_encoder = BatchedTileH3Encoder(h3_vae, use_bfloat16=H3_ENCODER_BFLOAT16, compile_encoder=True)
     batch_queue: queue.Queue = queue.Queue(maxsize=ENCODER_READY_BATCHES)
@@ -152,9 +181,43 @@ def run_encoder_worker(
             return sample
         return None
 
+    def put_ready(ready: tuple) -> None:
+        while not stop_event.is_set():
+            try:
+                batch_queue.put(ready, timeout=QUEUE_TIMEOUT_SECONDS)
+                return
+            except queue.Full:
+                continue
+
+    def run_multires_feeder() -> None:
+        taken_counts = {name: 0 for name in DATASETS}
+        group: list[dict] = []
+        while not stop_event.is_set():
+            if paths.encoder_pause.exists():
+                time.sleep(1.0)
+                continue
+            sample = take_sample(taken_counts)
+            if sample is None:
+                continue
+            group.append(sample)
+            megapixels = sum(item["target"].shape[0] * item["target"].shape[1] for item in group) / 1e6
+            if len(group) < MULTIRES_ENCODE_MAX_SAMPLES and megapixels < MULTIRES_ENCODE_MAX_MEGAPIXELS:
+                continue
+            put_ready(
+                (
+                    [item["pair_name"] for item in group],
+                    [torch.from_numpy(item["target"]).pin_memory() for item in group],
+                    [torch.from_numpy(item["source"]).pin_memory() for item in group],
+                    torch.tensor([item["dataset_index"] for item in group]),
+                    torch.tensor([item["variant_index"] for item in group]),
+                )
+            )
+            group = []
+        feeder_done.set()
+
     def run_feeder() -> None:
         taken_counts = {name: 0 for name in DATASETS}
-        batches: dict[str, list[dict]] = {name: [] for name in PAIR_NAMES}
+        batches: dict[str, list[dict]] = {name: [] for name in group_names}
         while not stop_event.is_set():
             if paths.encoder_pause.exists():
                 time.sleep(1.0)
@@ -175,12 +238,7 @@ def run_encoder_worker(
                 torch.tensor([item["variant_index"] for item in batch]),
             )
             batches[pair_type.name] = []
-            while not stop_event.is_set():
-                try:
-                    batch_queue.put(ready, timeout=QUEUE_TIMEOUT_SECONDS)
-                    break
-                except queue.Full:
-                    continue
+            put_ready(ready)
         feeder_done.set()
 
     def run_writer() -> None:
@@ -192,32 +250,61 @@ def run_encoder_worker(
             shard = EncodedShard(*(torch.cat([getattr(part, field) for part in parts]) for field in EncodedShard.__dataclass_fields__))
             write_shard(paths.cache / name, f"encoder{gpu_index}", shard)
             with produced_counts.get_lock():
-                produced_counts[COUNTER_NAMES.index(name)] += shard.hff.shape[0]
+                produced_counts[names.index(name)] += shard.hff.shape[0]
                 for dataset_index in shard.dataset_index.tolist():
-                    produced_counts[COUNTER_NAMES.index(f"dataset_{DATASETS[dataset_index]}")] += 1
+                    produced_counts[names.index(f"dataset_{DATASETS[dataset_index]}")] += 1
                 for variant_index in shard.variant_index.tolist():
-                    produced_counts[COUNTER_NAMES.index(f"variant_{SOURCE_VARIANTS[variant_index]}")] += 1
+                    produced_counts[names.index(f"variant_{SOURCE_VARIANTS[variant_index]}")] += 1
 
     def to_device_pixels(images: torch.Tensor) -> torch.Tensor:
         """
         args:
-            images: [B, S, S, 3], channel_order: RGB, dtype: uint8, pinned
+            images: [B, H, W, 3], channel_order: RGB, dtype: uint8, pinned
         returns:
-            pixels: [B, 3, S, S], pixel_values: [0...1], dtype: torch.float32
+            pixels: [B, 3, H, W], pixel_values: [0...1], dtype: torch.float32
         """
         return images.to(device, non_blocking=True).permute(0, 3, 1, 2).float().div(255.0)
 
-    feeder = threading.Thread(target=run_feeder, daemon=True)
+    def encode_multires_group(
+        names_in_group: list[str],
+        targets: list[torch.Tensor],
+        sources: list[torch.Tensor],
+        dataset_index: torch.Tensor,
+        variant_index: torch.Tensor,
+    ) -> None:
+        """
+        args:
+            targets, sources: lists of [H_i, W_i, 3], channel_order: RGB, dtype: uint8, pinned
+        """
+        latents_sources = h3_encoder.encode_images([to_device_pixels(source[None]) for source in sources])
+        for index, (name, target) in enumerate(zip(names_in_group, targets)):
+            target_pixels = to_device_pixels(target[None])
+            latents_target = vae.encode(target_pixels)[:, :, 0]  # [1, 32, H / 8, W / 8]
+            hff = estimate_immerkaer(target_pixels).float()
+            shard = EncodedShard(
+                latents_sources[index].cpu(),
+                latents_target.cpu(),
+                hff.cpu(),
+                dataset_index[index : index + 1],
+                variant_index[index : index + 1],
+            )
+            shard_queue.put((name, [shard]))
+
+    feeder = threading.Thread(target=run_multires_feeder if multires else run_feeder, daemon=True)
     writer = threading.Thread(target=run_writer, daemon=True)
     feeder.start()
     writer.start()
-    pending: dict[str, list[EncodedShard]] = {name: [] for name in PAIR_NAMES}
+    pending: dict[str, list[EncodedShard]] = {name: [] for name in group_names}
     with torch.no_grad():
         while not (feeder_done.is_set() and batch_queue.empty()):
             try:
-                pair_type, targets, sources, dataset_index, variant_index = batch_queue.get(timeout=QUEUE_TIMEOUT_SECONDS)
+                ready = batch_queue.get(timeout=QUEUE_TIMEOUT_SECONDS)
             except queue.Empty:
                 continue
+            if multires:
+                encode_multires_group(*ready)
+                continue
+            pair_type, targets, sources, dataset_index, variant_index = ready
             target_pixels = to_device_pixels(targets)
             latents_target = vae.encode(target_pixels)[:, :, 0]  # [B, 32, S / 8, S / 8]
             latents_source = h3_encoder.encode(to_device_pixels(sources))  # [B, 24, S / 16, S / 16]
@@ -228,7 +315,7 @@ def run_encoder_worker(
             if sum(part.hff.shape[0] for part in pending[pair_type.name]) >= pair_type.shard_samples:
                 shard_queue.put((pair_type.name, pending[pair_type.name]))
                 pending[pair_type.name] = []
-    for name in PAIR_NAMES:
+    for name in group_names:
         if pending[name]:
             shard_queue.put((name, pending[name]))
     shard_queue.put(None)
@@ -241,7 +328,10 @@ def main() -> None:
     parser.add_argument("--run-name", required=True)
     parser.add_argument("--encoder-gpus", type=int, nargs="+", required=True)
     parser.add_argument("--max-seconds", type=float, default=0.0)
+    parser.add_argument("--multires", action="store_true")
     arguments = parser.parse_args()
+    names = counter_names(arguments.multires)
+    group_names = pair_names(arguments.multires)
 
     paths = run_paths(arguments.run_name)
     paths.create()
@@ -257,8 +347,8 @@ def main() -> None:
     sample_queues = {name: context.Queue(maxsize=SAMPLE_QUEUE_SIZE) for name in DATASETS}
     attempt_counter = context.Value("q", 0)
     success_counter = context.Value("q", 0)
-    base_counts = load_produced_counts(paths)
-    produced_counts = context.Array("q", [base_counts[name] for name in COUNTER_NAMES])
+    base_counts = load_produced_counts(paths, names)
+    produced_counts = context.Array("q", [base_counts[name] for name in names])
 
     worker_processes = [
         context.Process(
@@ -277,13 +367,18 @@ def main() -> None:
         for index in range(LSDB_READER_PROCESSES)
     ]
     worker_processes += [
-        context.Process(target=run_preprocess_worker, args=(name, bytes_queues[name], sample_queues[name], stop_event), daemon=True)
+        context.Process(
+            target=run_preprocess_worker,
+            args=(name, bytes_queues[name], sample_queues[name], stop_event, arguments.multires),
+            daemon=True,
+        )
         for name in DATASETS
         for _ in range(PREPROCESS_PROCESSES_PER_DATASET)
     ]
     encoder_processes = [
         context.Process(
-            target=run_encoder_worker, args=(gpu_index, sample_queues, str(paths.root), stop_event, produced_counts)
+            target=run_encoder_worker,
+            args=(gpu_index, sample_queues, str(paths.root), stop_event, produced_counts, arguments.multires),
         )
         for gpu_index in arguments.encoder_gpus
     ]
@@ -300,16 +395,16 @@ def main() -> None:
     last_state_time = start_time
     last_eviction_time = start_time
     current_position = position
-    session_start_total = sum(produced_counts[COUNTER_NAMES.index(name)] for name in PAIR_NAMES)
+    session_start_total = sum(produced_counts[names.index(name)] for name in group_names)
 
     def counts() -> dict[str, int]:
-        return dict(zip(COUNTER_NAMES, list(produced_counts)))
+        return dict(zip(names, list(produced_counts)))
 
     def save_state() -> None:
         current_position.save(paths.producer_state)
         elapsed = time.monotonic() - start_time
         current_counts = counts()
-        total = sum(current_counts[name] for name in PAIR_NAMES)
+        total = sum(current_counts[name] for name in group_names)
         statistics = {
             "produced": current_counts,
             "produced_samples_total": total,
@@ -340,7 +435,7 @@ def main() -> None:
         if now - last_state_time >= STATE_SAVE_INTERVAL_SECONDS:
             save_state()
             current_counts = counts()
-            total = sum(current_counts[name] for name in PAIR_NAMES)
+            total = sum(current_counts[name] for name in group_names)
             print(
                 f"producer: {total - session_start_total} samples this session "
                 f"({(total - session_start_total) / max(now - start_time, 1e-6):.1f}/s), {current_counts}, "
@@ -382,7 +477,7 @@ def main() -> None:
         if process.is_alive():
             process.terminate()
     failed = [process.exitcode for process in encoder_processes if process.exitcode not in (0, None)]
-    print(f"producer: stopped, shards {sum(len(list_shards(paths.cache / name)) for name in PAIR_NAMES)}", flush=True)
+    print(f"producer: stopped, shards {sum(len(list_shards(paths.cache / name)) for name in group_names)}", flush=True)
     if failed:
         raise SystemExit(f"producer: encoder exited with {failed}")
 

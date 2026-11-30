@@ -72,11 +72,69 @@ PAIR_TYPES: tuple[PairType, ...] = (
 PAIR_TYPE_BY_NAME = {pair_type.name: pair_type for pair_type in PAIR_TYPES}
 
 
-def micro_step_probabilities() -> dict[str, float]:
+@dataclass(frozen=True)
+class AreaClass:
     """
-    Probability of each pair type per micro-step, so that consumed samples follow count_share.
+    One area range of the multi-resolution data: whole images (large crops) of random aspect and resolution, sides
+    multiples of MULTIRES_SIDE_MULTIPLE px, one sample per micro-batch and cache shard (every sample has its own
+    shape). All ranks train on the same class per micro-step, so the per rank work differs by at most the class range.
     """
-    weights = {pair_type.name: pair_type.count_share / pair_type.micro_batch_size for pair_type in PAIR_TYPES}
+
+    name: str
+    min_megapixels: float
+    max_megapixels: float
+    count_share: float
+    checkpointed_blocks: int
+    micro_batch_size: int = 1
+
+
+# Multi-resolution fine-tune: target area log-uniform in [MULTIRES_MIN_AREA, MULTIRES_MAX_AREA] px (512^2 ... 2048^2 =
+# 4 MP), sides in [MULTIRES_MIN_SIDE, MULTIRES_MAX_SIDE]; aspect: the source image aspect x U[0.8, 1.25] (near whole
+# images) with MULTIRES_SOURCE_ASPECT_PROBABILITY, otherwise log-uniform in MULTIRES_ASPECT_LIMITS. Targets larger
+# than the source image shrink to fit it (no upsampling). Classes: equal log-area ranges, equal count shares.
+MULTIRES_MIN_AREA = 512 * 512
+MULTIRES_MAX_AREA = 2048 * 2048
+MULTIRES_MIN_SIDE = 512
+MULTIRES_MAX_SIDE = 4096
+MULTIRES_SIDE_MULTIPLE = 64
+MULTIRES_SOURCE_ASPECT_PROBABILITY = 0.5
+MULTIRES_SOURCE_ASPECT_JITTER = (0.8, 1.25)
+MULTIRES_ASPECT_LIMITS = (0.25, 4.0)
+MULTIRES_CLASS_COUNT = 8
+# Gradient checkpointed blocks by class upper bound in MP (dynamic compile: ~12 GB activations per MP without
+# checkpointing, ~1.5 GB per MP with all 18 blocks checkpointed; 32 GB cards).
+MULTIRES_CHECKPOINTED_BLOCKS = ((1.5, 0), (2.1, 4), (3.0, 9), (4.3, 12))
+
+
+def multires_checkpointed_blocks(max_megapixels: float) -> int:
+    return next(blocks for limit, blocks in MULTIRES_CHECKPOINTED_BLOCKS if max_megapixels <= limit)
+
+
+def make_area_classes() -> tuple[AreaClass, ...]:
+    ratio = (MULTIRES_MAX_AREA / MULTIRES_MIN_AREA) ** (1.0 / MULTIRES_CLASS_COUNT)
+    classes = []
+    for index in range(MULTIRES_CLASS_COUNT):
+        lower = MULTIRES_MIN_AREA * ratio**index / 1e6
+        upper = MULTIRES_MIN_AREA * ratio ** (index + 1) / 1e6
+        classes.append(
+            AreaClass(f"area_{index}", lower, upper, 1.0 / MULTIRES_CLASS_COUNT, multires_checkpointed_blocks(upper))
+        )
+    return tuple(classes)
+
+
+AREA_CLASSES = make_area_classes()
+
+
+def area_class_of(width: int, height: int) -> AreaClass:
+    megapixels = width * height / 1e6
+    return next((area_class for area_class in AREA_CLASSES if megapixels < area_class.max_megapixels), AREA_CLASSES[-1])
+
+
+def micro_step_probabilities(pair_types: tuple = PAIR_TYPES) -> dict[str, float]:
+    """
+    Probability of each pair type (or area class) per micro-step, so that consumed samples follow count_share.
+    """
+    weights = {pair_type.name: pair_type.count_share / pair_type.micro_batch_size for pair_type in pair_types}
     total = sum(weights.values())
     return {name: weight / total for name, weight in weights.items()}
 
@@ -116,6 +174,11 @@ TRAINING_GPUS = (0, 1, 2, 3, 4, 5)
 ENCODER_GPUS = (6, 7)
 WARMUP_MIN_SHARDS_PER_TYPE = 4
 WARMUP_MIN_SAMPLES = 8000
+MULTIRES_WARMUP_MIN_SHARDS_PER_CLASS = 40
+MULTIRES_WARMUP_MIN_SAMPLES = 4000
+MULTIRES_ENCODE_MAX_SAMPLES = 4
+MULTIRES_ENCODE_MAX_MEGAPIXELS = 6.0
+MULTIRES_DATA_WORKERS_PER_CLASS = 2
 
 BENCHMARK_IMAGE_COUNT = 30
 BENCHMARK_INTERVAL_SECONDS = 1800.0
