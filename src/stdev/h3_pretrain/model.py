@@ -26,15 +26,28 @@ H3_CHANNELS = 24
 class LinearBase(nn.Module):
     """
     Fixed least squares estimate of the FLUX.2 latent from the H3 latent: 3x3 convolution (replicate padding) to the
-    four FLUX.2 tokens of every H3 token, pixel shuffle. Buffers are saved with the model.
+    four FLUX.2 tokens of every H3 token, pixel shuffle. Buffers are saved with the model. With `mlp_hidden` > 0 a
+    frozen conv MLP of the same 3x3 receptive field adds a non-linear correction (autoresearch_7 run_0003), computed
+    in float32 whatever the model dtype.
     """
 
-    def __init__(self, fit_path: Path | None = None) -> None:
+    def __init__(self, fit_path: Path | None = None, mlp_hidden: int = 0) -> None:
         super().__init__()
         kernel = 3
         self.padding = kernel // 2
         self.register_buffer("weight", torch.zeros(4 * LATENT_CHANNELS, H3_CHANNELS, kernel, kernel))
         self.register_buffer("bias", torch.zeros(4 * LATENT_CHANNELS))
+        self.network: nn.Sequential | None = None
+        if mlp_hidden:
+            self.network = nn.Sequential(
+                nn.Conv2d(H3_CHANNELS, mlp_hidden, kernel, padding=self.padding, padding_mode="replicate"),
+                nn.GELU(),
+                nn.Conv2d(mlp_hidden, mlp_hidden, 1),
+                nn.GELU(),
+                nn.Conv2d(mlp_hidden, mlp_hidden, 1),
+                nn.GELU(),
+                nn.Conv2d(mlp_hidden, 4 * LATENT_CHANNELS, 1),
+            )
         if fit_path is not None:
             fit = torch.load(fit_path)
             weight = fit["weight"]  # [24 * k * k + 1, 128]
@@ -49,7 +62,20 @@ class LinearBase(nn.Module):
             latents_base: [B, 32, 2h, 2w], FLUX.2 latent estimate, dtype: torch.float32
         """
         padded = functional.pad(latents_source.float(), [self.padding] * 4, mode="replicate")
-        return functional.pixel_shuffle(functional.conv2d(padded, self.weight.float(), self.bias.float()), 2)
+        patches = functional.conv2d(padded, self.weight.float(), self.bias.float())
+        if self.network is not None:
+            hidden = latents_source.float()
+            for layer in self.network:
+                if isinstance(layer, nn.Conv2d):
+                    hidden = functional.conv2d(
+                        functional.pad(hidden, [layer.padding[0]] * 4, mode="replicate") if layer.padding[0] else hidden,
+                        layer.weight.float(),
+                        layer.bias.float(),
+                    )
+                else:
+                    hidden = layer(hidden)
+            patches = patches + hidden
+        return functional.pixel_shuffle(patches, 2)
 
 
 class H3TranslatorTransformer(FluxUpscalerTransformer):
@@ -62,7 +88,7 @@ class H3TranslatorTransformer(FluxUpscalerTransformer):
     def __init__(self, config: ModelConfig, residual_mean: tuple[float, ...], fit_path: Path | None = None) -> None:
         super().__init__(config)
         self.source_encoder = SourceEncoder(config.source_encoder_width, config.width, config.source_encoder_blocks, H3_CHANNELS)
-        self.linear_base = LinearBase(fit_path)
+        self.linear_base = LinearBase(fit_path, config.base_mlp_hidden)
         self.register_buffer("residual_mean", torch.tensor(residual_mean, dtype=torch.float32).view(1, -1, 1, 1))
         self.register_buffer("residual_std", torch.tensor(config.residual_std, dtype=torch.float32).view(1, -1, 1, 1))
 

@@ -31,6 +31,7 @@ class ModelConfig:
     source_encoder_width: int = 512
     source_encoder_blocks: int = 2
     residual_std: tuple[float, ...] = field(default_factory=lambda: (1.0,) * LATENT_CHANNELS)
+    base_mlp_hidden: int = 0
 
 
 @dataclass(frozen=True)

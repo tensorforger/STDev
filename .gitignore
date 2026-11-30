@@ -11,6 +11,7 @@ models/
 trained_models/
 pretrain_runs/
 distill_runs/
+finetune_runs/
 sft_runs/
 multi_vae_runs/
 stored_models/
