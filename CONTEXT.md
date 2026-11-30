@@ -200,6 +200,24 @@ Experimental side project: a generative "VAE translator" (no pixel upscaling) th
 - 1-step distillation (FLUX.2 recipe, 7 generator GPUs + 1 trainer, ~42 min): patch_fid **1.67** / fid 3.17, PSNR / ΔE00 equal to the teacher (+6% / +9% vs teacher, ~89% of the gain over H3). A 60 min run with 80% decay did not improve it (1.73 / 3.15; single evaluation patch_fid noise ~0.1-0.3): the remaining gap is not a training length problem.
 - Viability unchanged: "still useful" (better quality; 1024 end to end ~103 ms and ~2.6 GB vs 40 ms / ~1 GB for batched H3 tiles). TAEF2 decoding still loses to H3 (3.06 / 5.17).
 
+### 25. Translator colour glitches and there fix (2026-11-30, 4x RTX 5090)
+
+- Manual experiments with trained translator show some small colour glitches, where model predicts colour significantly incorrect. 
+- Explored them in `reports/h3_translator_resolution_glitches.md` 
+- Tried to fix through weigh editing in `reports/h3_translator_weight_editing.md`
+- Autoresearch 7 explores affect of linear vs non-linear base `autoresearch_7/experiment_logs.md`
+- Fine-tuning the model with different approaches in `reports/h3_translator_finetune_variants.md`
+
+Results of visual checks: `h3_ft_resolutions` approach fixes glitches entirely. All other three approaches make them slightly better or don't change anything. Even `h3_ft_random_init` is more blurry but has slightly visible colored areas where other models have sharp glitches.
+
+Glitch tests of the fine-tunes (`reports/h3_translator_finetune_glitch_check.md`):
+- `h3_ft_resolutions` is the only clear improvement: -79% spot excess on 12 labelled glitch spots (visually almost all gone) and the only variant better than the base on real photos vs ground truth (tokens with dE > 6: -24% at 1 MP, -37% at 4 MP). `h3_ft_input_noise` (closest control) is slightly worse than the base; `mlp_base` / `random_init` are much worse in colour.
+- The fix lives in the early blocks (resolution blocks 0-5 transplanted into the base recover all of it, 0-2 already 84%; the colour writing late blocks, source encoder and head contribute nothing) and acts selectively on glitch inputs (residual stream change 1.4-1.8x larger at glitch tokens from block 2 on; the control changes all tokens uniformly), with the same weight change magnitude as the control (~4-5% per block). The glitch colour is decided at the first sampling step (deterministic mean prediction error).
+- Why resolution matters for a local model: the FLUX.2 VAE is not local (whole image GroupNorm statistics + global mid-block attention: the same 1024 region gets a 16% different latent, mean dE 2.6, inside a 4 MP image vs encoded alone), and only this run trained on whole image targets at 0.6-4.2 MP; plus a wider local content mix. The H3 tile layout is ruled out. Target context vs content mix are not separated yet (ablation plan in the report).
+
+**Default from now on:** every pretrain run trains with random aspect ratios and resolutions up to ~4 MP (whole images, targets encoded at the training resolution), not only fixed size square crops.
+
+
 ## Open problems
 
 1. Flux.2 tested at scale as the direct hr latent generator. Autoresearch 2 found that Wan 2.1 VAE requires generation of residuals. So, is there a single optimal approach for all VAEs? Or universal abstraction that covers both modes? Need to find out if recipe advantages can be transfered across VAEs.
