@@ -6,7 +6,7 @@ import torch
 
 from stdev.comfy_nodes import common
 from stdev.comfy_nodes.flux_2.sampling import UpscaleSettings, upscale_latents
-from stdev.flux_pretrain.model import FluxUpscalerTransformer, ModelConfig
+from stdev.pipelines.flux2.model import FluxUpscalerTransformer, ModelConfig
 
 VAE_NAME = "flux_2"
 ARCHITECTURE = "FluxUpscalerTransformer"

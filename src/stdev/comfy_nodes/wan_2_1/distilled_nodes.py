@@ -3,16 +3,14 @@ ComfyUI nodes of the single step distilled Wan 2.1 latent upscalers (large stude
 teacher architecture plus a guidance condition, always one forward pass.
 """
 
-import torch
-
 from stdev.comfy_nodes import common
 from stdev.comfy_nodes.wan_2_1.distilled_sampling import (
     DistilledSettings,
     upscale_latents_single_step,
 )
 from stdev.comfy_nodes.wan_2_1.nodes import CATEGORY, DTYPES, LATENT_CHANNELS, VAE_NAME
-from stdev.wan_distill.student import WanStudentTransformer
-from stdev.wan_pretrain.model import ModelConfig
+from stdev.pipelines.wan2_1.distill.student import WanStudentTransformer
+from stdev.pipelines.wan2_1.model import ModelConfig
 
 ARCHITECTURE = "WanStudentTransformer"
 
@@ -45,9 +43,7 @@ class LoadWan21DistilledUpscaler:
         return (Wan21DistilledUpscalerHandle(model),)
 
 
-def run_upscale(
-    upscaler: Wan21DistilledUpscalerHandle, latent: dict, settings: DistilledSettings
-) -> tuple[dict]:
+def run_upscale(upscaler: Wan21DistilledUpscalerHandle, latent: dict, settings: DistilledSettings) -> tuple[dict]:
     samples = latent["samples"]
     assert samples.ndim == 5 and samples.shape[1] == LATENT_CHANNELS, (
         f"expected Wan 2.1 latents [B, 16, T, H, W], got {tuple(samples.shape)}"
@@ -102,9 +98,7 @@ def make_input_types(video: bool) -> dict:
     return {"required": required}
 
 
-def make_settings(
-    spatial: bool, temporal: bool, guidance: float, hff: float, seed: int
-) -> DistilledSettings:
+def make_settings(spatial: bool, temporal: bool, guidance: float, hff: float, seed: int) -> DistilledSettings:
     assert spatial or temporal, "enable spatial and / or temporal upscaling"
     return DistilledSettings(
         spatial=spatial,
@@ -132,9 +126,7 @@ class UpscaleWan21DistilledImage:
         hff: float,
         seed: int,
     ) -> tuple[dict]:
-        assert latent["samples"].shape[2] == 1, (
-            "image node expects single frame latents, use the video node"
-        )
+        assert latent["samples"].shape[2] == 1, "image node expects single frame latents, use the video node"
         return run_upscale(upscaler, latent, make_settings(True, False, guidance, hff, seed))
 
 

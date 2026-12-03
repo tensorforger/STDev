@@ -13,9 +13,9 @@ from stdev.comfy_nodes.h3_image.sampling import (
     translate_latents,
     translate_latents_single_step,
 )
-from stdev.flux_pretrain.model import LATENT_CHANNELS, ModelConfig
-from stdev.h3_distill.student import H3StudentTransformer
-from stdev.h3_pretrain.model import H3TranslatorTransformer
+from stdev.pipelines.flux2.model import LATENT_CHANNELS, ModelConfig
+from stdev.pipelines.h3_translator.distill.student import H3StudentTransformer
+from stdev.pipelines.h3_translator.model import H3TranslatorTransformer
 
 VAE_NAME = "h3_image"
 ARCHITECTURE = "H3TranslatorTransformer"

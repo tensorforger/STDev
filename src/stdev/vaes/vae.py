@@ -76,13 +76,9 @@ class VAE(torch.nn.Module, ABC):
         """
         expected_dimensions = 5 if self.is_video else 4
         if pixels.ndim != expected_dimensions:
-            raise ValueError(
-                f"{self.NAME}: expected {expected_dimensions}D pixels, got {tuple(pixels.shape)}"
-            )
+            raise ValueError(f"{self.NAME}: expected {expected_dimensions}D pixels, got {tuple(pixels.shape)}")
         if pixels.shape[1] != self.pixel_channels:
-            raise ValueError(
-                f"{self.NAME}: expected {self.pixel_channels} pixel channels, got {pixels.shape[1]}"
-            )
+            raise ValueError(f"{self.NAME}: expected {self.pixel_channels} pixel channels, got {pixels.shape[1]}")
         if pixels.shape[-2] % self.size_multiple or pixels.shape[-1] % self.size_multiple:
             raise ValueError(f"{self.NAME}: H and W must be divisible by {self.size_multiple}")
         if self.is_video and not self.is_valid_num_frames(pixels.shape[2]):
@@ -101,9 +97,7 @@ class VAE(torch.nn.Module, ABC):
             pixels: image VAE: [B, C, H, W], video VAE: [B, C, T, H, W], pixel_values: [0...1], dtype: torch.float32
         """
         if latents.ndim != 5 or latents.shape[1] != self.latent_channels:
-            raise ValueError(
-                f"{self.NAME}: expected [B, {self.latent_channels}, T, H, W], got {tuple(latents.shape)}"
-            )
+            raise ValueError(f"{self.NAME}: expected [B, {self.latent_channels}, T, H, W], got {tuple(latents.shape)}")
         if not self.is_video and latents.shape[2] != 1:
             raise ValueError(f"{self.NAME}: image VAE expects T_latent = 1, got {latents.shape[2]}")
 

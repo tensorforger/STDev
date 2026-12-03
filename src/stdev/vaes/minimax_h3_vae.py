@@ -1,5 +1,4 @@
 import torch
-
 from diffusers import AutoencoderKLMiniMaxH3
 
 from stdev.vaes.vae import VAE
@@ -78,9 +77,7 @@ class MiniMaxH3VAE(VAE):
 
     def _decode(self, latents: torch.Tensor) -> torch.Tensor:
         if latents.shape[2] < 3:
-            raise ValueError(
-                f"{self.NAME}: decode requires at least 3 latent frames, got {latents.shape[2]}"
-            )
+            raise ValueError(f"{self.NAME}: decode requires at least 3 latent frames, got {latents.shape[2]}")
         latents = (latents * self.std + self.mean).to(self.decoder_dtype)
         video = self.model.decode(latents, return_dict=False)[0].float()
         return video * self.pixel_std + self.pixel_mean

@@ -4,11 +4,12 @@ Tiny AutoEncoder for Hunyuan Video
 (DNN for encoding / decoding videos to Hunyuan Video's latent space)
 """
 
+from collections import namedtuple
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from tqdm.auto import tqdm
-from collections import namedtuple
 
 TWorkItem = namedtuple("TWorkItem", ("input_tensor", "block_index"))
 
@@ -144,9 +145,7 @@ def apply_model_with_memblocks_sequential_single_step(model, memory, work_queue,
                 memory[i] = []
             memory[i].append(xt)
             if len(memory[i]) > b.stride:
-                raise ValueError(
-                    f"TPool memory overflow: {len(memory[i])} items for stride {b.stride}"
-                )
+                raise ValueError(f"TPool memory overflow: {len(memory[i])} items for stride {b.stride}")
             elif len(memory[i]) == b.stride:
                 N, C, H, W = xt.shape
                 xt = b(torch.cat(memory[i], 1).view(N * b.stride, C, H, W))
@@ -181,9 +180,7 @@ def apply_model_with_memblocks_sequential(model, x, show_progress_bar):
     progress_bar = tqdm(range(len(work_queue)), disable=not show_progress_bar)
     out = []
     while work_queue:
-        xt = apply_model_with_memblocks_sequential_single_step(
-            model, memory, work_queue, progress_bar
-        )
+        xt = apply_model_with_memblocks_sequential_single_step(model, memory, work_queue, progress_bar)
         if xt is not None:
             out.append(xt)
     progress_bar.close()
@@ -485,9 +482,7 @@ class StreamingTAEHV(nn.Module):
         Returns: N1CHW latent tensor, or None if not enough input has been accumulated.
         """
         if x is not None:
-            assert x.ndim == 5 and x.shape[2] == self.taehv.image_channels, (
-                f"Expected NTCHW frames but got {x.shape=}"
-            )
+            assert x.ndim == 5 and x.shape[2] == self.taehv.image_channels, f"Expected NTCHW frames but got {x.shape=}"
             self._last_encoder_input_frame = x[:, -1:]
             x = self.taehv.preprocess_input_frames(x)
             self.encoder_work_queue.extend(TWorkItem(xt, 0) for xt in x.unbind(1))
@@ -535,10 +530,7 @@ class StreamingTAEHV(nn.Module):
         Returns list of N1CHW latent tensors.
         """
         latents = []
-        if (
-            self._last_encoder_input_frame is not None
-            and self.n_frames_encoded % self.taehv.t_downscale != 0
-        ):
+        if self._last_encoder_input_frame is not None and self.n_frames_encoded % self.taehv.t_downscale != 0:
             n_pad = self.taehv.t_downscale - self.n_frames_encoded % self.taehv.t_downscale
             for _ in range(n_pad):
                 lat = self.encode(self._last_encoder_input_frame)
@@ -577,6 +569,7 @@ def main():
     """Run TAEHV roundtrip reconstruction on the given video paths."""
     import os
     import sys
+
     import cv2  # no highly esteemed deed is commemorated here
 
     class VideoTensorReader:
@@ -593,15 +586,11 @@ def main():
             if not ret:
                 self.cap.release()
                 raise StopIteration  # End of video or error
-            return torch.from_numpy(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)).permute(
-                2, 0, 1
-            )  # BGR HWC -> RGB CHW
+            return torch.from_numpy(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)).permute(2, 0, 1)  # BGR HWC -> RGB CHW
 
     class VideoTensorWriter:
         def __init__(self, video_file_path, width_height, fps=30):
-            self.writer = cv2.VideoWriter(
-                video_file_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, width_height
-            )
+            self.writer = cv2.VideoWriter(video_file_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, width_height)
             assert self.writer.isOpened(), f"Could not create writer for {video_file_path}"
 
         def write(self, frame_tensor):
@@ -614,13 +603,7 @@ def main():
             if hasattr(self, "writer"):
                 self.writer.release()
 
-    dev = torch.device(
-        "cuda"
-        if torch.cuda.is_available()
-        else "mps"
-        if torch.backends.mps.is_available()
-        else "cpu"
-    )
+    dev = torch.device("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
     dtype = torch.float16
     checkpoint_path = os.getenv("TAEHV_CHECKPOINT_PATH", "taehv.pth")
     checkpoint_name = os.path.splitext(os.path.basename(checkpoint_path))[0]

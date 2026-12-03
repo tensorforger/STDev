@@ -1,96 +1,55 @@
 # STDev
 
-**"Steppe"** is the experimental *"Generative Latent Upscaler"* - model that upscales latents with a small generative model explicitly trained for upscaling. It lies somewhere in between *Generative Models as Upscalers* when a large pretrained diffuseion model is used for upscaling and *Latent Upscale Adapters (LUA)* - deterministic single-pass latent mapping models. 
+**"Steppe"** is an experimental *generative latent upscaler*: a small generative model trained explicitly to upscale
+VAE latents. It sits between *generative models as upscalers* (a large pretrained diffusion model refines the image)
+and *latent upscale adapters* (deterministic single-pass latent mapping models). The same approach also translates
+latents between VAEs (MiniMax-H3-Image -> FLUX.2).
 
 > [!NOTE]
 > ### Steppe is released 🌾
 > This repository is the development (research and training) codebase. The production release:
 > - **ComfyUI node:** [TensorForger/ComfyUI-Steppe](https://github.com/TensorForger/ComfyUI-Steppe) (also in ComfyUI-Manager: search for "Steppe")
-> - **Models:** [TensorForger/Steppe-Wan2.1](https://huggingface.co/TensorForger/Steppe-Wan2.1) on Hugging Face
+> - **Models:** [TensorForger/Steppe-Wan2.1](https://huggingface.co/TensorForger/Steppe-Wan2.1), [TensorForger/Steppe-Flux.2](https://huggingface.co/TensorForger/Steppe-Flux.2) on Hugging Face
 > - **Demo:** [TensorForger/Steppe](https://huggingface.co/spaces/TensorForger/Steppe) Space on Hugging Face
 
+## How this repository works
 
-### Environment
+Almost all code and documents here are written by AI agents. Two kinds of sessions:
 
-```bash
-uv venv --python=3.12
-source .venv/bin/activate
-# adjust to your CUDA version
-uv pip install --pre torch torchvision torchaudio --index-url https://download.pytorch.org/whl/nightly/cu134
-uv pip install -e .
-```
+- **Autoresearch** (`research/`): short parallel training runs on a fixed benchmark, driven by an agent's log, to find
+  what works for a model / VAE / question. Every training decision starts here.
+- **Production training** (`docs/training_pipeline.md`): pretrain -> 1-step distillation -> small student on an 8 GPU
+  machine, from the recipe a research phase recommended.
 
-### Models
+What is known so far: [`CONTEXT.md`](CONTEXT.md) (current state, default recipe, what does not work, history).
+Detailed results: [`reports/`](reports/README.md). Research phases and questions: [`research/`](research/README.md).
+Agent instructions: [`AGENTS.md`](AGENTS.md).
 
-Run `scripts/download_vaes.sh` (reads `HF_TOKEN` from `.env` for gated models), or run the commands below manually (after `hf auth login` for gated models).
-
-```bash
-cd models
-
-hf download black-forest-labs/FLUX.2-klein-4B --include "vae/*" --local-dir FLUX.2-klein-4B
-hf download madebyollin/texture-fix-vae-for-qwen-image-2.1 --include "config.json" "diffusion_pytorch_model.safetensors" --local-dir texture-fix-vae-for-qwen-image-2.1
-hf download stabilityai/sdxl-vae --include "config.json" "diffusion_pytorch_model.safetensors" --local-dir sdxl-vae
-hf download black-forest-labs/FLUX.1-schnell --include "vae/*" --local-dir FLUX.1-schnell
-hf download stabilityai/stable-diffusion-3.5-large --include "vae/*" --local-dir stable-diffusion-3.5-large
-hf download Wan-AI/Wan2.1-T2V-1.3B-Diffusers --include "vae/*" --local-dir Wan2.1-T2V-1.3B-Diffusers
-hf download Lightricks/LTX-2.5-Diffusers --include "vae/*" --local-dir LTX-2.5-Diffusers
-hf download MiniMaxAI/MiniMax-H3 --include "vae/*" --local-dir MiniMax-H3
-```
-
-## Usage
-
-### Generate FLUX datasets
-
-`scripts/generate_flux_dataset.py` shards samples across GPUs with `torchrun` (rank `r` handles every `WORLD_SIZE`-th sample). Already existing files are skipped, so interrupted runs can be resumed by re-running the same command.
+## Quick start
 
 ```bash
-# benchmark dataset (1000 samples) -> benchmark_datasets/flux_1024
-torchrun --standalone --nproc_per_node=8 scripts/generate_flux_dataset.py --benchmark
-
-# SFT training dataset (resolution buckets in stdev.sft.config.RESOLUTION_BUCKETS) -> train_datasets/flux_sft_buckets
-torchrun --standalone --nproc_per_node=8 scripts/generate_flux_dataset.py
-
-# tiny dataset for a quick check -> dev/temporary/sft_smoke_dataset
-python scripts/generate_flux_dataset.py --smoke --output-directory dev/temporary/sft_smoke_dataset
+scripts/setup/bootstrap.sh flux2          # venv, torch, stdev, FLUX.2 weights, preflight (docs/setup.md)
+python scripts/setup/download_models.py --list
+python scripts/benchmarks/latent_upscale.py --suite flux2 --reference oracle --smoke
 ```
 
-Without `torchrun` the script runs on a single GPU (`python scripts/generate_flux_dataset.py`). Use `CUDA_VISIBLE_DEVICES` with a smaller `--nproc_per_node` to use a subset of GPUs.
+`.env` at the repository root (gitignored) holds `HF_TOKEN` and the R2 credentials `S3_ENDPOINT_URL`,
+`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
 
-Each training block (`<bucket>/block_NNNNNN.vz.safetensors`) holds one FLUX.2-klein-4B teacher sample (4 steps) at that bucket's resolution: `latents_orig` (high resolution latents), `latents_div_2` (their bilinear 2x downscale, decoded and re-encoded), `text_embedding` (mean pooled SDXL text embedding of the prompt) and `high_frequency_raw` (raw, not quantile normalized, high frequency features of the decoded image).
+## Layout
 
-### SFT the latent upscaler
+| Path | Content |
+|---|---|
+| `research/` | autoresearch phases `arNN_<topic>/`, research questions, round launcher |
+| `reports/` | results by subject |
+| `docs/` | setup, storage layout, training pipeline, per-model pipelines |
+| `src/stdev/` | library: VAE wrappers, data tools, benchmarks, training / storage utilities, per-model pipelines, ComfyUI dev nodes |
+| `scripts/` | entry points: setup, data, benchmarks, pipelines, storage, analysis, release cards |
+| `data/`, `models/`, `outputs/` | gitignored storage, see [`docs/storage.md`](docs/storage.md) |
 
-`scripts/run_sft.py` trains `stdev.upscalers.pretrain_large.UpscalerUNet` on a dataset generated above, single GPU, no online data generation: it samples one resolution bucket per batch, rectified flow between the high resolution latents and noise conditioned on the low resolution latents, the pooled text embedding and the quantile normalized high frequency features (quantiles are fitted once from the dataset and cached as `<dataset>/high_frequency_quantiles.json`).
-
-```bash
-python scripts/run_sft.py --run-name NAME [--init-checkpoint PATH]
-
-# smoke test on the tiny dataset above
-python scripts/run_sft.py --run-name smoke --dataset-directory dev/temporary/sft_smoke_dataset --max-steps 2
-```
-
-Checkpoints, EMA/raw exported weights and tensorboard logs are written under `sft_runs/NAME`.
-
-
-### Upload checkpoints to S3 (Cloudflare R2)
-
-Put credentials in `.env` at the repo root (gitignored):
-
-```bash
-S3_ENDPOINT_URL=https://<account_id>.r2.cloudflarestorage.com
-S3_ACCESS_KEY_ID=<access key id>
-S3_SECRET_ACCESS_KEY=<sha256 of the R2 API token value>
-```
-
-```bash
-# newest checkpoint under pretrain_runs/ -> s3://checkpoints/<run_name>/<checkpoint>.pt
-python scripts/upload_checkpoint.py
-# newest checkpoint of a specific run, or an exact file / bucket / key
-python scripts/upload_checkpoint.py pretrain_runs/stage1_v1
-python scripts/upload_checkpoint.py pretrain_runs/stage1_v1/checkpoints/checkpoint_000056599.pt --bucket checkpoints --key stage1_v1/final.pt
-```
-
-Uploads are skipped if an object with the same key and size already exists (`--force` to overwrite).
+The repository root is also a ComfyUI custom node pack for testing development checkpoints: clone it into
+`custom_nodes/`, export checkpoints with `scripts/storage/export_checkpoint.py` (they land in `outputs/exports/`) and copy them
+into ComfyUI's `models/latent_upscale_models/`.
 
 ## License
 

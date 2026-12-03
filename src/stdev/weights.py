@@ -1,0 +1,189 @@
+"""
+Registry of third-party weights used by the project: where each comes from (Hugging Face repo and file filter) and
+where it lives locally (`models/<local_name>`, read only). Download with `scripts/setup/download_models.py`; code
+refers to weights through `weight_path(name)` or the `MODELS_DIRECTORY / <local_name>` paths listed here.
+
+Groups bundle what a task needs on a fresh machine, e.g. `flux2` = everything for FLUX.2 research, pretrain and
+benchmarks.
+"""
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from stdev.paths import MODELS_DIRECTORY
+
+
+@dataclass(frozen=True)
+class WeightSource:
+    """
+    include: Hugging Face file patterns (empty = whole repo); check_path: file under the local directory that exists once
+    the download is complete (empty: the directory itself).
+    """
+
+    name: str
+    repo_id: str
+    local_name: str
+    include: tuple[str, ...]
+    check_path: str
+    groups: tuple[str, ...]
+    gated: bool = False
+    notes: str = ""
+    url: str = field(default="")
+
+    @property
+    def local_directory(self) -> Path:
+        return MODELS_DIRECTORY / self.local_name
+
+    @property
+    def is_present(self) -> bool:
+        return (self.local_directory / self.check_path).exists()
+
+
+WEIGHTS: tuple[WeightSource, ...] = (
+    WeightSource(
+        "flux2_vae",
+        "black-forest-labs/FLUX.2-klein-4B",
+        "FLUX.2-klein-4B",
+        ("vae/*",),
+        "vae/diffusion_pytorch_model.safetensors",
+        ("flux2", "h3", "vae_benchmark"),
+        gated=True,
+    ),
+    WeightSource(
+        "flux2_small_decoder",
+        "black-forest-labs/FLUX.2-small-decoder",
+        "FLUX.2-small-decoder",
+        (),
+        "",
+        ("flux2", "h3"),
+        gated=True,
+    ),
+    WeightSource(
+        "taef2", "madebyollin/taef2", "taef2", ("taef2.safetensors",), "taef2.safetensors", ("flux2", "h3")
+    ),
+    WeightSource(
+        "steppe_flux2",
+        "TensorForger/Steppe-Flux.2",
+        "Steppe-Flux.2",
+        ("steppe_flux_2_200M_base.safetensors",),
+        "steppe_flux_2_200M_base.safetensors",
+        ("h3",),
+        notes="own release, initialization of the H3 translator pretrain",
+    ),
+    WeightSource(
+        "wan2_1_vae",
+        "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
+        "Wan2.1-T2V-1.3B-Diffusers",
+        ("vae/*",),
+        "vae/diffusion_pytorch_model.safetensors",
+        ("wan2_1", "vae_benchmark"),
+    ),
+    WeightSource(
+        "taew2_1",
+        "",
+        "",
+        (),
+        "taew2_1.safetensors",
+        ("wan2_1",),
+        notes="tiny Wan 2.1 VAE, single file in models/",
+        url="https://github.com/madebyollin/taehv/raw/main/taew2_1.safetensors",
+    ),
+    WeightSource(
+        "h3_vae",
+        "MiniMaxAI/MiniMax-H3-Image",
+        "MiniMax-H3-Image",
+        ("vae_diffusers/*",),
+        "vae_diffusers/config.json",
+        ("h3", "vae_benchmark"),
+    ),
+    WeightSource(
+        "ostris_h3_vae",
+        "ostris/ostris_h3_image_vae",
+        "ostris_h3_image_vae",
+        (),
+        "",
+        ("h3",),
+        notes="decoder fine-tune of the H3 VAE, reference only",
+    ),
+    WeightSource(
+        "qwen_image_2_1_vae",
+        "Qwen/Qwen-Image-2.1",
+        "Qwen-Image-2.1",
+        ("vae/*",),
+        "vae/config.json",
+        ("qwen_image_2_1",),
+    ),
+    WeightSource(
+        "qwen_texture_fix_vae",
+        "madebyollin/texture-fix-vae-for-qwen-image-2.1",
+        "texture-fix-vae-for-qwen-image-2.1",
+        ("config.json", "diffusion_pytorch_model.safetensors"),
+        "diffusion_pytorch_model.safetensors",
+        ("qwen_image_2_1",),
+    ),
+    WeightSource(
+        "ming_image_vae",
+        "inclusionAI/Ming-Image-0.2-Design",
+        "Ming-Image-0.2-Design",
+        ("vae/*",),
+        "vae/config.json",
+        ("ming_image",),
+    ),
+    WeightSource(
+        "kvae_2d_3_0",
+        "kandinskylab/KVAE-2D-3.0",
+        "KVAE-2D-3.0",
+        ("config.json", "model.safetensors"),
+        "model.safetensors",
+        ("vae_benchmark",),
+    ),
+    WeightSource(
+        "sdxl_vae",
+        "stabilityai/sdxl-vae",
+        "sdxl-vae",
+        ("config.json", "diffusion_pytorch_model.safetensors"),
+        "diffusion_pytorch_model.safetensors",
+        ("vae_benchmark",),
+    ),
+    WeightSource(
+        "flux1_vae",
+        "black-forest-labs/FLUX.1-schnell",
+        "FLUX.1-schnell",
+        ("vae/*",),
+        "vae/config.json",
+        ("vae_benchmark",),
+    ),
+    WeightSource(
+        "sd3_5_vae",
+        "stabilityai/stable-diffusion-3.5-large",
+        "stable-diffusion-3.5-large",
+        ("vae/*",),
+        "vae/config.json",
+        ("vae_benchmark",),
+        gated=True,
+    ),
+    WeightSource(
+        "ltx2_5_vae",
+        "Lightricks/LTX-2.5-Diffusers",
+        "LTX-2.5-Diffusers",
+        ("vae/*",),
+        "vae/config.json",
+        ("vae_benchmark",),
+    ),
+)
+
+WEIGHTS_BY_NAME = {weight.name: weight for weight in WEIGHTS}
+GROUPS = sorted({group for weight in WEIGHTS for group in weight.groups})
+
+
+def weights_of_group(group: str) -> list[WeightSource]:
+    return [weight for weight in WEIGHTS if group in weight.groups]
+
+
+def weight_path(name: str) -> Path:
+    """
+    returns:
+        local path of the weight's check file, e.g. models/FLUX.2-klein-4B/vae/diffusion_pytorch_model.safetensors
+    """
+    weight = WEIGHTS_BY_NAME[name]
+    return weight.local_directory / weight.check_path

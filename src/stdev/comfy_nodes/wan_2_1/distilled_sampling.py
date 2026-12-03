@@ -13,7 +13,7 @@ from stdev.comfy_nodes.wan_2_1.sampling import (
     pad_to_window_grid,
     target_size_of,
 )
-from stdev.wan_distill.student import WanStudentTransformer, upscale_single_step
+from stdev.pipelines.wan2_1.distill.student import WanStudentTransformer, upscale_single_step
 
 NOISE_SCALE_SPATIAL = 1.0
 NOISE_SCALE_TEMPORAL = 0.8
@@ -55,9 +55,7 @@ def upscale_latents_single_step(
         padded_target = target_size_of(tuple(padded.shape[2:]), settings.spatial, settings.temporal)
         generator = torch.Generator().manual_seed(settings.seed + index)
         noise = torch.randn((1, padded.shape[1], *padded_target), generator=generator)
-        upscaled = upscale_single_step(
-            model, padded, hff, guidance, noise_scale * noise.to(device), dtype
-        )
+        upscaled = upscale_single_step(model, padded, hff, guidance, noise_scale * noise.to(device), dtype)
         upscaled = upscaled[:, :, : target_size[0], : target_size[1], : target_size[2]]
         results.append((upscaled * std + mean).cpu())
         on_sample()

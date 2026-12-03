@@ -1,0 +1,22 @@
+# Research questions
+
+One file per bounded question: `qNNN_<slug>.md` (3 digit, continue from the highest). Use
+`.agents/skills/research-question`. Structure:
+
+```markdown
+# qNNN: <question>
+
+Date, asked by, status (open / answered / promoted to phase arNN).
+
+## Answer
+One paragraph: the answer, confidence, the deciding numbers.
+
+## Evidence
+Existing results (links to logs / reports with numbers), new experiments (`dev/qNNN_<slug>/` scripts, commands,
+results tables), what was not tested.
+```
+
+Promote a question to a phase (`research/arNN_<topic>/`) when it needs more than ~2 rounds of training runs.
+
+| Question | Status | Answer |
+|---|---|---|

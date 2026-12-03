@@ -9,7 +9,7 @@ from typing import Callable
 import torch
 import torch.nn.functional as functional
 
-from stdev.wan_pretrain.model import WanUpscalerTransformer, from_residual, shift_sigmas
+from stdev.pipelines.wan2_1.model import WanUpscalerTransformer, from_residual, shift_sigmas
 
 LATENTS_MEAN = (
     -0.7571,
@@ -73,9 +73,7 @@ def normalization_statistics(device: torch.device) -> tuple[torch.Tensor, torch.
     return mean, std
 
 
-def target_size_of(
-    source_size: tuple[int, int, int], spatial: bool, temporal: bool
-) -> tuple[int, int, int]:
+def target_size_of(source_size: tuple[int, int, int], spatial: bool, temporal: bool) -> tuple[int, int, int]:
     frames, height, width = source_size
     if temporal:
         frames = 1 + 2 * (frames - 1)
@@ -125,26 +123,18 @@ def sample_residual(
     noise = torch.randn((1, latents_source.shape[1], *target_size), generator=generator)
     samples = settings.noise_scale * noise.to(device)
     source = latents_source.to(dtype)
-    sigmas = shift_sigmas(
-        torch.linspace(1.0, 0.0, settings.steps + 1, device=device), settings.shift
-    )
+    sigmas = shift_sigmas(torch.linspace(1.0, 0.0, settings.steps + 1, device=device), settings.shift)
     positive_hff = torch.full((1,), settings.hff, device=device)
     positive_mask = torch.ones(1, dtype=torch.bool, device=device)
     use_guidance = settings.cfg != 1.0
     negative_value = 0.0 if settings.negative_hff is None else settings.negative_hff
     negative_hff = torch.full((1,), negative_value, device=device)
-    negative_mask = torch.full(
-        (1,), settings.negative_hff is not None, dtype=torch.bool, device=device
-    )
+    negative_mask = torch.full((1,), settings.negative_hff is not None, dtype=torch.bool, device=device)
     for current_sigma, next_sigma in zip(sigmas[:-1], sigmas[1:]):
         sigma_batch = current_sigma.expand(1)
-        velocity = model(
-            samples.to(dtype), sigma_batch, source, positive_hff, positive_mask
-        ).float()
+        velocity = model(samples.to(dtype), sigma_batch, source, positive_hff, positive_mask).float()
         if use_guidance:
-            negative_velocity = model(
-                samples.to(dtype), sigma_batch, source, negative_hff, negative_mask
-            ).float()
+            negative_velocity = model(samples.to(dtype), sigma_batch, source, negative_hff, negative_mask).float()
             velocity = negative_velocity + settings.cfg * (velocity - negative_velocity)
         samples = samples + (next_sigma - current_sigma) * velocity
         on_step()
@@ -175,9 +165,7 @@ def upscale_latents(
         normalized = (latents[index : index + 1].to(device).float() - mean) / std
         padded = pad_to_window_grid(normalized, settings.spatial)
         padded_target = target_size_of(tuple(padded.shape[2:]), settings.spatial, settings.temporal)
-        upscaled = sample_residual(
-            model, padded, padded_target, settings, settings.seed + index, on_step
-        )
+        upscaled = sample_residual(model, padded, padded_target, settings, settings.seed + index, on_step)
         upscaled = upscaled[:, :, : target_size[0], : target_size[1], : target_size[2]]
         results.append((upscaled * std + mean).cpu())
     return torch.cat(results)

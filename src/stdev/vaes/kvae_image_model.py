@@ -21,9 +21,7 @@ class DecoderSpatialNorm2D(nn.Module):
 
     def __init__(self, in_channels: int, zq_channels: int) -> None:
         super().__init__()
-        self.norm_layer = nn.GroupNorm(
-            num_channels=in_channels, num_groups=NUM_GROUPS, eps=NORM_EPS, affine=True
-        )
+        self.norm_layer = nn.GroupNorm(num_channels=in_channels, num_groups=NUM_GROUPS, eps=NORM_EPS, affine=True)
         self.conv_y = nn.Conv2d(zq_channels, in_channels, kernel_size=1)
         self.conv_b = nn.Conv2d(zq_channels, in_channels, kernel_size=1)
 
@@ -54,9 +52,7 @@ class ResnetBlock2D(nn.Module):
         self.out_channels = out_channels
         self.nonlinearity = nn.SiLU()
         make_norm = (
-            make_group_norm
-            if zq_channels is None
-            else lambda channels: DecoderSpatialNorm2D(channels, zq_channels)
+            make_group_norm if zq_channels is None else lambda channels: DecoderSpatialNorm2D(channels, zq_channels)
         )
         self.norm1 = make_norm(in_channels)
         self.conv1 = make_replicate_conv(in_channels, out_channels)
@@ -106,9 +102,7 @@ class MidBlock2D(nn.Module):
 
     def forward(self, features: torch.Tensor, zq: torch.Tensor | None = None) -> torch.Tensor:
         for layer in self.children():
-            features = (
-                layer(features, zq=zq) if isinstance(layer, ResnetBlock2D) else layer(features)
-            )
+            features = layer(features, zq=zq) if isinstance(layer, ResnetBlock2D) else layer(features)
         return features
 
 
@@ -116,16 +110,12 @@ class PXSUpsample(nn.Module):
     def __init__(self, channels: int) -> None:
         super().__init__()
         self.shuffle = nn.PixelShuffle(2)
-        self.spatial_conv = nn.Conv2d(
-            channels, channels, kernel_size=3, padding=1, padding_mode="reflect"
-        )
+        self.spatial_conv = nn.Conv2d(channels, channels, kernel_size=3, padding=1, padding_mode="reflect")
         self.linear = nn.Conv2d(channels, channels, kernel_size=1)
 
     def forward(self, features: torch.Tensor) -> torch.Tensor:
         shuffled = self.shuffle(features.repeat_interleave(4, dim=1))
-        convolved = self.spatial_conv(
-            functional.interpolate(features, scale_factor=2, mode="nearest")
-        )
+        convolved = self.spatial_conv(functional.interpolate(features, scale_factor=2, mode="nearest"))
         return self.linear(convolved + shuffled)
 
 
@@ -133,9 +123,7 @@ class PXSDownsample(nn.Module):
     def __init__(self, channels: int) -> None:
         super().__init__()
         self.unshuffle = nn.PixelUnshuffle(2)
-        self.spatial_conv = nn.Conv2d(
-            channels, channels, kernel_size=3, stride=2, padding=1, padding_mode="reflect"
-        )
+        self.spatial_conv = nn.Conv2d(channels, channels, kernel_size=3, stride=2, padding=1, padding_mode="reflect")
         self.linear = nn.Conv2d(channels, channels, kernel_size=1)
 
     def forward(self, features: torch.Tensor) -> torch.Tensor:
@@ -165,8 +153,7 @@ class Encoder2D(nn.Module):
             block_out = channels * channel_multipliers[level]
             down = nn.Module()
             down.block = nn.ModuleList(
-                ResnetBlock2D(block_in if index == 0 else block_out, block_out)
-                for index in range(num_res_blocks)
+                ResnetBlock2D(block_in if index == 0 else block_out, block_out) for index in range(num_res_blocks)
             )
             if level < self.num_resolutions - 1:
                 down.downsample = PXSDownsample(block_out)
@@ -201,9 +188,7 @@ class Decoder2D(nn.Module):
         self.nonlinearity = nn.SiLU()
         block_in = channels * channel_multipliers[-1]
         self.conv_in = make_replicate_conv(latent_channels, block_in)
-        self.mid = MidBlock2D(
-            block_in, num_mid_res_blocks, latent_channels if mid_spatial_norm else None
-        )
+        self.mid = MidBlock2D(block_in, num_mid_res_blocks, latent_channels if mid_spatial_norm else None)
         self.up = nn.ModuleList()
         for level in reversed(range(self.num_resolutions)):
             block_out = channels * channel_multipliers[level]
@@ -236,11 +221,7 @@ class KVAEImage(nn.Module):
 
     def __init__(self, config: dict) -> None:
         super().__init__()
-        if (
-            config["double_z"] is not True
-            or config["act_fn"] != "swish"
-            or config["encoder_mid_norm"] != "group_norm"
-        ):
+        if config["double_z"] is not True or config["act_fn"] != "swish" or config["encoder_mid_norm"] != "group_norm":
             raise ValueError(f"Unsupported KVAE image config {config}")
         channel_multipliers = tuple(config["ch_mult"])
         self.encoder = Encoder2D(

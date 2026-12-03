@@ -1,5 +1,4 @@
 import torch
-
 from diffusers import AutoencoderKLWan
 
 from stdev.vaes.vae import VAE

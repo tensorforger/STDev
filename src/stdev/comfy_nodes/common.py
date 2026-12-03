@@ -1,7 +1,8 @@
 """
 Shared helpers of the ComfyUI development node pack: model folder lookup, checkpoint metadata and
-device / progress integration. Checkpoints are safetensors files in models/latent_upscale_models whose
-metadata names the VAE they belong to (see model_ops/download_checkpoint.py).
+device / progress integration. Checkpoints are safetensors files in ComfyUI's models/latent_upscale_models
+folder whose metadata names the VAE they belong to (exported by scripts/storage/export_checkpoint.py into
+outputs/exports; copy or link them there).
 """
 
 import json
@@ -9,10 +10,9 @@ import os
 from contextlib import contextmanager
 from typing import Iterator
 
+import folder_paths
 import torch
 from safetensors import safe_open
-
-import folder_paths
 
 MODEL_FOLDER_NAME = "latent_upscale_models"
 METADATA_VAE_KEY = "vae"

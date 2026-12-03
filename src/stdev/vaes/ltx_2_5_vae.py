@@ -1,5 +1,4 @@
 import torch
-
 from diffusers import AutoencoderKLLTX2Video
 
 from stdev.vaes.vae import VAE
@@ -36,12 +35,8 @@ class LTX25VAE(VAE):
         self.scaling_factor = model.config.scaling_factor
 
         shape = (1, self.latent_channels, 1, 1, 1)
-        self.register_buffer(
-            "mean", model.latents_mean.detach().float().view(shape).to(device), persistent=False
-        )
-        self.register_buffer(
-            "std", model.latents_std.detach().float().view(shape).to(device), persistent=False
-        )
+        self.register_buffer("mean", model.latents_mean.detach().float().view(shape).to(device), persistent=False)
+        self.register_buffer("std", model.latents_std.detach().float().view(shape).to(device), persistent=False)
 
     def _encode(self, pixels: torch.Tensor) -> torch.Tensor:
         latents = self.model.encode((pixels * 2.0 - 1.0).to(self.dtype)).latent_dist.mode().float()

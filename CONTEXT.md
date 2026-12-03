@@ -1,19 +1,121 @@
 # Research context
 
-Incremental history and knowledge overview for agents and decision making. Newest notes are at the bottom. Details live in `reports/` and `autoresearch/`; this file only summarizes and links. It does not describe the codebase.
+Long-term knowledge of the project for agents and decisions: what exists, what works, what does not, what is next.
+Read sections 1-6 before planning any research or training; section 9 is the dated history ("history N" = its block N) with links to the
+evidence (`reports/`, `research/*/log.md`). This file does not describe the code (see `AGENTS.md`, `docs/`).
 
-## Goals
+Editing rules:
+- Agents may update the **Current state** table (history 2) on their own, following the rules below it.
+- Every other section changes only when the user asks ("add a block to CONTEXT.md"). A new history block is a short
+  paragraph or a few bullets: setup in one line, key numbers with their references, the decision, links to the
+  report / log. No commands, no code maps, no round-by-round details.
 
-- Explore generative latent upscalers in different VAE latent spaces. 
-- Find what can be practical.
-- Scale it up, train better models.
-- Make it practical.
+## 1. Goals
 
-## History
+- Explore generative latent upscalers ("Steppe") in different VAE latent spaces: a small generative model that
+  upscales latents (between "diffusion model as upscaler" and deterministic latent upscale adapters).
+- Find what is practical, scale it up, release it (ComfyUI-Steppe, Hugging Face).
+- Related: generative "VAE translators" (latents of one VAE -> latents of a better decoder's VAE).
+
+## 2. Current state
+
+| Line | Status | Quality (canonical benchmark, patch_fid) | Artifacts | Details |
+|---|---|---|---|---|
+| Wan 2.1 VAE 2x (images, videos 2x in time) | released (Steppe-Wan2.1) | Axis 1k (`axis_v1_1k_wan_2x`, null hff): base 20 steps 4.31, 1-step 200M 4.36, 1-step 20M 5.85; bicubic 14.13 | HF `TensorForger/Steppe-Wan2.1`; R2 `wan_pretrain_v1`, `wan_distill_v1`, `wan_small_*` | `reports/wan2_1/` |
+| FLUX.2 VAE 2x (images) | released (Steppe-Flux.2) | Axis 1k (`axis_v1_1k_flux2_2x`, null hff): base 30 steps 1.72, 1-step 200M 1.75, 1-step 20M 2.20; bicubic 8.12, oracle 0.71 | HF `TensorForger/Steppe-Flux.2`; R2 `flux_pretrain_v1`, `flux_distill_v1`, `flux_small_s20m` | `reports/flux2/` |
+| MiniMax-H3-Image -> FLUX.2 translator | released (ComfyUI-Steppe, 2026-12-01); multi-resolution versions | Axis 1k (`axis_v1_1k_h3_flux2`, small decoder, null hff): multires 1.64, 1-step multires 1.70; native H3 2.47 | R2 `h3_translator_v1_multires`, `h3_distill_multires` | `reports/h3_translator/` |
+| Qwen-Image 2.1 VAE 2x | dropped (VAE problematic) | Axis 1k: best 5.75 (bicubic 8.69, oracle 1.07 texture-fix decoder) | none | `research/ar04_qwen_image_2_1/log.md` |
+| Ming-Image 0.2 Design VAE 2x | research (1 round) | Axis 1k: 6.34 at 30 min (bicubic 10.58, oracle 3.57) | none | `research/ar05_ming_image/log.md` |
+| KVAE-2D-3.0 | VAE checked only | roundtrip patch_fid 1.70 (FLUX.2 0.71), PSNR 37.3 (FLUX.2 36.6) | none | `reports/vaes/kvae_2d_3_0_roundtrip.md` |
+
+Rules for updating this table:
+- One row per line of work (VAE / task). Status is one of: idea, research, training, trained, released, dropped.
+  Never delete a row; mark it dropped with the reason in the details link.
+- Numbers come only from the line's canonical benchmark (name the set) after the result is written in a report or
+  research log; give the reference rows (bicubic, oracle or native decoder) for scale. No in-progress, partial-set or
+  single-snapshot numbers.
+- Artifacts: where the weights are (HF repo, R2 run names), not local paths. Details: one link.
+- Do not put plans, hypotheses, commands or history here.
+
+## 3. Default recipe (what a new model starts from)
+
+Use it as the baseline of a new research phase, not as a substitute for one (`research/README.md`).
+
+- Model: plain window transformer at full latent resolution (DiT adaLN-zero, shifted 8x8 windows, QK-norm, RMS norm of
+  the sigma + hff condition, GELU MLP + depthwise conv), learned source path (pixel shuffle source encoder), rectified
+  flow on the per channel normalized residual over the upsampled source (residual table measured per VAE and bucket).
+  Base size ~200M (width 768, depth 16-18).
+- Conditioning: Immerkaer hff (`src/stdev/hff/immerkaer.py`) with 10% dropout to a learned null (CFG on hff); null hff
+  is enough at inference. No text conditioning.
+- Data: online producer, ReLAION + 4KLSDB (1 : 1 in pretrains, 1 : 2 best in research), large crops, 20% input
+  corruption (JPEG weighted). **Multi-resolution whole images up to ~4 MP, any aspect ratio, targets encoded at the
+  training resolution** (default since history 25).
+- Training: DDP, fixed time schedule, batch ramp by accumulation with sqrt LR (keep the x2 LR for the x4 step), weight
+  decay 0.05, linear decay over the last 30-50% (essential on FLUX.2), save and evaluate raw and EMA (raw usually wins).
+- Sampling: VAE specific, sweep on an early checkpoint (Wan 20 steps / shift 4; FLUX.2 30 / 2, temperature 1.0).
+- Distillation: 1-step rectified flow distillation (student = teacher + zero initialized guidance input), online
+  teacher pairs, 20-40 min: keeps 96-99% of the gain. Small student ~20M from scratch on online pairs of the 1-step
+  student, 6 h or more.
+- Pipelines and their measured throughputs: `docs/training_pipeline.md`, `docs/pipelines/`.
+
+## 4. Established negatives (do not retry without a new reason)
+
+- Sequential resolution stages (the model forgets earlier ones): use mixed buckets (history 2).
+- SFT on generated data: fits the generated distribution only, no visual gain on real images (history 3).
+- One shared multi-VAE model: per-VAE models were better on all 9 VAEs (history 6).
+- Text / prompt conditioning: no impact even with strong CFG (history 3).
+- No gain per step (AR1): REPA, global tokens, text cross-attention, coupled noise, 2x2 patchify, flip augmentation,
+  EMA for short runs.
+- FLUX.2: initial noise temperature < 1, sampling shift 4 (history 15).
+- Decoder-in-the-loop losses (Qwen-Image 2.1); FP8 training (+1-5% speed only); torchao MXFP8 / NVFP4 training does
+  not run on this stack (history 21).
+- Learned mean models as flow bases: no gain for strong generators (AR7); low-frequency weighted loss, H3 decoder
+  features as conditioning (AR6).
+- Third-party latent upscalers without a refinement pass; VOSR at 2x on clean inputs (history 13, 19).
+- Untiled H3 encode or decode (history 23).
+
+## 5. VAE facts
+
+| VAE | Compression, channels | Notes |
+|---|---|---|
+| Wan 2.1 | 8x, 16 | smooth latents (HR vs upsampled LR correlation 0.95): residual flow essential; tiny `taew2_1` costs +78% patch_fid |
+| FLUX.2 | 8x, 32 | not smooth (0.69); oracle 0.71; `FLUX.2-small-decoder` same latents, -28% latency (quality decoder of the project); TAEF2 +~1.5 patch_fid; not local (whole-image GroupNorm + mid attention) |
+| Qwen-Image 2.1 | 16x, 64 | decoder turns small latent errors into colour blotches; problematic for latent upscaling |
+| Ming-Image 0.2 Design | 8x, 16 | = Qwen-Image-Layered RGBA VAE, own statistics; lossy on photos (oracle 3.57) |
+| MiniMax-H3-Image | 16x, 24 | ViT decoder, must run tiled (256 px tiles); loses small faces and text |
+| KVAE-2D-3.0 | 8x, 32 | more faithful than FLUX.2 (PSNR +0.8 dB) but 2.4x worse patch_fid, slower decode |
+
+Full VAE test: `reports/vaes/all_vaes_test.md`.
+
+## 6. Feedback from releases and users
+
+- Requested: FLUX.2 VAE (done), Qwen-Image 2.1 VAE (dropped), MiniMax-H3 (translator done), lower VRAM.
+- Data: more anime and vector images needed.
+- ComfyUI tests (user preference, history 3): CFG works through hff, not the prompt; best CFG ~6 with negative = null
+  hff and positive hff ~0.9 (FlowUpscaler era); released models use guidance 1, hff 0.9.
+- Non-64-aligned output resolutions show a border defect in the translator and both upscalers; workaround: sizes
+  divisible by 64 (`reports/h3_translator/border_multires.md`).
+
+## 7. Open problems
+
+1. Is there one optimal parameterization for all VAEs? Residual generation is essential on smooth VAEs (Wan) and never
+   hurts on others (FLUX.2), so far.
+2. Small important details (text, background faces) are where upscalers fail. Hypothesis: they are rare per pixel area
+   in high resolution training images, so their prior is undertrained (`research/ar02_wan2_1/log.md`, "OPEN QUESTION").
+3. Faster training for the same budget: FP8 gives +1-5% at these sizes; compile and kernel-friendly attention give more.
+4. Border defect at non-64-aligned resolutions (padding / partial windows), not fixed in production.
+
+## 8. Plan
+
+1. Separate model per VAE, each trained from scratch, in the order of `reports/strategy/vae_demand_priorities.md`
+   (adjusted by user feedback), reusing the default recipe and adapting channels, compression and video handling.
+2. Pretrain new base models from scratch with more training than before and the default recipe (multi-resolution).
+
+## 9. History
 
 ### 1. Autoresearch on FLUX.2 latents (2x, 512 -> 1024 px)
 
-Setup: agent-driven rounds of 8 parallel runs, 20k FLUX.2-klein-generated samples, trade-off of patch FID (primary metric, native 256 px tiles) and latency. About 12 h on 8x RTX 5090. Log and final recipe: `autoresearch/experiment_logs.md` (section "RECOMMENDED SOLUTION FOR SCALING").
+Setup: agent-driven rounds of 8 parallel runs, 20k FLUX.2-klein-generated samples, trade-off of patch FID (primary metric, native 256 px tiles) and latency. About 12 h on 8x RTX 5090. Log and final recipe: `research/ar01_flux2_unet/log.md` (section "RECOMMENDED SOLUTION FOR SCALING").
 
 Key insights:
 - Capacity belongs at full latent resolution: a deep and wide decoder there matters most. Depth is more latency efficient than width. Parameters at low resolution do not pay off.
@@ -25,19 +127,19 @@ Key insights:
 
 ### 2. Pretraining on ReLAION (online pipeline)
 
-Model: 451M UNet combining the best autoresearch findings, conditioned on a pooled text embedding and 4 high frequency (HF) features. About 18 h on 8x RTX 5090 in total. Pipeline: `reports/pretrain_pipeline_plan.md`.
+Model: 451M UNet combining the best autoresearch findings, conditioned on a pooled text embedding and 4 high frequency (HF) features. About 18 h on 8x RTX 5090 in total. Pipeline: `reports/legacy/flux_three_stage_pretrain_plan.md`.
 
-- Phase 1, 256 -> 512: patch FID 2.42 (EMA) after 9.7 h. Saturated before the decay. `reports/stage1_pretrain_report.md`.
-- Phase 2, 512 -> 1024: patch FID 1.72 (EMA) after 8.7 h. Almost no improvement during training (flat from 30 min, only the LR decay helped), and the run was data starved (each sample seen ~6x). `reports/stage2_pretrain_report.md`.
+- Phase 1, 256 -> 512: patch FID 2.42 (EMA) after 9.7 h. Saturated before the decay. `reports/legacy/flux_stage1_pretrain.md`.
+- Phase 2, 512 -> 1024: patch FID 1.72 (EMA) after 8.7 h. Almost no improvement during training (flat from 30 min, only the LR decay helped), and the run was data starved (each sample seen ~6x). `reports/legacy/flux_stage2_pretrain.md`.
 - Later evaluation showed that the phase 2 model forgot 256 -> 512 upscaling.
 - Conclusion: sequential resolution phases are wrong. Move to mixed training with resolution buckets, where the highest resolution is the rarest.
 
 ### 3. Post-training experiments (FLUX-generated data, stage 2 model as start)
 
-- SFT on FLUX-generated data (`reports/sft_vs_stage2_pretrain.md`): patch FID 1.90 -> 0.82 on the FLUX benchmark, but almost no visual improvement on real images. It only fits the generated distribution and makes CFG less robust. Not recommended as a general step.
-- Rectified flow distillation to 1-4 steps (`reports/rectified_flow_distillation_vs_sft.md`): works well, keeps ~98% of the teacher gain. 1 step is enough.
-- Distillation into a small model (`reports/small_single_step_distillation.md`): 48.6M, single forward pass, ~98x faster than the 20-step teacher, still works well.
-- Architecture vs training recipe (`reports/flow_upscaler_architecture_vs_training.md`): both the architecture and the training recipe improved over the earlier FlowUpscaler.
+- SFT on FLUX-generated data (`reports/legacy/flux_sft_vs_stage2_pretrain.md`): patch FID 1.90 -> 0.82 on the FLUX benchmark, but almost no visual improvement on real images. It only fits the generated distribution and makes CFG less robust. Not recommended as a general step.
+- Rectified flow distillation to 1-4 steps (`reports/legacy/flux_sft_rf_distillation.md`): works well, keeps ~98% of the teacher gain. 1 step is enough.
+- Distillation into a small model (`reports/legacy/flux_sft_small_single_step.md`): 48.6M, single forward pass, ~98x faster than the 20-step teacher, still works well.
+- Architecture vs training recipe (`reports/legacy/flow_upscaler_architecture_vs_training.md`): both the architecture and the training recipe improved over the earlier FlowUpscaler.
 - CFG (judged visually in ComfyUI, "user preference"):
   - Prompt conditioning has almost no impact, even with strong CFG. CFG works through HF conditioning.
   - Without CFG, results are sometimes slightly blurry.
@@ -47,16 +149,16 @@ Model: 451M UNet combining the best autoresearch findings, conditioned on a pool
 
 ### 4. HFF conditioning standard
 
-Sharpness metric comparison on 1000 ReLAION samples (`notebooks/relaion_sharpness_metrics.ipynb`): the Immerkaer estimator (whole image, luminance) best captures the high frequency content the model needs. It is now the standard high frequency feature (HFF) conditioning for future models: `src/stdev/hff/immerkaer.py` (batched torch, images and videos, output [0...1]). It is quantile-normalized with a fixed table calibrated once on ~10k ReLAION images (`dev/calibrate_immerkaer.py`), so values are absolute and independent of any later dataset.
+Sharpness metric comparison on 1000 ReLAION samples (`notebooks/relaion_sharpness_metrics.ipynb`): the Immerkaer estimator (whole image, luminance) best captures the high frequency content the model needs. It is now the standard high frequency feature (HFF) conditioning for future models: `src/stdev/hff/immerkaer.py` (batched torch, images and videos, output [0...1]). It is quantile-normalized with a fixed table calibrated once on ~10k ReLAION images (`scripts/analysis/hff/calibrate_immerkaer.py`), so values are absolute and independent of any later dataset.
 
 ### 5. VAE wrappers
 
-8 VAEs (images and videos) behind a common interface, plus 3 tiny VAEs for the video ones. Latent statistics, roundtrip quality, frame rules and speed: `reports/all_vaes_test.md`.
+8 VAEs (images and videos) behind a common interface, plus 3 tiny VAEs for the video ones. Latent statistics, roundtrip quality, frame rules and speed: `reports/vaes/all_vaes_test.md`.
 Notable: latent std ranges 0.7-1.3 and channels 4-128 across VAEs, Wan 2.1 is under-scaled, MiniMax-H3 needs T = 5 + 17n.
 
 ### 6. Multi-VAE vs per-VAE test
 
-Test of the hypothesis "one model for many VAEs": 53M UNet with shared core and per-VAE adapters (`src/stdev/multi_vae_upscalers/small_universal.py`), trained on 9 VAEs at once, against a fresh same-seed model per VAE with the same step budget. Details: `reports/multi_vae_vs_single_vae.md`.
+Test of the hypothesis "one model for many VAEs": 53M UNet with shared core and per-VAE adapters ((code removed in the restructure, tag `pre-restructure`)), trained on 9 VAEs at once, against a fresh same-seed model per VAE with the same step budget. Details: `reports/strategy/multi_vae_vs_single_vae.md`.
 
 - Per-VAE models are better on all 9 VAEs (patch FID 1-48% lower, mostly 25-48%). The VAEs interfere inside the shared model; interference is small only for tiny_minimax_h3 and tiny_wan_2_1.
 - Caveats: single runs got ~10% more steps, evaluation on a training shard, both settings are undertrained (most are still worse than bilinear).
@@ -64,13 +166,13 @@ Test of the hypothesis "one model for many VAEs": 53M UNet with shared core and 
 
 ### 7. VAE implementation priority list
 
-Asked two agents for deep research on what VAEs should be implementd fist. More detailed analysis: `reports/prioritized_vaes_by_demand_qwen.md`
+Two agents did deep research on which VAEs to implement first. More detailed analysis: `reports/strategy/vae_demand_priorities.md`
 
 Summarizing it, we should start from **Wan2.1-VAE**, then **MiniMax-H3 VisualVAE** and **Qwen-Image-2.1 VAE**. 
 
 ### 8. Autoresearch on Wan 2.1 latents (phase 2: images 2x, videos 2x in time)
 
-Setup: agent-driven rounds of 4 parallel 30 min runs (plus two 2 h rounds), Wan 2.1 VAE, 19k images + 9k videos, benchmark image 512 -> 1024 (full VAE) and video 17 -> 33 frames at 512 (tiny VAE), primary metric image patch FID. ~70 runs (run_0000 - run_0072). Log, results and the production recommendation: `autoresearch_2/experiment_logs.md` (section "PRODUCTION RECOMMENDATION").
+Setup: agent-driven rounds of 4 parallel 30 min runs (plus two 2 h rounds), Wan 2.1 VAE, 19k images + 9k videos, benchmark image 512 -> 1024 (full VAE) and video 17 -> 33 frames at 512 (tiny VAE), primary metric image patch FID. ~70 runs (run_0000 - run_0072). Log, results and the production recommendation: `research/ar02_wan2_1/log.md` (section "PRODUCTION RECOMMENDATION").
 
 Key insights:
 - Wan latents are smooth (HR latents correlate 0.95 with the upsampled LR; residual std 0.22 vs 0.79 for FLUX.2). The flow must run on the per channel normalized residual over the aligned LR latents; on raw latents the detail is buried under the noise (-3 patch FID). The same applies to any smooth / low channel VAE.
@@ -84,27 +186,27 @@ Key insights:
 
 ### 9. Wan 2.1 pretraining (started 2026-11-16, 8x RTX 5090)
 
-222M window transformer (autoresearch_2 recipe at width 768, depth 16) + 10% hff dropout to a null embedding (CFG). Online pipeline: GPUs 6-7 encode ReLAION images (full VAE; 90% 512 -> 1024, 10% 256 -> 512) and vk-50k clips from S3 (tiny VAE; mostly 17 -> 33 frames at 512, rare 1024 / combined temporal + spatial pairs) into a rolling cache and runs an hourly 100-image patch FID benchmark; 6 GPUs train (DDP, same pair type per micro-step on all ranks, batch ramp by accumulation, sqrt LR). Open-ended: LR decay over 30% more steps starts on a control file. Plan, measurements and LR probe: `reports/wan_pretrain_plan.md`; code `src/stdev/wan_pretrain/`, launcher `scripts/run_wan_pretrain.py`.
+222M window transformer (autoresearch_2 recipe at width 768, depth 16) + 10% hff dropout to a null embedding (CFG). Online pipeline: GPUs 6-7 encode ReLAION images (full VAE; 90% 512 -> 1024, 10% 256 -> 512) and vk-50k clips from S3 (tiny VAE; mostly 17 -> 33 frames at 512, rare 1024 / combined temporal + spatial pairs) into a rolling cache and runs an hourly 100-image patch FID benchmark; 6 GPUs train (DDP, same pair type per micro-step on all ranks, batch ramp by accumulation, sqrt LR). Open-ended: LR decay over 30% more steps starts on a control file. Plan, measurements and LR probe: `reports/wan2_1/pretrain.md`; code `src/stdev/pipelines/wan2_1/pretrain/`, launcher `scripts/pipelines/wan2_1/pretrain.py`.
 
-Status at 26.8 h (before decay, `reports/wan_pretrain_plan.md`): 1000-image image fid_patch 2.78 (EMA) vs oracle 1.37 / pixel bicubic 5.49; research best 3.77 (oracle 1.30). Still improving log-linearly in time. The 100-image hourly benchmark is strongly biased (model looks near bicubic there): trends only. Noted: video 512 loss flat since ~16 h (50k clips), wrong residual table for tiny-VAE spatial video (target std 1.5-2), steady weight norm growth (wd 0.01 too weak), small text still garbled.
+Status at 26.8 h (before decay, `reports/wan2_1/pretrain.md`): 1000-image image fid_patch 2.78 (EMA) vs oracle 1.37 / pixel bicubic 5.49; research best 3.77 (oracle 1.30). Still improving log-linearly in time. The 100-image hourly benchmark is strongly biased (model looks near bicubic there): trends only. Noted: video 512 loss flat since ~16 h (50k clips), wrong residual table for tiny-VAE spatial video (target std 1.5-2), steady weight norm growth (wd 0.01 too weak), small text still garbled.
 
 Finished 2026-11-18 at 45.7 h (step 161.6k, stopped mid LR decay: no gain). Final EMA fid_patch 2.76 on the fixed 1000-image set (oracle 1.37, bicubic 5.49). Patch FID saturated from ~1 day on (paired eval: -0.02 to -0.04 over the last 47k steps); the decay still lowered the training loss and mse_lr, but not patch FID or visuals (90k vs 150k nearly identical). Internals: no dead blocks, feed forward adaLN gates up to ~15 in deep blocks, last block feed forward off, hff changes the velocity by only 1-4% (CFG needs large scales). Checkpoint on R2 `checkpoints/wan_pretrain_v1/checkpoint_000161590.pt`; latent cache kept for distillation. Unpaired 1000-image evals on rebuilt sets are not comparable (only the first ~99 images match): always reuse `wan_eval_1000`.
 
 ### 10. ComfyUI development node pack
 
-The repository root doubles as a ComfyUI custom node pack for local testing of the pretraining checkpoints: clone to `custom_nodes/`, put checkpoints into `models/latent_upscale_models/`. Entry points `__init__.py` / `nodes.py` only register modules; logic lives in `src/stdev/comfy_nodes/<vae>/`, one mostly independent node set per VAE upscaler (new ones are added to `NODE_MODULES`). Checkpoints are safetensors with metadata (`vae`, `model_config`), converted by `model_ops/download_checkpoint.py` (newest EMA weights of a run from the `checkpoints` bucket). 
+The repository root doubles as a ComfyUI custom node pack for local testing of the pretraining checkpoints: clone to `custom_nodes/`, put checkpoints into ComfyUI's `models/latent_upscale_models/` (exported to `outputs/exports/`). Entry points `__init__.py` / `nodes.py` only register modules; logic lives in `src/stdev/comfy_nodes/<vae>/`, one mostly independent node set per VAE upscaler (new ones are added to `NODE_MODULES`). Checkpoints are safetensors with metadata (`vae`, `model_config`), converted by `scripts/storage/export_checkpoint.py` (newest EMA weights of a run from the `checkpoints` bucket). 
 
 Supported packs:
 
-1. Wan 2.1 (load, image, video nodes; steps, CFG on the hff condition, shift, noise scale, spatial / temporal toggles). Distilled single step students (large and small, `architecture` metadata `WanStudentTransformer`) have their own load / image / video nodes (guidance, hff, seed); `model_ops/download_checkpoint.py --run wan_distill_v1 wan_small_s20m ...` converts them.
+1. Wan 2.1 (load, image, video nodes; steps, CFG on the hff condition, shift, noise scale, spatial / temporal toggles). Distilled single step students (large and small, `architecture` metadata `WanStudentTransformer`) have their own load / image / video nodes (guidance, hff, seed); `scripts/storage/export_checkpoint.py --run wan_distill_v1 wan_small_s20m ...` converts them.
 
 ### 11. Wan 2.1 single step rectified flow distillation (2026-11-18)
 
-40k teacher pairs from the pretraining cache (pretraining type shares; hff true / random / null, CFG 1-3 on half of the non-null, negative = null hff), 2 h on 8 GPUs. Student = teacher + zero initialized guidance condition, trained from the teacher EMA on sigma 1 only. One epoch (~15 min) is enough: 1-step EMA fid_patch 2.87 vs teacher 2.76 with 20 steps (~96% of the gain over bicubic), same mse_lr. Raw weights oscillate (lr 1e-3 is high), the guidance input changes little. Report: `reports/wan_rf_distillation.md`; code `src/stdev/wan_distill/`; checkpoint `distill_runs/wan_distill_v1` (R2 `checkpoints/wan_distill_v1/`).
+40k teacher pairs from the pretraining cache (pretraining type shares; hff true / random / null, CFG 1-3 on half of the non-null, negative = null hff), 2 h on 8 GPUs. Student = teacher + zero initialized guidance condition, trained from the teacher EMA on sigma 1 only. One epoch (~15 min) is enough: 1-step EMA fid_patch 2.87 vs teacher 2.76 with 20 steps (~96% of the gain over bicubic), same mse_lr. Raw weights oscillate (lr 1e-3 is high), the guidance input changes little. Report: `reports/wan2_1/rf_distillation.md`; code `src/stdev/pipelines/wan2_1/distill/`; checkpoint `outputs/training/wan_distill_v1` (R2 `checkpoints/wan_distill_v1/`).
 
 ### 12. Small single step students (size ladder, 2026-11-19)
 
-The large student architecture scaled down (19.5M -> 0.52M), trained from scratch on one GPU each for ~9 h on pairs generated online by the large 1-step student. Final 1-step fid_patch: 19.5M 3.79, 10.8M 3.98, 5.0M 4.46, 2.3M 5.09, 1.1M 6.22, 0.52M 8.00 (bicubic 5.49): ~2M is the smallest size that beats bicubic. Not saturated at 7 h (decay still gave -0.25 to -0.9). Below 20M the models are overhead bound (6-9 ms vs 4.6 ms for 20M at 1024 px; head dim 32 slower): smaller is not faster without CUDA graphs. Small text degrades with size. Report: `reports/wan_small_students.md`.
+The large student architecture scaled down (19.5M -> 0.52M), trained from scratch on one GPU each for ~9 h on pairs generated online by the large 1-step student. Final 1-step fid_patch: 19.5M 3.79, 10.8M 3.98, 5.0M 4.46, 2.3M 5.09, 1.1M 6.22, 0.52M 8.00 (bicubic 5.49): ~2M is the smallest size that beats bicubic. Not saturated at 7 h (decay still gave -0.25 to -0.9). Below 20M the models are overhead bound (6-9 ms vs 4.6 ms for 20M at 1024 px; head dim 32 slower): smaller is not faster without CUDA graphs. Small text degrades with size. Report: `reports/wan2_1/small_students.md`.
 
 ### 13. Unified benchmark against other 2x upscaling solutions (2026-11-20)
 
@@ -112,17 +214,17 @@ All solutions get only the 64x64 Wan 2.1 latent of a 512 image and return the de
 - Ours is best at >= 140 ms (-70% patch FID vs bicubic on this sharper domain, -50% on ReLAION); 1 step distillation costs +1%.
 - Latency is dominated by the full VAE decode at 1024 (~115 ms more than the tiny decoder), not by the upscaler; the tiny decoder costs +78% patch FID and makes model size irrelevant (2M 11.60 vs 20M 10.43). spacepxl's decoder (integrated 2x at the cost of a 512 decode) is the best low latency option; nothing of ours lies between 30 and 140 ms.
 - Feeding our latents to the spacepxl decoder (4x, downscaled back) is worse than the original VAE (4.51 vs 4.36). Ground truth hff does not help at guidance 1 (+-0.1 patch FID), null hff is enough. Third party latent upscalers are unusable without a refinement pass.
-- Next: a fast decoder for our latents. Report: `reports/wan_upscaling_benchmark.md`; code `scripts/run_upscale_benchmark.py`, `src/stdev/upscale_benchmark/`; plot `scripts/plot_upscale_benchmark.py`.
+- Next: a fast decoder for our latents. Report: `reports/wan2_1/comparison_benchmark.md`; code `scripts/pipelines/wan2_1/comparison_benchmark.py`, `src/stdev/pipelines/wan2_1/comparison/`; plot `scripts/pipelines/wan2_1/plot_comparison.py`.
 
 ### 14. Public release "Steppe" (2026-11-21 / 22)
 
-Released under the "Steppe" brand (MIT, Wan VAE Apache-2.0 credited in NOTICE) on the TensorForger accounts. Production ComfyUI node pack [ComfyUI-Steppe](https://github.com/TensorForger/ComfyUI-Steppe): a clean reimplementation, independent of this repo (pure PyTorch `steppe` package plus thin ComfyUI nodes: loader, basic/advanced upscale for images and videos, spatial and temporal, measure hff). It is in the Comfy registry and ComfyUI-Manager (`steppe`, v1.0.3) and auto-downloads models. Three models were uploaded to [TensorForger/Steppe-Wan2.1](https://huggingface.co/TensorForger/Steppe-Wan2.1): 200M base (teacher, 20 steps), 200M 1-step (default) and 20M 1-step (lite). Its `config.json` is the model catalog the node fetches, which makes HF count downloads. A Gradio ZeroGPU demo Space, [TensorForger/Steppe](https://huggingface.co/spaces/TensorForger/Steppe), runs 2x and chained 4x image upscaling with the 200M 1-step model. Defaults: guidance 1, hff 0.9. Verified in ComfyUI with `wan_2.1_vae` / `qwen_image_vae`, chained 2x and any aspect ratio. Card and image generators are in `scripts/cards/`.
+Released under the "Steppe" brand (MIT, Wan VAE Apache-2.0 credited in NOTICE) on the TensorForger accounts. Production ComfyUI node pack [ComfyUI-Steppe](https://github.com/TensorForger/ComfyUI-Steppe): a clean reimplementation, independent of this repo (pure PyTorch `steppe` package plus thin ComfyUI nodes: loader, basic/advanced upscale for images and videos, spatial and temporal, measure hff). It is in the Comfy registry and ComfyUI-Manager (`steppe`, v1.0.3) and auto-downloads models. Three models were uploaded to [TensorForger/Steppe-Wan2.1](https://huggingface.co/TensorForger/Steppe-Wan2.1): 200M base (teacher, 20 steps), 200M 1-step (default) and 20M 1-step (lite). Its `config.json` is the model catalog the node fetches, which makes HF count downloads. A Gradio ZeroGPU demo Space, [TensorForger/Steppe](https://huggingface.co/spaces/TensorForger/Steppe), runs 2x and chained 4x image upscaling with the 200M 1-step model. Defaults: guidance 1, hff 0.9. Verified in ComfyUI with `wan_2.1_vae` / `qwen_image_vae`, chained 2x and any aspect ratio. Card and image generators are in `scripts/release/cards/`.
 
-New insights from release: community asks for a bit different VAE support then initial plan, most liked comment asks for MOSS-Image (**Flux.2 VAE**) and Qwen Image 2.1 (**Qwen Image 2.1 VAE**)
+New insights from release: community asks for a bit different VAE support than the initial plan, most liked comment asks for MOSS-Image (**Flux.2 VAE**) and Qwen Image 2.1 (**Qwen Image 2.1 VAE**)
 
 ### 15. Autoresearch on FLUX.2 latents (phase 3: 512 -> 1024, 2026-11-22 / 23)
 
-Setup: 5 rounds of 4 parallel 30 min runs (run_0000 - run_0019, ~50M models), 20k ReLAION + 20k 4KLSDB images (center crop, FLUX.2 VAE; low resolution inputs also stored with other downscaling filters and JPEG), fixed Axis-V1 1k benchmark (patch FID, FID, low res MSE, chroma dE00, single forward latency p95, peak VRAM). Log, answers and the pretrain recipe: `autoresearch_3/experiment_logs.md` ("RECOMMENDED PRETRAIN RECIPE"); code `src/stdev/flux_upscalers/`, `src/stdev/flux_benchmark/`, `flux_infra/`; data `scripts/download_flux2_sources.py`, `scripts/encode_flux2_datasets.py`.
+Setup: 5 rounds of 4 parallel 30 min runs (run_0000 - run_0019, ~50M models), 20k ReLAION + 20k 4KLSDB images (center crop, FLUX.2 VAE; low resolution inputs also stored with other downscaling filters and JPEG), fixed Axis-V1 1k benchmark (patch FID, FID, low res MSE, chroma dE00, single forward latency p95, peak VRAM). Log, answers and the pretrain recipe: `research/ar03_flux2/log.md` ("RECOMMENDED PRETRAIN RECIPE"); code `research/ar03_flux2/runs/`, `src/stdev/benchmark/latent_upscale.py`, `research/infra/`; data `scripts/data/download_flux2_sources.py`, `scripts/data/encode_flux2_datasets.py`.
 
 - Phase 1 and 2 findings compound: the phase 2 plain window transformer + normalized residual + learned source path beats the phase 1 UNet on FLUX.2 too (2.45 vs 2.95 with all shifts on both). The residual gain is small on FLUX.2 (-0.3 vs -3 on Wan) because FLUX.2 latents are not smooth (HR / upsampled LR correlation 0.69 vs 0.95), but it never hurts: residual is the universal parameterization (open problem 1).
 - Do not transfer: initial noise temperature < 1 and sampling shift 4 (FLUX.2: 30 steps, shift 2, temperature 1.0).
@@ -133,7 +235,7 @@ Setup: 5 rounds of 4 parallel 30 min runs (run_0000 - run_0019, ~50M models), 20
 
 ### 16. FLUX.2 pretraining (2026-11-23 / 24, 8x RTX 5090)
 
-192M window transformer (run_0016 recipe at width 768, depth 18) with hff (10% dropout to null, CFG), trained for a fixed 24 h. Online pipeline: 1 encoder GPU (compiled FLUX.2 encoder, 19 samples/s, ~3x reuse) and 7 training GPUs. Data: ReLAION : 4KLSDB = 1 : 1, with 4KLSDB streamed from the HF Hub (879 GB, no local copy). Large square crops (>= 50% of the short side, median ~85%). Buckets: 90% 512 -> 1024, 10% 256 -> 512, with one residual table for both. Input corruption: 20% (JPEG quality spread 95 -> 20, mostly light). Schedule set by training time: batch ramp x1 -> x2 (3.6 h) -> x4 (10.8 h) with sqrt LR (peak 2.6e-3), linear decay over the last 30%, weight decay 0.05. Report: `reports/flux_pretrain.md`; code `src/stdev/flux_pretrain/`, launcher `scripts/run_flux_pretrain.py`; checkpoint R2 `checkpoints/flux_pretrain_v1/checkpoint_000129590.pt`.
+192M window transformer (run_0016 recipe at width 768, depth 18) with hff (10% dropout to null, CFG), trained for a fixed 24 h. Online pipeline: 1 encoder GPU (compiled FLUX.2 encoder, 19 samples/s, ~3x reuse) and 7 training GPUs. Data: ReLAION : 4KLSDB = 1 : 1, with 4KLSDB streamed from the HF Hub (879 GB, no local copy). Large square crops (>= 50% of the short side, median ~85%). Buckets: 90% 512 -> 1024, 10% 256 -> 512, with one residual table for both. Input corruption: 20% (JPEG quality spread 95 -> 20, mostly light). Schedule set by training time: batch ramp x1 -> x2 (3.6 h) -> x4 (10.8 h) with sqrt LR (peak 2.6e-3), linear decay over the last 30%, weight decay 0.05. Report: `reports/flux2/pretrain.md`; code `src/stdev/pipelines/flux2/pretrain/`, launcher `scripts/pipelines/flux2/pretrain.py`; checkpoint R2 `checkpoints/flux_pretrain_v1/checkpoint_000129590.pt`.
 
 - Full autoresearch_3 benchmark (1000 Axis images, ground truth hff, 30 steps / shift 2): final raw patch_fid **1.69** / fid 1.93 (EMA 1.89 / 1.95); oracle 0.71, pixel bicubic 8.12, best 30 min research model 2.45.
 - The LR decay was essential: patch FID was flat at 2.15-2.18 at constant LR (8.5 -> 14 h) and fell 22% in the decay. This is unlike Wan, where the decay did not help patch FID. After the decay the raw weights beat EMA 0.9999, so use raw.
@@ -143,11 +245,11 @@ Setup: 5 rounds of 4 parallel 30 min runs (run_0000 - run_0019, ~50M models), 20
 
 ### 17. FLUX.2 single step rectified flow distillation (2026-11-24)
 
-Same sized student (192M, teacher + zero-initialized guidance input, initialized from the teacher's raw weights), trained online: 7 GPUs generate teacher pairs and 1 GPU trains at the same time. The teacher runs 30 steps at shift 2, with CFG uniform in [1, 2] on half of the non-null samples (negative = null hff); hff is true 45% / random 45% / null 10%. Training ran for 20 min (lr 3e-4, decay over the last 30%) on 9.4k samples (7.4k pairs, reuse 1.26), ~35 min of wall time in total. Result: 1-step raw patch_fid **1.76** / fid 2.02 vs teacher 1.69 / 1.93 (30 steps), i.e. ~99% of the gain over bicubic. It was still improving at the end, and raw beats EMA. cfg 2 costs +0.02 patch_fid (its visual effect needs checking in ComfyUI). Report: `reports/flux_rf_distillation.md`; code `src/stdev/flux_distill/`, launcher `scripts/run_flux_distill.py`; checkpoint `distill_runs/flux_distill_v1` (R2 `checkpoints/flux_distill_v1/`).
+Same sized student (192M, teacher + zero-initialized guidance input, initialized from the teacher's raw weights), trained online: 7 GPUs generate teacher pairs and 1 GPU trains at the same time. The teacher runs 30 steps at shift 2, with CFG uniform in [1, 2] on half of the non-null samples (negative = null hff); hff is true 45% / random 45% / null 10%. Training ran for 20 min (lr 3e-4, decay over the last 30%) on 9.4k samples (7.4k pairs, reuse 1.26), ~35 min of wall time in total. Result: 1-step raw patch_fid **1.76** / fid 2.02 vs teacher 1.69 / 1.93 (30 steps), i.e. ~99% of the gain over bicubic. It was still improving at the end, and raw beats EMA. cfg 2 costs +0.02 patch_fid (its visual effect needs checking in ComfyUI). Report: `reports/flux2/rf_distillation.md`; code `src/stdev/pipelines/flux2/distill/`, launcher `scripts/pipelines/flux2/distill.py`; checkpoint `outputs/training/flux_distill_v1` (R2 `checkpoints/flux_distill_v1/`).
 
 ### 18. FLUX.2 small single step student (20.2M, 2026-11-24)
 
-The Wan small-student recipe at 256 x 14 (head dim 64), trained from scratch for a fixed 6 h. Pairs are generated online by the large 1-step student on 4 GPUs (~30 pairs/s each), while 4 GPUs train with DDP (~177 samples/s, near-linear scaling, global batch 32 @1024, LR 2.1e-3). Pairs were reused 1.48x; 3.79M samples were seen. 4 + 4 was the measured balance point; putting a generator and a trainer on every GPU gave no extra training throughput. Generator input loading must decode only the source latents: full pretraining cache shards are ~80 MB, and decoding them halved generation. Development notes for porting the whole pipeline (pretrain + both distillations) to the next VAE (code map, commands, pitfalls, measured throughputs): `reports/steppe_flux_dev_notes.md`. Result: 1-step patch_fid **2.21** / fid 2.62 (large student 1.76, teacher 1.69, bicubic 8.12), i.e. ~93% of the large student's gain (Wan s20m: ~65%). Model latency is 5.9 ms vs 36.6 ms for the large student (512 -> 1024, compiled, batch 1). It was still improving at the end (-0.03 per 30 min in the decay). Report: `reports/flux_small_student.md`; launcher `scripts/run_flux_small_distill.py`; checkpoint `distill_runs/flux_small_s20m` (R2 `checkpoints/flux_small_s20m/`).
+The Wan small-student recipe at 256 x 14 (head dim 64), trained from scratch for a fixed 6 h. Pairs are generated online by the large 1-step student on 4 GPUs (~30 pairs/s each), while 4 GPUs train with DDP (~177 samples/s, near-linear scaling, global batch 32 @1024, LR 2.1e-3). Pairs were reused 1.48x; 3.79M samples were seen. 4 + 4 was the measured balance point; putting a generator and a trainer on every GPU gave no extra training throughput. Generator input loading must decode only the source latents: full pretraining cache shards are ~80 MB, and decoding them halved generation. Development notes for porting the whole pipeline (pretrain + both distillations) to the next VAE (code map, commands, pitfalls, measured throughputs): `docs/pipelines/flux2.md`. Result: 1-step patch_fid **2.21** / fid 2.62 (large student 1.76, teacher 1.69, bicubic 8.12), i.e. ~93% of the large student's gain (Wan s20m: ~65%). Model latency is 5.9 ms vs 36.6 ms for the large student (512 -> 1024, compiled, batch 1). It was still improving at the end (-0.03 per 30 min in the decay). Report: `reports/flux2/small_student.md`; launcher `scripts/pipelines/flux2/small_student.py`; checkpoint `outputs/training/flux_small_s20m` (R2 `checkpoints/flux_small_s20m/`).
 
 ### 19. Unified benchmark of FLUX.2 2x upscaling solutions (2026-11-25)
 
@@ -155,7 +257,7 @@ Same pattern as section 13: the normalized FLUX.2 latent of a 512 image in (no p
 - Ours is the best at every latency above 17 ms (-78% vs bicubic, -59% vs FlowUpscaler). Distillation costs +2%, the 20M student +26%. The full decode (~110 ms) still dominates latency. TAEF2 costs only ~+1.5 patch FID (Wan tiny VAE: +78%), and the 20M + TAEF2 pipeline beats every third party solution at any latency.
 - VOSR (4x real world restorer) fails at 2x on clean inputs: it repaints fine detail. 256 -> 4x looks cleaner but scores worse. Verified with the official script.
 - Hildegard (klein 9B fp8 + LoRA, ComfyUI, constant README prompt) was measured on 30 images only, without FID (~7 s per image, 11.9 GB). With the official reference weights (0.9 / 0.8 / 0.8) it redraws subjects (ΔE00 6.6). With weights 1.0 it is aligned and detailed, but ΔE00 3.8 vs 2.2 for ours.
-- Report: `reports/flux_upscaling_benchmark.md`. Code: `scripts/run_flux_upscale_benchmark.py`, `src/stdev/flux_upscale_benchmark/`, `scripts/run_hildegard_benchmark.py` (ComfyUI venv), `src/stdev/vaes/tiny_flux_2_vae.py`. Results: `raw_results/flux_upscale_benchmark_axis_v1_1k/`.
+- Report: `reports/flux2/comparison_benchmark.md`. Code: `scripts/pipelines/flux2/comparison_benchmark.py`, `src/stdev/pipelines/flux2/comparison/`, `scripts/pipelines/flux2/comparison_hildegard.py` (ComfyUI venv), `src/stdev/vaes/tiny_flux_2_vae.py`. Results: `outputs/benchmarks/flux_upscale_benchmark_axis_v1_1k/`.
 
 ### 20. Public release "Steppe-Flux.2" (2026-11-26)
 
@@ -170,7 +272,7 @@ New insights from release and testing:
 
 ### 21. Autoresearch on Qwen-Image 2.1 latents (phase 4: 512 -> 1024, 2026-11-26 / 27): VAE marked problematic
 
-Setup: 8 rounds on 4 RTX 5090 (run_0000 - run_0030, mostly 30 min, last round 1 h), 40k 4KLSDB images, fixed Axis-V1 1k benchmark decoded with the texture-fix decoder (the official one roughly doubles the oracle patch FID: 2.44 vs 1.07). New research setup: single dataset, no hff, no corruption, ~50M model, single resolution. Log and final summary: `autoresearch_4/experiment_logs.md` ("FINAL SUMMARY"); code `src/stdev/qwen_upscalers/`, `src/stdev/qwen_benchmark/`, `qwen_infra/`, data `scripts/encode_qwen_datasets.py`.
+Setup: 8 rounds on 4 RTX 5090 (run_0000 - run_0030, mostly 30 min, last round 1 h), 40k 4KLSDB images, fixed Axis-V1 1k benchmark decoded with the texture-fix decoder (the official one roughly doubles the oracle patch FID: 2.44 vs 1.07). New research setup: single dataset, no hff, no corruption, ~50M model, single resolution. Log and final summary: `research/ar04_qwen_image_2_1/log.md` ("FINAL SUMMARY"); code `research/ar04_qwen_image_2_1/runs/`, `src/stdev/benchmark/latent_upscale.py` (suite `qwen_image_2_1`), `research/infra/`, data `scripts/data/encode_qwen_datasets.py`.
 
 - The VAE is Qwen-Image-VAE-2.0 f16c64 (arXiv 2605.13565): 64 channels, 16x, no KL, DINOv2 aligned latents, decoder without GAN. A token covers 16x16 px, so the "high" latent band holds coarse, input-determined content, and the decoder turns any small off-manifold latent error into colour blotches (10% relative noise: 29.7 dB vs FLUX.2 40.2 / Wan 33.3). Latent L2 is a poor proxy: a re-encoded bicubic image is further away in L2 than the models but decodes far better.
 - Best latent-only result: patch FID 5.75 (97M, 1 h; bicubic 8.69), but FID 4.4 vs bicubic 2.2 and worse colour. It is a hard plateau: neither 4x tokens, nor 6x parameters, nor 2x time move it (flow loss and latent MSE keep improving, decoded quality does not). Decoder-in-the-loop losses fail in every form (implementation verified).
@@ -180,11 +282,11 @@ Setup: 8 rounds on 4 RTX 5090 (run_0000 - run_0030, mostly 30 min, last round 1 
 
 ### 22. Ming-Image 0.2 Design VAE check (2026-11-27)
 
-Quick check of the new RGBA VAE of Ming-Image-0.2-Design (released 2026-11-25), whether it shares the Qwen-Image 2.1 problems. It is byte-identical to the Qwen-Image-Layered RGBA VAE (Wan 2.1 / Qwen-Image 1 architecture, 8x, 16 channels), but its latent space differs from Wan's (raw std ~0.116, per channel linear R2 0.80 to Wan). Verdict: not likely problematic. Robust decoder (10% latent noise 39.5 dB vs Qwen-Image 2.1 29.8, FLUX.2 40.6), band tests like Wan / FLUX.2. The 2x task is detail heavy like FLUX.2 (the bilinear source explains 21% of the target variance; FLUX.2 41%, Wan 85%). KL use cannot be determined (unconstrained log-variance head), but Wan 2.1 is effectively KL-free too, so this is not the deciding factor. Report: `reports/ming_image_vae_check.md`; wrapper `src/stdev/vaes/ming_image_vae.py` (own per channel statistics; the Qwen-Image-Layered config's Wan statistics do not fit). One 30 min round (`autoresearch_5/experiment_logs.md`, 40k 4KLSDB, Axis 1k): the VAE round trip is lossy on photos (oracle patch FID 3.57 vs FLUX.2 0.71; pixel bicubic 10.58). The FLUX.2 recipe transfers as is (6.92); with the autoresearch_4 package (mean centered residual, RoPE / mask-free windows, full compile) and initial noise temperature 0.9 the best is 6.34 / fid 3.25, ~60% of the bicubic -> oracle gap (FLUX.2 77%, Qwen-Image 2.1 36%). Residual vs direct: no difference; the frequency weighted loss does not help on this VAE.
+Quick check of the new RGBA VAE of Ming-Image-0.2-Design (released 2026-11-25), whether it shares the Qwen-Image 2.1 problems. It is byte-identical to the Qwen-Image-Layered RGBA VAE (Wan 2.1 / Qwen-Image 1 architecture, 8x, 16 channels), but its latent space differs from Wan's (raw std ~0.116, per channel linear R2 0.80 to Wan). Verdict: not likely problematic. Robust decoder (10% latent noise 39.5 dB vs Qwen-Image 2.1 29.8, FLUX.2 40.6), band tests like Wan / FLUX.2. The 2x task is detail heavy like FLUX.2 (the bilinear source explains 21% of the target variance; FLUX.2 41%, Wan 85%). KL use cannot be determined (unconstrained log-variance head), but Wan 2.1 is effectively KL-free too, so this is not the deciding factor. Report: `reports/vaes/ming_image_vae_check.md`; wrapper `src/stdev/vaes/ming_image_vae.py` (own per channel statistics; the Qwen-Image-Layered config's Wan statistics do not fit). One 30 min round (`research/ar05_ming_image/log.md`, 40k 4KLSDB, Axis 1k): the VAE round trip is lossy on photos (oracle patch FID 3.57 vs FLUX.2 0.71; pixel bicubic 10.58). The FLUX.2 recipe transfers as is (6.92); with the autoresearch_4 package (mean centered residual, RoPE / mask-free windows, full compile) and initial noise temperature 0.9 the best is 6.34 / fid 3.25, ~60% of the bicubic -> oracle gap (FLUX.2 77%, Qwen-Image 2.1 36%). Residual vs direct: no difference; the frequency weighted loss does not help on this VAE.
 
 ### 23. Autoresearch 6: MiniMax-H3-Image latents -> FLUX.2 latents (2026-11-27, 4x RTX 5090)
 
-Experimental side project: a generative "VAE translator" (no pixel upscaling) that turns the H3-Image latent (16x, 24 channels; its ViT decoder loses small faces and text, the ostris fine-tune oversmooths) into the FLUX.2 latent of the same image, decoded by a FLUX.2 decoder. Viability tiers set by the user: beat the native H3 decoder on latency, VRAM, fid and patch_fid (fully viable), or on quality only (still useful). Setup, references and log: `autoresearch_6/instruction.md`, `autoresearch_6/experiment_logs.md`; code `src/stdev/h3_translators/`, `src/stdev/h3_benchmark/`, `h3_infra/`, data `scripts/encode_h3_datasets.py` (40.9k 4KLSDB 1024 crops), wrapper `src/stdev/vaes/minimax_h3_image_vae.py`.
+Experimental side project: a generative "VAE translator" (no pixel upscaling) that turns the H3-Image latent (16x, 24 channels; its ViT decoder loses small faces and text, the ostris fine-tune oversmooths) into the FLUX.2 latent of the same image, decoded by a FLUX.2 decoder. Viability tiers set by the user: beat the native H3 decoder on latency, VRAM, fid and patch_fid (fully viable), or on quality only (still useful). Setup, references and log: `research/ar06_h3_translator/instruction.md`, `research/ar06_h3_translator/log.md`; code `research/ar06_h3_translator/runs/`, `src/stdev/benchmark/latent_translation.py`, `research/infra/`, data `scripts/data/encode_h3_datasets.py` (40.9k 4KLSDB 1024 crops), wrapper `src/stdev/vaes/minimax_h3_image_vae.py`.
 
 - The H3 decoder must run tiled (released 256 px tiles; untiled decode collapses). Its diffusers decode is launch bound; batching the tiles gives the fair baseline: 40 / 207 / 763 ms at 1024 / 2048 / 4096, ~1-1.5 GB. Axis 1k: H3 patch_fid 2.47 / fid 4.37, ostris 2.92 / 2.85, FLUX.2 oracle 0.71 / 0.72, TAEF2 oracle 2.25 / 3.62.
 - `black-forest-labs/FLUX.2-small-decoder` shares the FLUX.2 encoder and latent space (equal after bf16 rounding): same quality as the full decoder (oracle 0.68 / 0.78) at -28% latency and -26% VRAM. It is the quality decoder of this project.
@@ -194,23 +296,23 @@ Experimental side project: a generative "VAE translator" (no pixel upscaling) th
 
 ### 24. H3 -> FLUX.2 translator pretraining and distillation (2026-11-28, 8x RTX 5090)
 
-192M run_0006 translator (Steppe-Flux.2 base init: 308 / 309 tensors incl. the hff projection; linear 3x3 residual base, training sigma shift 2) trained with the FLUX.2 pretrain recipe: online ReLAION : 4KLSDB = 1 : 1, buckets 90% 1024 / 10% 512 px, hff with 10% dropout, 20% corruption of the H3 encoder input (JPEG / other resize filters; target clean). 6 training + 2 encoder GPUs (~19 samples/s, reuse ~2.2). The H3 encoder was made 4.7x faster exactly: all 256 px tiles in one compiled call, and its causal 3D convolutions run as 2D convolutions on a single frame (zero causal padding: only the last temporal slice touches data); bf16 (1.7% latent error). Untiled H3 encoding is not usable (30% different latents). Open ended schedule: peak LR 6e-4, batch x2 at 1.5 h (LR held), manual decay via `control/decay` (hours): 3.66 h constant + 2 h decay = 5.66 h. Report: `reports/h3_translator_pretrain.md`; code `src/stdev/h3_pretrain/`, `src/stdev/h3_distill/`, launchers `scripts/run_h3_pretrain.py`, `scripts/run_h3_distill.py`, full benchmark on all GPUs `scripts/run_h3_pretrain_benchmark.py`; checkpoints R2 `checkpoints/h3_translator_v1/`, `checkpoints/h3_distill_v1/`, `checkpoints/h3_distill_v2/` (linear base and residual statistics stored as buffers).
+192M run_0006 translator (Steppe-Flux.2 base init: 308 / 309 tensors incl. the hff projection; linear 3x3 residual base, training sigma shift 2) trained with the FLUX.2 pretrain recipe: online ReLAION : 4KLSDB = 1 : 1, buckets 90% 1024 / 10% 512 px, hff with 10% dropout, 20% corruption of the H3 encoder input (JPEG / other resize filters; target clean). 6 training + 2 encoder GPUs (~19 samples/s, reuse ~2.2). The H3 encoder was made 4.7x faster exactly: all 256 px tiles in one compiled call, and its causal 3D convolutions run as 2D convolutions on a single frame (zero causal padding: only the last temporal slice touches data); bf16 (1.7% latent error). Untiled H3 encoding is not usable (30% different latents). Open ended schedule: peak LR 6e-4, batch x2 at 1.5 h (LR held), manual decay via `control/decay` (hours): 3.66 h constant + 2 h decay = 5.66 h. Report: `reports/h3_translator/pretrain.md`; code `src/stdev/pipelines/h3_translator/pretrain/`, `src/stdev/pipelines/h3_translator/distill/`, launchers `scripts/pipelines/h3_translator/pretrain.py`, `scripts/pipelines/h3_translator/distill.py`, full benchmark on all GPUs `scripts/pipelines/h3_translator/full_benchmark.py`; checkpoints R2 `checkpoints/h3_translator_v1/`, `checkpoints/h3_distill_v1/`, `checkpoints/h3_distill_v2/` (linear base and residual statistics stored as buffers).
 
 - Axis 1k, FLUX.2 small decoder, 30 steps, null hff: patch_fid **1.57** / fid **2.92** / PSNR 30.34 / ΔE00 2.13 vs native H3 2.47 / 4.37 / 29.78 / 2.29 and autoresearch_6 best 1.84 / 4.10. **Beats the H3 decoder on every quality metric**; the colour / fidelity gap of autoresearch_6 is closed. As in the FLUX.2 pretrain, metrics plateaued at constant LR (~2 h) and the decay gave most of the late gain; raw ≈ EMA (use raw). Ground truth hff barely matters (-0.02): null hff is fine for generated latents.
 - 1-step distillation (FLUX.2 recipe, 7 generator GPUs + 1 trainer, ~42 min): patch_fid **1.67** / fid 3.17, PSNR / ΔE00 equal to the teacher (+6% / +9% vs teacher, ~89% of the gain over H3). A 60 min run with 80% decay did not improve it (1.73 / 3.15; single evaluation patch_fid noise ~0.1-0.3): the remaining gap is not a training length problem.
 - Viability unchanged: "still useful" (better quality; 1024 end to end ~103 ms and ~2.6 GB vs 40 ms / ~1 GB for batched H3 tiles). TAEF2 decoding still loses to H3 (3.06 / 5.17).
 
-### 25. Translator colour glitches and there fix (2026-11-30, 4x RTX 5090)
+### 25. Translator colour glitches and their fix (2026-11-30, 4x RTX 5090)
 
 - Manual experiments with trained translator show some small colour glitches, where model predicts colour significantly incorrect. 
-- Explored them in `reports/h3_translator_resolution_glitches.md` 
-- Tried to fix through weigh editing in `reports/h3_translator_weight_editing.md`
-- Autoresearch 7 explores affect of linear vs non-linear base `autoresearch_7/experiment_logs.md`
-- Fine-tuning the model with different approaches in `reports/h3_translator_finetune_variants.md`
+- Explored them in `reports/h3_translator/resolution_glitches.md` 
+- Tried to fix them through weight editing in `reports/h3_translator/weight_editing.md`
+- Autoresearch 7 explores the effect of a linear vs non-linear base `research/ar07_mean_bases/log.md`
+- Fine-tuning the model with different approaches in `reports/h3_translator/finetune_variants.md`
 
 Results of visual checks: `h3_ft_resolutions` approach fixes glitches entirely. All other three approaches make them slightly better or don't change anything. Even `h3_ft_random_init` is more blurry but has slightly visible colored areas where other models have sharp glitches.
 
-Glitch tests of the fine-tunes (`reports/h3_translator_finetune_glitch_check.md`):
+Glitch tests of the fine-tunes (`reports/h3_translator/finetune_glitch_check.md`):
 - `h3_ft_resolutions` is the only clear improvement: -79% spot excess on 12 labelled glitch spots (visually almost all gone) and the only variant better than the base on real photos vs ground truth (tokens with dE > 6: -24% at 1 MP, -37% at 4 MP). `h3_ft_input_noise` (closest control) is slightly worse than the base; `mlp_base` / `random_init` are much worse in colour.
 - The fix lives in the early blocks (resolution blocks 0-5 transplanted into the base recover all of it, 0-2 already 84%; the colour writing late blocks, source encoder and head contribute nothing) and acts selectively on glitch inputs (residual stream change 1.4-1.8x larger at glitch tokens from block 2 on; the control changes all tokens uniformly), with the same weight change magnitude as the control (~4-5% per block). The glitch colour is decided at the first sampling step (deterministic mean prediction error).
 - Why resolution matters for a local model: the FLUX.2 VAE is not local (whole image GroupNorm statistics + global mid-block attention: the same 1024 region gets a 16% different latent, mean dE 2.6, inside a 4 MP image vs encoded alone), and only this run trained on whole image targets at 0.6-4.2 MP; plus a wider local content mix. The H3 tile layout is ruled out. Target context vs content mix are not separated yet (ablation plan in the report).
@@ -225,7 +327,7 @@ Glitch tests of the fine-tunes (`reports/h3_translator_finetune_glitch_check.md`
   0.26-4.2 MP, aspect ratio from the source image or 1:4-4:1, sides 512-4096 px (multiples of 64), with whole-image
   encodes at the training resolution. Ranks are synchronized by 8 area classes (batch 1 per rank), the loss is token
   weighted, and the model is compiled shape-agnostic (`dynamic=True`: no recompiles, 1.5x faster than eager). LR 3e-4,
-  automatic linear decay over the last 0.8 h. Code: `--multires` in `h3_pretrain/` and `h3_distill/` and both
+  automatic linear decay over the last 0.8 h. Code: `--multires` in `src/stdev/pipelines/h3_translator/{pretrain,distill}/` and both
   launchers.
 - **The colour glitches are gone:** the user found none on ~20 generated images at 1-8 MP and any aspect ratio. Every
   known glitch spot of the base is clean, already after 0.5 h. Base glitch areas correlate with blurry, mostly
@@ -235,20 +337,5 @@ Glitch tests of the fine-tunes (`reports/h3_translator_finetune_glitch_check.md`
 - 1-step distillation (v1 recipe, 30 min, teacher and student init = fine-tune EMA, multi-resolution online pairs, warmup then a
   full linear decay): patch_fid 1.70 / fid 3.19 (+5% / +6% vs its teacher; v1 student 1.67 / 3.17, within noise). No glitches
   in ComfyUI. It replaces the v1 student.
-- Report: `reports/h3_translator_multires_finetune.md`. Checkpoints on R2: `checkpoints/h3_translator_v1_multires/`,
+- Report: `reports/h3_translator/multires_finetune.md`. Checkpoints on R2: `checkpoints/h3_translator_v1_multires/`,
   `checkpoints/h3_distill_multires/`.
-
-## Open problems
-
-1. Flux.2 tested at scale as the direct hr latent generator. Autoresearch 2 found that Wan 2.1 VAE requires generation of residuals. So, is there a single optimal approach for all VAEs? Or universal abstraction that covers both modes? Need to find out if recipe advantages can be transfered across VAEs.
-2. Small important details (text, background faces) are where upscalers fail. Hypothesis: they are rare per pixel area in high resolution training images, so their prior is undertrained. See `autoresearch_2/experiment_logs.md` ("OPEN QUESTION: training scales").
-3. How to make training faster and train better model with same compute budget? Low-precision training? (Partly answered in section 21: FP8 keeps quality but gives only +1-5% at these sizes; compile and kernel-friendly attention give more.)
-
-## Plan
-
-1. Separate model per VAE, each trained from scratch. 
-   - Implement VAE upscalers in optimal order (oreder can be slightly changed, reference is `reports/prioritized_vaes_by_demand_qwen.md`)
-   - Reuse the same architecture and recipe for all VAEs, only adapting channel counts and video handling, if that is possible (open problem 1)
-2. Pretrain the new base models from scratch:
-   - more training than before
-   - autoresearch 2 recipe

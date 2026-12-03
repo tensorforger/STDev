@@ -1,5 +1,4 @@
 import torch
-
 from diffusers.models import AutoencoderKLFlux2
 
 from stdev.vaes.vae import VAE
@@ -26,9 +25,7 @@ class Flux2VAE(VAE):
     ) -> None:
         model = AutoencoderKLFlux2.from_pretrained(path_to_model)
         mean = model.bn.running_mean.view(1, -1, 1, 1).float()
-        std = torch.sqrt(
-            model.bn.running_var.view(1, -1, 1, 1).float() + model.config.batch_norm_eps
-        )
+        std = torch.sqrt(model.bn.running_var.view(1, -1, 1, 1).float() + model.config.batch_norm_eps)
         super().__init__(
             pixel_channels=3,
             latent_channels=model.config.latent_channels,
@@ -48,9 +45,7 @@ class Flux2VAE(VAE):
         return latents.unsqueeze(2)
 
     def _decode(self, latents: torch.Tensor) -> torch.Tensor:
-        latents = self.unpatchify_latents(
-            self.patchify_latents(latents[:, :, 0]) * self.std + self.mean
-        )
+        latents = self.unpatchify_latents(self.patchify_latents(latents[:, :, 0]) * self.std + self.mean)
         image = self.model.decode(latents.to(self.dtype), return_dict=False)[0].float()
         return ((image + 1.0) / 2.0).unsqueeze(2)
 

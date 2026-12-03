@@ -1,0 +1,88 @@
+# Reports
+
+Detailed results: setups, tables, numbers, decisions, script entry points. `CONTEXT.md` summarizes them; research
+phase logs (`research/*/log.md`) hold the round-by-round evidence. Status: **current** (describes released / default
+work), **reference** (still valid knowledge, not the current line), **superseded** (replaced by a later report),
+**legacy** (code removed in the restructure; tag `pre-restructure`).
+
+## FLUX.2 upscaler (`flux2/`)
+
+| Report | Date | Status | Content |
+|---|---|---|---|
+| [pretrain](flux2/pretrain.md) | 2026-11-23 | current | 192M, 24 h, raw patch_fid 1.69; LR decay essential |
+| [rf_distillation](flux2/rf_distillation.md) | 2026-11-24 | current | 1-step 192M student, 1.76 |
+| [small_student](flux2/small_student.md) | 2026-11-24 | current | 20.2M 1-step student, 2.21 |
+| [comparison_benchmark](flux2/comparison_benchmark.md) | 2026-11-25 | current | vs FlowUpscaler, SPAN, SesquiLSR, VOSR, Hildegard, bicubic |
+
+Pipeline how-to (code map, commands, pitfalls, throughputs): `docs/pipelines/flux2.md`.
+
+## Wan 2.1 upscaler (`wan2_1/`)
+
+| Report | Date | Status | Content |
+|---|---|---|---|
+| [pretrain](wan2_1/pretrain.md) | 2026-11-16 | current | 222M, 45.7 h, fid_patch 2.76 (wan_eval_1000) |
+| [rf_distillation](wan2_1/rf_distillation.md) | 2026-11-18 | current | 1-step student from 40k offline pairs, 2.87 |
+| [small_students](wan2_1/small_students.md) | 2026-11-19 | current | size ladder 19.5M -> 0.52M; ~2M beats bicubic |
+| [comparison_benchmark](wan2_1/comparison_benchmark.md) | 2026-11-20 | current | vs spacepxl, SPAN, Real-ESRGAN, latent upscalers |
+
+## H3 -> FLUX.2 translator (`h3_translator/`)
+
+| Report | Date | Status | Content |
+|---|---|---|---|
+| [pretrain](h3_translator/pretrain.md) | 2026-11-28 | superseded by multires_finetune | 192M from Steppe-Flux.2, 1.57; 1-step 1.67 |
+| [resolution_glitches](h3_translator/resolution_glitches.md) | 2026-11-28 | reference | colour glitches at resolutions other than 1024 |
+| [residual_distributions](h3_translator/residual_distributions.md) | 2026-11-28 | reference | cross-VAE residual target is not the cause |
+| [weight_editing](h3_translator/weight_editing.md) | 2026-11-28 | reference | weight-space editing of glitch neurons |
+| [finetune_variants](h3_translator/finetune_variants.md) | 2026-11-30 | reference | four 30 min fine-tunes |
+| [finetune_glitch_check](h3_translator/finetune_glitch_check.md) | 2026-11-30 | reference | only multi-resolution training fixes the glitches |
+| [multires_finetune](h3_translator/multires_finetune.md) | 2026-11-30 | current | multi-resolution fine-tune 1.64, 1-step 1.70, glitches gone |
+| [border_errors](h3_translator/border_errors.md) | 2026-12 | reference | narrow edge error at 1024 (translator and upscalers) |
+| [border_multires](h3_translator/border_multires.md) | 2026-12 | current | border defect at non-64-aligned resolutions; workaround |
+
+## VAEs (`vaes/`)
+
+| Report | Status | Content |
+|---|---|---|
+| [all_vaes_test](vaes/all_vaes_test.md) | reference | 8 VAEs + tiny VAEs: statistics, roundtrip, frame rules, speed |
+| [flux2_vae_speed](vaes/flux2_vae_speed.md) | reference | FLUX.2 VAE throughput (encode / decode, compile) |
+| [ming_image_vae_check](vaes/ming_image_vae_check.md) | reference | Ming-Image 0.2 VAE vs Qwen-Image 2.1 problems |
+| [kvae_2d_3_0_roundtrip](vaes/kvae_2d_3_0_roundtrip.md) | reference | KVAE-2D-3.0 vs FLUX.2 roundtrip |
+
+## Strategy (`strategy/`)
+
+| Report | Status | Content |
+|---|---|---|
+| [vae_demand_priorities](strategy/vae_demand_priorities.md) | reference | which VAEs to support first (external agent report; its `research/*.py` scripts were never in this repo) |
+| [multi_vae_vs_single_vae](strategy/multi_vae_vs_single_vae.md) | reference | per-VAE models beat one shared model on all 9 VAEs |
+
+## Legacy (`legacy/`, AR1 era FLUX.2 SFT line, code in tag `pre-restructure`)
+
+| Report | Content |
+|---|---|
+| [flux_three_stage_pretrain_plan](legacy/flux_three_stage_pretrain_plan.md) | three stage resolution pretraining plan |
+| [flux_stage1_pretrain](legacy/flux_stage1_pretrain.md) | stage 1, 256 -> 512 |
+| [flux_stage2_pretrain](legacy/flux_stage2_pretrain.md) | stage 2, 512 -> 1024 (forgot 256 -> 512) |
+| [flux_sft_vs_stage2_pretrain](legacy/flux_sft_vs_stage2_pretrain.md) | SFT on generated data: fits the generated distribution only |
+| [flux_sft_rf_distillation](legacy/flux_sft_rf_distillation.md) | 1-4 step distillation of the SFT model |
+| [flux_sft_small_single_step](legacy/flux_sft_small_single_step.md) | 48.6M single step student |
+| [flow_upscaler_architecture_vs_training](legacy/flow_upscaler_architecture_vs_training.md) | FlowUpscaler architecture vs recipe |
+
+## Writing a report
+
+Path: `reports/<subject>/<topic>.md` (existing subject folder, or a new one per model line); add a row above. Header:
+
+```markdown
+# <Model / subject>: <what was done> (<date>, <hardware>)
+
+Question / goal in one or two sentences. Code: `<module>`, launcher `<script>`; runs `outputs/training/<run>`,
+R2 `checkpoints/<run>/`.
+
+## Summary
+3-6 bullets: the numbers that matter with their references (bicubic, oracle, previous best), the decision.
+
+## Setup / Results / Findings
+Tables with the benchmark set named; every number states weights (raw / EMA), sampler and hff setting.
+```
+
+Numbers in a report are final when written; later corrections go into a dated "Update" section, not over the old
+numbers.

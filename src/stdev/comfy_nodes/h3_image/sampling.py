@@ -12,9 +12,12 @@ import torch
 import torch.nn.functional as functional
 
 from stdev.comfy_nodes.flux_2.sampling import patchify_latents
-from stdev.flux_pretrain.model import LATENT_CHANNELS, WINDOW_SIZE, shift_sigmas
-from stdev.h3_distill.student import H3StudentTransformer, translate_single_step
-from stdev.h3_pretrain.model import H3_CHANNELS, H3TranslatorTransformer
+from stdev.pipelines.flux2.model import LATENT_CHANNELS, WINDOW_SIZE, shift_sigmas
+from stdev.pipelines.h3_translator.distill.student import (
+    H3StudentTransformer,
+    translate_single_step,
+)
+from stdev.pipelines.h3_translator.model import H3_CHANNELS, H3TranslatorTransformer
 
 
 @dataclass(frozen=True)

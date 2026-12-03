@@ -6,15 +6,13 @@ import torch
 
 from stdev.comfy_nodes import common
 from stdev.comfy_nodes.wan_2_1.sampling import UpscaleSettings, upscale_latents
-from stdev.wan_pretrain.model import ModelConfig, WanUpscalerTransformer
+from stdev.pipelines.wan2_1.model import ModelConfig, WanUpscalerTransformer
 
 VAE_NAME = "wan_2_1"
 LATENT_CHANNELS = 16
 DTYPES = {"bfloat16": torch.bfloat16, "float32": torch.float32}
 CATEGORY = "STDev/Wan 2.1"
-NEGATIVE_HFF_TOOLTIP = (
-    "High frequency feature of the negative branch. -1 = no hff conditioning (null embedding)."
-)
+NEGATIVE_HFF_TOOLTIP = "High frequency feature of the negative branch. -1 = no hff conditioning (null embedding)."
 
 
 class Wan21UpscalerHandle:
@@ -45,9 +43,7 @@ class LoadWan21Upscaler:
         return (Wan21UpscalerHandle(model),)
 
 
-def run_upscale(
-    upscaler: Wan21UpscalerHandle, latent: dict, settings: UpscaleSettings
-) -> tuple[dict]:
+def run_upscale(upscaler: Wan21UpscalerHandle, latent: dict, settings: UpscaleSettings) -> tuple[dict]:
     samples = latent["samples"]
     assert samples.ndim == 5 and samples.shape[1] == LATENT_CHANNELS, (
         f"expected Wan 2.1 latents [B, 16, T, H, W], got {tuple(samples.shape)}"
@@ -171,12 +167,8 @@ class UpscaleWan21Image:
         noise_scale: float,
         seed: int,
     ) -> tuple[dict]:
-        assert latent["samples"].shape[2] == 1, (
-            "image node expects single frame latents, use the video node"
-        )
-        settings = make_settings(
-            True, False, steps, cfg, hff, negative_hff, shift, noise_scale, seed
-        )
+        assert latent["samples"].shape[2] == 1, "image node expects single frame latents, use the video node"
+        settings = make_settings(True, False, steps, cfg, hff, negative_hff, shift, noise_scale, seed)
         return run_upscale(upscaler, latent, settings)
 
 
@@ -203,9 +195,7 @@ class UpscaleWan21Video:
         noise_scale: float,
         seed: int,
     ) -> tuple[dict]:
-        settings = make_settings(
-            spatial, temporal, steps, cfg, hff, negative_hff, shift, noise_scale, seed
-        )
+        settings = make_settings(spatial, temporal, steps, cfg, hff, negative_hff, shift, noise_scale, seed)
         return run_upscale(upscaler, latent, settings)
 
 

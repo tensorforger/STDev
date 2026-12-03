@@ -1,5 +1,4 @@
 import torch
-
 from diffusers import AutoencoderKLMiniMaxH3Image
 
 from stdev.vaes.vae import VAE
@@ -55,9 +54,7 @@ class MiniMaxH3ImageVAE(VAE):
         self.register_buffer(
             "pixel_mean", torch.tensor(IMAGENET_MEAN, device=device).view(pixel_shape), persistent=False
         )
-        self.register_buffer(
-            "pixel_std", torch.tensor(IMAGENET_STD, device=device).view(pixel_shape), persistent=False
-        )
+        self.register_buffer("pixel_std", torch.tensor(IMAGENET_STD, device=device).view(pixel_shape), persistent=False)
 
     @property
     def dtype(self) -> torch.dtype:

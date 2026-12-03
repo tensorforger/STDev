@@ -1,7 +1,7 @@
 """
 Batched Immerkaer fine-scale noise estimator used as the standard high frequency feature (HFF)
 conditioning. The raw estimate is mapped to [0...1] through a fixed quantile table calibrated once
-on ReLAION images (see dev/calibrate_immerkaer.py), so values are absolute and deterministic.
+on ReLAION images (see scripts/analysis/hff/calibrate_immerkaer.py), so values are absolute and deterministic.
 """
 
 import math
@@ -152,9 +152,7 @@ def compute_raw_immerkaer(images: torch.Tensor) -> torch.Tensor:
         raise ValueError(f"Expected 3 or 4 channels, got {images.shape[1]}")
 
     kernel = torch.tensor(IMMERKAER_KERNEL, dtype=frames.dtype, device=frames.device)
-    response = functional.conv2d(
-        to_luminance(frames), kernel.view(1, 1, 3, 3)
-    )  # [B*T, 1, H-2, W-2]
+    response = functional.conv2d(to_luminance(frames), kernel.view(1, 1, 3, 3))  # [B*T, 1, H-2, W-2]
     frame_values = IMMERKAER_SCALE * response.abs().mean(dim=(1, 2, 3))  # [B*T]
     return frame_values.view(batch_size, frame_count).mean(dim=1)
 
@@ -168,9 +166,7 @@ def quantile_normalize(raw_values: torch.Tensor, quantiles: tuple[float, ...]) -
         normalized: [B], pixel_values: [0...1], dtype: same as raw_values
     """
     table = torch.tensor(quantiles, dtype=raw_values.dtype, device=raw_values.device)
-    lower_index = (torch.searchsorted(table, raw_values, right=True) - 1).clamp(
-        0, table.numel() - 2
-    )
+    lower_index = (torch.searchsorted(table, raw_values, right=True) - 1).clamp(0, table.numel() - 2)
     lower = table[lower_index]
     upper = table[lower_index + 1]
     fraction = (raw_values - lower) / (upper - lower).clamp_min(1e-12)
@@ -188,5 +184,5 @@ def estimate_immerkaer(images: torch.Tensor) -> torch.Tensor:
         values: [B], range: [0...1]
     """
     if not IMMERKAER_QUANTILES:
-        raise RuntimeError("IMMERKAER_QUANTILES is not calibrated, run dev/calibrate_immerkaer.py")
+        raise RuntimeError("IMMERKAER_QUANTILES is not calibrated, run scripts/analysis/hff/calibrate_immerkaer.py")
     return quantile_normalize(compute_raw_immerkaer(images), IMMERKAER_QUANTILES)

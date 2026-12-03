@@ -103,17 +103,11 @@ class KVAEImage30VAE(VAE):
         )
         self.model = KVAEImage.from_directory(path_to_model).to(device, dtype).eval()
         shape = (1, self.latent_channels, 1, 1, 1)
-        self.register_buffer(
-            "mean", torch.tensor(LATENTS_MEAN, device=device).view(shape), persistent=False
-        )
-        self.register_buffer(
-            "std", torch.tensor(LATENTS_STD, device=device).view(shape), persistent=False
-        )
+        self.register_buffer("mean", torch.tensor(LATENTS_MEAN, device=device).view(shape), persistent=False)
+        self.register_buffer("std", torch.tensor(LATENTS_STD, device=device).view(shape), persistent=False)
 
     def _encode(self, pixels: torch.Tensor) -> torch.Tensor:
-        latents = (
-            self.model.encode((pixels[:, :, 0] * 2.0 - 1.0).to(self.dtype)).float().unsqueeze(2)
-        )
+        latents = self.model.encode((pixels[:, :, 0] * 2.0 - 1.0).to(self.dtype)).float().unsqueeze(2)
         return (latents - self.mean) / self.std
 
     def _decode(self, latents: torch.Tensor) -> torch.Tensor:
