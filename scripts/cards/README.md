@@ -26,6 +26,7 @@ Inputs: ComfyUI results in `../comfyui_results` (`--input-directory`), benchmark
 | `make_covers.py` | `cover_banner_21x9`, `cover_16x9`, `cover_social_2x1`, `icon_400` | 2520x1080, 1920x1080, 1280x640, 400x400 |
 | `make_flux2_comparisons.py` | `flux2_compare_{cat,neon,steppe,coffee,gulls,food,newspaper}` (input `../comfy_results_flux_2`, zooms from `flux2_zooms.json`) | 2400x1350 |
 | `make_flux2_benchmark_plot.py` | `flux2_benchmark_plot` (`raw_results/flux_upscale_benchmark_axis_v1_1k`) | 2400x1350 |
+| `make_steppe_1_3_0_card.py` | `steppe_1_3_0_vram_speed` (ComfyUI-Steppe 1.3.0 memory and latency, numbers inlined from its README) | 2400x1350 |
 | `make_video.py` | `video_compare.mp4`, `video_compare_zoom.mp4` | 2568x1024, 32 fps |
 
 Zoom editor of the FLUX.2 comparison cards: `python scripts/cards/edit_flux2_zooms.py` (tkinter) shows the boxes of

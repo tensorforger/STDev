@@ -1,0 +1,67 @@
+[
+  {
+    "name": "h3_compare_portrait",
+    "letter": "A",
+    "source": "MiniMax-H3-Image",
+    "photo": false,
+    "zoom": {
+      "center": [
+        791.0,
+        477.4
+      ],
+      "width": 368.8
+    }
+  },
+  {
+    "name": "h3_compare_amber",
+    "letter": "B",
+    "source": "MiniMax-H3-Image",
+    "photo": false,
+    "zoom": {
+      "center": [
+        542.3,
+        502.3
+      ],
+      "width": 189.4
+    }
+  },
+  {
+    "name": "h3_compare_fountain",
+    "letter": "C",
+    "source": "Axis-V1",
+    "photo": true,
+    "zoom": {
+      "center": [
+        170.0,
+        1225.5
+      ],
+      "width": 247.8
+    }
+  },
+  {
+    "name": "h3_compare_architecture",
+    "letter": "D",
+    "source": "Axis-V1",
+    "photo": true,
+    "zoom": {
+      "center": [
+        952.8,
+        551.9
+      ],
+      "width": 189.6
+    }
+  },
+  {
+    "name": "h3_compare_tiger",
+    "letter": "E",
+    "source": "Axis-V1",
+    "photo": true,
+    "zoom": {
+      "center": [
+        594.7,
+        998.9
+      ],
+      "width": 195.4
+    }
+  }
+]
