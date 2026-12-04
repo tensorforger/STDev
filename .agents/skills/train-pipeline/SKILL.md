@@ -18,6 +18,8 @@ Read first: `docs/setup.md`, `docs/training_pipeline.md`, `docs/pipelines/<model
 
 ## Running a stage
 
+0. Compiled trainer with many input shapes (multi-resolution / multi-length): run the `compiled-training-preflight`
+   skill first (tiny model profiling, memory thresholds on one GPU, then the full model on all GPUs).
 1. Smoke the stage first (producer `--max-seconds 300`, trainer `--max-steps 100 --no-upload`, a resume test,
    evaluation on one snapshot); check throughputs against `docs/pipelines/<model>.md`.
 2. Launch the stage launcher (`scripts/pipelines/<model>/<stage>.py --run-name <model>_<stage>_v<N> ...`) in a

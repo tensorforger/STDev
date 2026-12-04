@@ -45,11 +45,18 @@ class FastH3VideoEncoder:
 
     def _run(self, pieces: torch.Tensor) -> torch.Tensor:
         """
-        Encodes in calls of at most `pieces_per_call` pieces (a smaller last call compiles its own graph once).
+        Encodes in calls of `pieces_per_call` pieces; a smaller last call is padded with zero pieces (the encoder treats
+        pieces independently), so the compiled encoder sees one batch size per piece shape.
         """
         dtype = torch.bfloat16 if self.use_bfloat16 else torch.float32
+        encoded = []
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.use_bfloat16):
-            encoded = [self.piece_encoder(chunk.to(dtype)).float() for chunk in pieces.split(self.pieces_per_call)]
+            for chunk in pieces.split(self.pieces_per_call):
+                count = chunk.shape[0]
+                if count < self.pieces_per_call:
+                    padding = chunk.new_zeros((self.pieces_per_call - count, *chunk.shape[1:]))
+                    chunk = torch.cat([chunk, padding])
+                encoded.append(self.piece_encoder(chunk.to(dtype)).float()[:count])
         return torch.cat(encoded)
 
     def _tile_layout(self, height: int, width: int) -> tuple[tuple, tuple]:

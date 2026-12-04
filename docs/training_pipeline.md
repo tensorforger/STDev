@@ -53,6 +53,9 @@ pieces (copied per model, they diverge): `src/stdev/pipelines/<model>/{model.py,
 
 ## Running long jobs (agent rules)
 
+- Compiled trainers with many input shapes: bring-up order and failure catalogue in
+  `docs/compiled_training_preflight.md` (tiny model first, memory thresholds on one GPU, then all GPUs).
+
 - Launch in a background terminal with output redirected to a log, then wait for the exit notification. Never poll in
   a loop; at most one timer-based check if there is a reason (e.g. the first checkpoint after 30 min).
 - One errors-only watcher that exits on the first problem:
