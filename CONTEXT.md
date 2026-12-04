@@ -27,6 +27,7 @@ Editing rules:
 | Qwen-Image 2.1 VAE 2x | dropped (VAE problematic) | Axis 1k: best 5.75 (bicubic 8.69, oracle 1.07 texture-fix decoder) | none | `research/ar04_qwen_image_2_1/log.md` |
 | Ming-Image 0.2 Design VAE 2x | research (1 round) | Axis 1k: 6.34 at 30 min (bicubic 10.58, oracle 3.57) | none | `research/ar05_ming_image/log.md` |
 | KVAE-2D-3.0 | VAE checked only | roundtrip patch_fid 1.70 (FLUX.2 0.71), PSNR 37.3 (FLUX.2 36.6) | none | `reports/vaes/kvae_2d_3_0_roundtrip.md` |
+| MiniMax-H3 video VAE 2x space + 2x frame rate (256x22 -> 512x39) | research | vk-50k 1k (`vk50k_1k_h3_video`, 60 min research runs): patch_fid 9.19, fvd 42.4 (run_0016); trilinear 13.81 / 96.9, oracle 1.40 / 3.1 | none | `reports/h3_video/ar08_research.md` |
 
 Rules for updating this table:
 - One row per line of work (VAE / task). Status is one of: idea, research, training, trained, released, dropped.
@@ -339,3 +340,27 @@ Glitch tests of the fine-tunes (`reports/h3_translator/finetune_glitch_check.md`
   in ComfyUI. It replaces the v1 student.
 - Report: `reports/h3_translator/multires_finetune.md`. Checkpoints on R2: `checkpoints/h3_translator_v1_multires/`,
   `checkpoints/h3_distill_multires/`.
+
+### 27. Autoresearch 8: MiniMax-H3 video latent upscaler, 2x space + 2x frame rate (2026-12-04, 8x RTX 5090)
+
+Pretrain recipe for H3 video VAE latents: 256x256 at 22 frames (12 fps, 7 latents) -> 512x512 at 39 frames (24 fps, 12
+latents), exact 2x pairing. 32 runs of 60 min (4 rounds x 8, ~60M window transformer) on 5000 vk-50k clips; benchmark
+`vk50k_1k_h3_video` (1000 clips, full H3 decode, patch_fid + I3D fvd) plus a 200-clip off-size set. Setup and log:
+`research/ar08_h3_video/instruction.md`, `research/ar08_h3_video/log.md`; report `reports/h3_video/ar08_research.md`.
+
+- References (patch_fid / fvd): oracle 1.40 / 3.1, trilinear from 22 frames 13.81 / 96.9, bilinear on all 39 frames
+  12.59 / 25.8, LBH `Minimax_h3_latent_Upscaler` (spatial only, needs doubly normalized latents) 12.94 / 62.8.
+- H3 video latents: R2 0.51 for the aligned source; temporal 2x alone is easy (0.86), spatial is the hard part; large
+  residual means; the decoder is noise sensitive.
+- Recipe (`research/ar08_h3_video/runs/run_0016.py`, 9.19 / 42.4): the default window transformer plus a bidirectional
+  gated temporal conv in every block and a full 3D window attention layer (8x8 over all frames) every 4th block. Not
+  causal: causality costs +0.4 patch_fid / +4 fvd / +12 motion_fvd. 8x8 windows with random crop + replicate padding
+  training fix most of the border defect at no cost. Full VAE latents (tiny latents at most for the first ~50%).
+  Training sigma shift 1, LR 1e-3-2.5e-3 equal, sampler 30 steps / shift 2 / temperature 1.
+- Negatives: local temporal attention and halo cross attention, a +-2 latent band, a low-frequency loss, a tiny/full
+  mix with a VAE condition, training sigma shift 2. 16x16 2D windows gain ~0.3 only without padding augmentation.
+- Generalization check (inference only): length agnostic up to 107 frames (no degradation, no chunking needed); not
+  resolution agnostic (384 / 512 input degrade, textures get blotchy at 1024 output), so the pretrain needs
+  multi-resolution training.
+- Open: padding-free partial windows, a colour / low-frequency gap vs pixel baselines (psnr 25.1 vs trilinear 26.5),
+  size and length at multi-hour runs. Weights not uploaded (research only).

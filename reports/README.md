@@ -39,6 +39,12 @@ Pipeline how-to (code map, commands, pitfalls, throughputs): `docs/pipelines/flu
 | [border_errors](h3_translator/border_errors.md) | 2026-12 | reference | narrow edge error at 1024 (translator and upscalers) |
 | [border_multires](h3_translator/border_multires.md) | 2026-12 | current | border defect at non-64-aligned resolutions; workaround |
 
+## MiniMax-H3 video upscaler (`h3_video/`)
+
+| Report | Date | Status | Content |
+|---|---|---|---|
+| [ar08_research](h3_video/ar08_research.md) | 2026-12-04 | current | AR8: 2x space + 2x time recipe, 60M at 60 min patch_fid 9.19 / fvd 42.4 (trilinear 13.81 / 96.9) |
+
 ## VAEs (`vaes/`)
 
 | Report | Status | Content |
