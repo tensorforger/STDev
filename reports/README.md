@@ -55,6 +55,8 @@ Pipeline how-to (code map, commands, pitfalls, throughputs): `docs/pipelines/flu
 | [flux2_vae_speed](vaes/flux2_vae_speed.md) | reference | FLUX.2 VAE throughput (encode / decode, compile) |
 | [ming_image_vae_check](vaes/ming_image_vae_check.md) | reference | Ming-Image 0.2 VAE vs Qwen-Image 2.1 problems |
 | [kvae_2d_3_0_roundtrip](vaes/kvae_2d_3_0_roundtrip.md) | reference | KVAE-2D-3.0 vs FLUX.2 roundtrip |
+| [flux2_small_decoder_tiling](vaes/flux2_small_decoder_tiling.md) | reference | tiled-decode color shift cause, anchored-GroupNorm tile-exact file, fine-tune probes and options |
+| [flux2_lowvram_decoding](vaes/flux2_lowvram_decoding.md) | reference | 4096² decoding: native, tiled, TAEF2, our local decoder; VRAM / latency / tone drift |
 
 ## Strategy (`strategy/`)
 

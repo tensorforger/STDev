@@ -28,6 +28,7 @@ Editing rules:
 | Ming-Image 0.2 Design VAE 2x | research (1 round) | Axis 1k: 6.34 at 30 min (bicubic 10.58, oracle 3.57) | none | `research/ar05_ming_image/log.md` |
 | KVAE-2D-3.0 | VAE checked only | roundtrip patch_fid 1.70 (FLUX.2 0.71), PSNR 37.3 (FLUX.2 36.6) | none | `reports/vaes/kvae_2d_3_0_roundtrip.md` |
 | MiniMax-H3 video VAE 2x space + 2x frame rate (256x22 -> 512x39) | trained | `vk50k_1k_h3_video`, null HFF, raw patch_fid / fvd: teacher 30 steps / shift 2 6.62 / 29.50, one-step student 7.99 / 44.42, multistep student 2 steps 7.49 / 38.45, 4 steps 7.55 / 36.23 (AR8 run_0016 9.19 / 42.4, trilinear 13.81 / 96.9, oracle 1.40 / 3.1) | R2 `h3_video_pretrain_1gpu_v1` step 105670, `h3_video_distill_1gpu_v1` step 1123, `h3_video_multistep_distill_1gpu_v1` step 1090 | [production pretrain](reports/h3_video/pretrain.md) |
+| FLUX.2 small decoder, tile-exact (anchored GroupNorm) | dropped (in-image tone drift inherent to a local decoder; dominated by the Tiled VAE node) | Axis 1k roundtrip (1024 px, bf16): local v1 patch_fid 2.37 / PSNR 30.6, v2 2.48 / 30.4 (original small 0.68 / 36.5); ComfyUI 4096² tiled vs untiled 47.7-49.7 dB (original 25.6); Tiled VAE fast 512 px 36.7 vs ours 30.5 dB to the untiled decode | none (local exports only) | `reports/vaes/flux2_small_decoder_tiling.md` |
 
 Rules for updating this table:
 - One row per line of work (VAE / task). Status is one of: idea, research, training, trained, released, dropped.
@@ -74,13 +75,16 @@ Use it as the baseline of a new research phase, not as a substitute for one (`re
   features as conditioning (AR6).
 - Third-party latent upscalers without a refinement pass; VOSR at 2x on clean inputs (history 13, 19).
 - Untiled H3 encode or decode (history 23).
+- Weights-only tile-exact FLUX.2 decoder (anchored GroupNorm, attention off, distilled): tiling exact but an in-image
+  tone drift is inherent and quality drops (patch_fid 0.68 -> 2.4); GroupNorm statistics shared across tiles (Tiled VAE
+  node) is better (history 29).
 
 ## 5. VAE facts
 
 | VAE | Compression, channels | Notes |
 |---|---|---|
 | Wan 2.1 | 8x, 16 | smooth latents (HR vs upsampled LR correlation 0.95): residual flow essential; tiny `taew2_1` costs +78% patch_fid |
-| FLUX.2 | 8x, 32 | not smooth (0.69); oracle 0.71; `FLUX.2-small-decoder` same latents, -28% latency (quality decoder of the project); TAEF2 +~1.5 patch_fid; not local (whole-image GroupNorm + mid attention) |
+| FLUX.2 | 8x, 32 | not smooth (0.69); oracle 0.71; `FLUX.2-small-decoder` same latents, -28% latency (quality decoder of the project); TAEF2 +~1.5 patch_fid; not local (whole-image GroupNorm + mid attention); encoder also global (crop vs whole-image latents differ ~25% in low frequencies); ComfyUI untiled 4096² decode 6.5 GiB (small) / 8.6 GiB (full), native tiled decode shifts tone (-10 dB), use the Tiled VAE node; TAEF2 has mid-block GroupNorm (not tile-safe) |
 | Qwen-Image 2.1 | 16x, 64 | decoder turns small latent errors into colour blotches; problematic for latent upscaling |
 | Ming-Image 0.2 Design | 8x, 16 | = Qwen-Image-Layered RGBA VAE, own statistics; lossy on photos (oracle 3.57) |
 | MiniMax-H3-Image | 16x, 24 | ViT decoder, must run tiled (256 px tiles); loses small faces and text |
@@ -91,6 +95,7 @@ Full VAE test: `reports/vaes/all_vaes_test.md`.
 ## 6. Feedback from releases and users
 
 - Requested: FLUX.2 VAE (done), Qwen-Image 2.1 VAE (dropped), MiniMax-H3 (translator done), lower VRAM.
+- Request: the FLUX.2 (small) VAE is VRAM heavy at 4096²+ in ComfyUI and its tiled decode shifts colors (history 29).
 - Data: more anime and vector images needed.
 - ComfyUI tests (user preference, history 3): CFG works through hff, not the prompt; best CFG ~6 with negative = null
   hff and positive hff ~0.9 (FlowUpscaler era); released models use guidance 1, hff 0.9.
@@ -105,6 +110,10 @@ Full VAE test: `reports/vaes/all_vaes_test.md`.
    in high resolution training images, so their prior is undertrained (`research/ar02_wan2_1/log.md`, "OPEN QUESTION").
 3. Faster training for the same budget: FP8 gives +1-5% at these sizes; compile and kernel-friendly attention give more.
 4. Border defect at non-64-aligned resolutions (padding / partial windows), not fixed in production.
+5. Low-VRAM tiled decoding for all VAEs, including the tiny ones: native ComfyUI tiling shifts tone for every VAE with
+   GroupNorm (FLUX.2 full / small, TAEF2 mid blocks), the Tiled VAE node supports only the KL decoder layout, and tiled
+   TAEF2 is broken natively (8x instead of 16x ratio). Candidate: our own node pack with tiled decode that shares
+   normalization statistics across tiles for all decoders we use (`reports/vaes/flux2_lowvram_decoding.md`).
 
 ## 8. Plan
 
@@ -372,3 +381,20 @@ One GPU trained the 259M upscaler for 24 hours (7.14B target tokens) and one enc
 Use the final raw teacher at step 105,670. On `vk50k_1k_h3_video` (1,000 clean clips, 22 frames at 256² to 39 at 512², null HFF), 30 Euler steps at shift 2 gave **patch FID 6.62 / FVD 29.50**, ahead of final EMA (6.79 / 29.83), the AR8 handoff (9.19 / 42.4) and trilinear (13.81 / 96.9). These scores cover joint spatial and temporal upscaling at that resolution. [Pretrain results and checkpoint](reports/h3_video/pretrain.md)
 
 Two 30-minute distillations started from that raw checkpoint. On the same benchmark the dedicated one-step student scored 7.99 / 44.42. The timestep-conditioned student at two uniform Euler steps scored **7.49 / 38.45** in 69 ms, and at four steps **7.55 / 36.23** in 138 ms (raw, batch-one p95, VAE excluded). Use two steps for the faster setting and four when motion quality takes priority (high-motion FVD 152.55 and 147.65 respectively). [Distillation results and checkpoints](reports/h3_video/rf_distillation.md)
+
+### 29. FLUX.2 small decoder: tiled-decode color shift and low-VRAM decoding (2026-12-06, 1x RTX 5090)
+
+Request: the FLUX.2 small VAE needs much VRAM at 4096² in ComfyUI and its tiled decode shifts colors; task: fix it
+with a new weight file for the native nodes.
+- Cause: whole-image GroupNorm statistics (mostly `norm_out` and the 96-channel full-resolution level) and the mid
+  attention; ComfyUI 4096² untiled decode peaks at 6.5 GiB, native tiled (0.35 GiB) is -10 dB with a tone shift.
+- Weights-only fix: anchored GroupNorm (two anchor channels per group make every GroupNorm a fixed affine map, exact in
+  fp16 / bf16), attention off, effective widths 32/128/320/320, distilled from the original (two 4 h runs: crop targets,
+  then whole-image targets; pixel, Laplacian, full-res feature alignment, LPIPS teacher <-> student, no GAN). ComfyUI
+  tiled vs untiled 47.7-49.7 dB (original 25.6), but Axis 1k roundtrip patch_fid 2.37 / PSNR 30.6 (original 0.68 / 36.5)
+  and an in-image tone drift that whole-image targets did not reduce: the FLUX.2 encoder is global too, so a local
+  decoder cannot recover the image statistics. Dropped.
+- Low-VRAM comparison at 4096²: the Tiled VAE node (DazzleNodes fork of TiledDiffusion, GroupNorm statistics shared
+  across tiles) fast mode, 512 px tiles: 0.95 GiB, 2.5 s, 36.7 dB to the untiled decode (ours 30.5, native tiled 24.1).
+  Recommendation: untiled `VAEDecode` with >= ~7 GB free, otherwise Tiled VAE fast. TAEF2 has no working tiled path.
+- Reports: `reports/vaes/flux2_small_decoder_tiling.md`, `reports/vaes/flux2_lowvram_decoding.md`. New open problem 5.

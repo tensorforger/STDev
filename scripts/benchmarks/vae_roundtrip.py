@@ -9,6 +9,8 @@ Results: `outputs/benchmarks/vae_roundtrip_axis_v1_1k/<vae>/{metrics,per_image}.
 Run:
     python scripts/benchmarks/vae_roundtrip.py --vae flux2 --speed
     python scripts/benchmarks/vae_roundtrip.py --vae kvae_image_3_0 --speed [--smoke]
+    python scripts/benchmarks/vae_roundtrip.py --vae flux2 --decoder-file <ComfyUI / diffusers VAE file> --name <row>
+        (FLUX.2 encoder, decoder and latent statistics from the file, e.g. flux2-vae_small.safetensors)
 """
 
 import argparse
@@ -22,6 +24,8 @@ from typing import Callable
 import cv2
 import numpy as np
 import torch
+from diffusers.models import AutoencoderKLFlux2
+from safetensors.torch import load_file
 from tqdm import tqdm
 
 from stdev.benchmark.fid import FIDEvaluator, FIDReference
@@ -72,7 +76,22 @@ class GroundTruthSet:
         return torch.from_numpy(images).cuda().permute(0, 3, 1, 2).float() / 255.0
 
 
-def load_vae(name: str) -> VAE:
+def load_flux2_file(path: Path) -> VAE:
+    """FLUX.2 VAE from a single file in diffusers layout (ComfyUI VAE file); decoder widths from the weights."""
+    state = load_file(str(path))
+    vae = Flux2VAE(str(MODELS_DIRECTORY / "FLUX.2-klein-4B" / "vae"), dtype=VAE_DTYPE)
+    width = state["decoder.conv_in.weight"].shape[0] // 4
+    model = AutoencoderKLFlux2.from_config(vae.model.config, decoder_block_out_channels=(width, 2 * width, 4 * width, 4 * width))
+    model.load_state_dict(state)
+    vae.model = model.to("cuda", VAE_DTYPE).eval()
+    vae.mean.copy_(model.bn.running_mean.view(1, -1, 1, 1).float())
+    vae.std.copy_(torch.sqrt(model.bn.running_var.view(1, -1, 1, 1).float() + model.config.batch_norm_eps))
+    return vae
+
+
+def load_vae(name: str, decoder_file: Path | None = None) -> VAE:
+    if name == "flux2" and decoder_file is not None:
+        return load_flux2_file(decoder_file)
     if name == "flux2":
         return Flux2VAE(str(MODELS_DIRECTORY / "FLUX.2-klein-4B" / "vae"), dtype=VAE_DTYPE)
     if name == "kvae_image_3_0":
@@ -170,17 +189,20 @@ def main() -> None:
     parser.add_argument("--vae", choices=("flux2", "kvae_image_3_0"), required=True)
     parser.add_argument("--speed", action="store_true")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--decoder-file", type=Path, default=None)
+    parser.add_argument("--name", default="", help="results row name (default: --vae)")
     arguments = parser.parse_args()
 
     sample_names = json.loads((DATASET_DIRECTORY / "manifest.json").read_text())["sample_names"]
     if arguments.smoke:
         sample_names = sample_names[:SMOKE_NUM_SAMPLES]
     ground_truth = GroundTruthSet(DATASET_DIRECTORY / "ground_truth", sample_names)
-    vae = load_vae(arguments.vae)
-    results_directory = RESULTS_DIRECTORY / arguments.vae
+    vae = load_vae(arguments.vae, arguments.decoder_file)
+    results_directory = RESULTS_DIRECTORY / (arguments.name or arguments.vae)
     metrics: dict = {
         "settings": {
             "vae": arguments.vae,
+            "decoder_file": str(arguments.decoder_file) if arguments.decoder_file else None,
             "dtype": str(VAE_DTYPE),
             "num_samples": len(ground_truth),
         }
