@@ -20,3 +20,4 @@ Promote a question to a phase (`research/arNN_<topic>/`) when it needs more than
 
 | Question | Status | Answer |
 |---|---|---|
+| [24 trainer-GPU-hours for H3 video](q001_h3_video_single_trainer.md) | answered | s259m, 90/10 short/long windows, full spatial and corruption mix, 12-hour decay. |

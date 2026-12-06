@@ -27,7 +27,7 @@ Editing rules:
 | Qwen-Image 2.1 VAE 2x | dropped (VAE problematic) | Axis 1k: best 5.75 (bicubic 8.69, oracle 1.07 texture-fix decoder) | none | `research/ar04_qwen_image_2_1/log.md` |
 | Ming-Image 0.2 Design VAE 2x | research (1 round) | Axis 1k: 6.34 at 30 min (bicubic 10.58, oracle 3.57) | none | `research/ar05_ming_image/log.md` |
 | KVAE-2D-3.0 | VAE checked only | roundtrip patch_fid 1.70 (FLUX.2 0.71), PSNR 37.3 (FLUX.2 36.6) | none | `reports/vaes/kvae_2d_3_0_roundtrip.md` |
-| MiniMax-H3 video VAE 2x space + 2x frame rate (256x22 -> 512x39) | research | vk-50k 1k (`vk50k_1k_h3_video`, 60 min research runs): patch_fid 9.19, fvd 42.4 (run_0016); trilinear 13.81 / 96.9, oracle 1.40 / 3.1 | none | `reports/h3_video/ar08_research.md` |
+| MiniMax-H3 video VAE 2x space + 2x frame rate (256x22 -> 512x39) | trained | `vk50k_1k_h3_video`, null HFF, raw patch_fid / fvd: teacher 30 steps / shift 2 6.62 / 29.50, one-step student 7.99 / 44.42, multistep student 2 steps 7.49 / 38.45, 4 steps 7.55 / 36.23 (AR8 run_0016 9.19 / 42.4, trilinear 13.81 / 96.9, oracle 1.40 / 3.1) | R2 `h3_video_pretrain_1gpu_v1` step 105670, `h3_video_distill_1gpu_v1` step 1123, `h3_video_multistep_distill_1gpu_v1` step 1090 | [production pretrain](reports/h3_video/pretrain.md) |
 
 Rules for updating this table:
 - One row per line of work (VAE / task). Status is one of: idea, research, training, trained, released, dropped.
@@ -364,3 +364,11 @@ latents), exact 2x pairing. 32 runs of 60 min (4 rounds x 8, ~60M window transfo
   multi-resolution training.
 - Open: padding-free partial windows, a colour / low-frequency gap vs pixel baselines (psnr 25.1 vs trilinear 26.5),
   size and length at multi-hour runs. Weights not uploaded (research only).
+
+### 28. MiniMax-H3 video upscaler production pretrain and distillation (2026-12-05–06, 2× RTX 5090)
+
+One GPU trained the 259M upscaler for 24 hours (7.14B target tokens) and one encoded vk-50k clips. This used one fifth of the planned 120 trainer-GPU-hours. The run kept all three modes (50% joint, 25% spatial, 25% temporal), the full 256–1024 px resolution distribution and all input corruptions. It reduced the 73-frame share from 20% to 10%, used 39 frames for the balance and decayed the learning rate over the final 12 hours. [Compute allocation](research/questions/q001_h3_video_single_trainer.md)
+
+Use the final raw teacher at step 105,670. On `vk50k_1k_h3_video` (1,000 clean clips, 22 frames at 256² to 39 at 512², null HFF), 30 Euler steps at shift 2 gave **patch FID 6.62 / FVD 29.50**, ahead of final EMA (6.79 / 29.83), the AR8 handoff (9.19 / 42.4) and trilinear (13.81 / 96.9). These scores cover joint spatial and temporal upscaling at that resolution. [Pretrain results and checkpoint](reports/h3_video/pretrain.md)
+
+Two 30-minute distillations started from that raw checkpoint. On the same benchmark the dedicated one-step student scored 7.99 / 44.42. The timestep-conditioned student at two uniform Euler steps scored **7.49 / 38.45** in 69 ms, and at four steps **7.55 / 36.23** in 138 ms (raw, batch-one p95, VAE excluded). Use two steps for the faster setting and four when motion quality takes priority (high-motion FVD 152.55 and 147.65 respectively). [Distillation results and checkpoints](reports/h3_video/rf_distillation.md)

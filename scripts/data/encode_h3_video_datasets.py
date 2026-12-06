@@ -6,6 +6,8 @@ Run (all GPUs; an interrupted run is resumed by the same command, finished clips
     torchrun --standalone --nproc_per_node=8 scripts/data/encode_h3_video_datasets.py
 Quick check into `dev/smoke_h3_video_dataset`:
     python scripts/data/encode_h3_video_datasets.py --smoke
+Only the 1,000-clip square benchmark set:
+    python scripts/data/encode_h3_video_datasets.py --main-only
 
 Selection: the sorted mp4 keys are shuffled with a fixed seed; the first 1000 are the benchmark, the next 5000 the
 training set (vk-50k has no source-video ids, so benchmark and training clips can come from the same source video).
@@ -49,7 +51,12 @@ from torch.utils.data import DataLoader, Dataset
 from tqdm import tqdm
 
 from stdev.hff.immerkaer import estimate_immerkaer
-from stdev.paths import BENCHMARK_DATA_DIRECTORY, DEV_DIRECTORY, MODELS_DIRECTORY, TRAINING_DATA_DIRECTORY
+from stdev.paths import (
+    BENCHMARK_DATA_DIRECTORY,
+    DEV_DIRECTORY,
+    MODELS_DIRECTORY,
+    TRAINING_DATA_DIRECTORY,
+)
 from stdev.storage.environment import load_env_file
 from stdev.vaes.minimax_h3_vae import MiniMaxH3VAE
 from stdev.vaes.tiny_minimax_h3_vae import TinyMiniMaxH3VAE
@@ -246,12 +253,16 @@ def encode_clip(
         save_pixels(sample["offsize_high_39"][0], paths[3])
 
 
-def write_manifests(clips: list[dict], benchmark_directory: Path, offsize_directory: Path, train_directory: Path) -> None:
+def write_manifests(
+    clips: list[dict], benchmark_directory: Path, offsize_directory: Path, train_directory: Path, main_only: bool = False
+) -> None:
     for directory, selected in (
         (benchmark_directory, [clip for clip in clips if clip["split"] == "benchmark"]),
         (offsize_directory, [clip for clip in clips if clip["offsize"]]),
         (train_directory, [clip for clip in clips if clip["split"] == "train"]),
     ):
+        if main_only and directory != benchmark_directory:
+            continue
         present = [
             clip
             for clip in selected
@@ -271,7 +282,9 @@ def write_manifests(clips: list[dict], benchmark_directory: Path, offsize_direct
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Encodes the AR8 H3 video datasets from vk-50k.")
-    parser.add_argument("--smoke", action="store_true", help="A few clips into dev/smoke_h3_video_dataset.")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--smoke", action="store_true", help="A few clips into dev/smoke_h3_video_dataset.")
+    selection.add_argument("--main-only", action="store_true", help="Only the 1,000-clip square benchmark set.")
     arguments = parser.parse_args()
 
     is_distributed = "RANK" in os.environ
@@ -289,20 +302,23 @@ def main() -> None:
         train_directory, benchmark_directory, offsize_directory = root / "train", root / "benchmark", root / "offsize"
     else:
         train_directory, benchmark_directory, offsize_directory = TRAIN_DIRECTORY, BENCHMARK_DIRECTORY, OFFSIZE_DIRECTORY
-    for directory in (train_directory, benchmark_directory / "latents", benchmark_directory / "pixels"):
+    directories = [benchmark_directory / "latents", benchmark_directory / "pixels"]
+    if not arguments.main_only:
+        directories.extend((train_directory, offsize_directory / "latents", offsize_directory / "pixels"))
+    for directory in directories:
         directory.mkdir(parents=True, exist_ok=True)
-    (offsize_directory / "latents").mkdir(parents=True, exist_ok=True)
-    (offsize_directory / "pixels").mkdir(parents=True, exist_ok=True)
 
     clips = select_clips()
     if arguments.smoke:
         clips = clips[:2] + clips[NUM_BENCHMARK : NUM_BENCHMARK + 2]
+    elif arguments.main_only:
+        clips = [dict(clip, offsize=False) for clip in clips if clip["split"] == "benchmark"]
     todo = [
         position
         for position, clip in enumerate(clips)
         if not all(path.exists() for path in output_paths(clip, train_directory, benchmark_directory, offsize_directory))
     ]
-    mine = todo[rank::world_size]
+    mine = [position for position in todo if position % world_size == rank]
     print(f"rank {rank}: {len(mine)} of {len(todo)} remaining clips", flush=True)
 
     full = MiniMaxH3VAE(str(FULL_VAE_PATH), device=device, dtype=torch.bfloat16)
@@ -327,7 +343,7 @@ def main() -> None:
     if is_distributed:
         distributed.barrier()
     if rank == 0:
-        write_manifests(clips, benchmark_directory, offsize_directory, train_directory)
+        write_manifests(clips, benchmark_directory, offsize_directory, train_directory, main_only=arguments.main_only)
     if is_distributed:
         distributed.destroy_process_group()
 

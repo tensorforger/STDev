@@ -179,6 +179,7 @@ def run_encoder_worker(
     torch._dynamo.config.cache_size_limit = 64
     names = counter_names()
     vae = MiniMaxH3VAE(str(H3_VAE_DIRECTORY), device=device, dtype=torch.bfloat16)
+    del vae.model.decoder
     pieces_per_call = SHARED_GPU_ENCODER_PIECES_PER_CALL if memory_fraction < 1.0 else 8
     encoder = FastH3VideoEncoder(
         vae, use_bfloat16=H3_ENCODER_BFLOAT16, compile_encoder=True, pieces_per_call=pieces_per_call

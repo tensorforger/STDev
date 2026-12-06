@@ -7,7 +7,9 @@ automatic LR decay, and the visual benchmark.
 
 import functools
 import math
+import os
 import random
+from collections import Counter
 from dataclasses import dataclass
 
 from stdev.paths import MODELS_DIRECTORY
@@ -71,7 +73,10 @@ LENGTH_MODES = {"f39": (39, 22), "f73": (73, 39)}
 # 12 fps input), spatial (half size, 24 fps input: all target frames), temporal (full size, 12 fps input).
 UPSCALE_MODE_SHARES = {"spatiotemporal": 0.5, "spatial": 0.25, "temporal": 0.25}
 # Share of produced windows (samples) by length mode; a clip yields 6 f39 or 4 f73 windows.
-LENGTH_SAMPLE_SHARES = {"f39": 0.8, "f73": 0.2}
+LONG_WINDOW_SHARE = float(os.environ.get("H3_VIDEO_LONG_WINDOW_SHARE", "0.2"))
+if not 0.0 < LONG_WINDOW_SHARE < 1.0:
+    raise ValueError("H3_VIDEO_LONG_WINDOW_SHARE must be strictly between 0 and 1.")
+LENGTH_SAMPLE_SHARES = {"f39": 1.0 - LONG_WINDOW_SHARE, "f73": LONG_WINDOW_SHARE}
 WINDOWS_PER_CLIP = {"f39": 6, "f73": 4}
 # Target area log-uniform in [MIN_TARGET_AREA, MAX_TARGET_AREA] px, aspect (w / h) log-uniform in ASPECT_LIMITS,
 # sides multiples of TARGET_SIDE_MULTIPLE px (target latents multiples of 8 = window size; the padding augmentation of
@@ -100,7 +105,7 @@ SHARD_MICRO_BATCHES = 2
 CHECKPOINTED_BLOCKS = {
     "s1m": ((16_000, 0), (50_000, 2), (100_000, 4)),  # same switch points as s259m: exercises the same graph variants
     "s64m": ((100_000, 0),),
-    "s259m": ((24_000, 0), (50_000, 8), (100_000, 16)),  # memory_thresholds.py: 0 blocks <= 28k, 8 blocks <= 53k (3 GB margin)
+    "s259m": ((24_576, 0), (50_000, 8), (100_000, 16)),  # RTX 5090 temporal mode: 0 blocks <= 27.9k, 8 <= 52.7k
     "s432m": ((8_000, 0), (28_000, 8), (100_000, 16)),
 }
 
@@ -188,11 +193,17 @@ class TokenClass:
     sample_share: float
 
 
-def _shape_distribution(samples: int = 200_000) -> list[ClipShape]:
+@functools.cache
+def _shape_distribution() -> dict[ClipShape, float]:
+    """Estimate spatial frequencies once and apply the requested length shares to every observed spatial shape."""
     generator = random.Random(0)
-    modes = list(LENGTH_SAMPLE_SHARES)
-    weights = [LENGTH_SAMPLE_SHARES[mode] for mode in modes]
-    return [draw_clip_shape(generator, generator.choices(modes, weights)[0]) for _ in range(samples)]
+    samples = 200_000
+    spatial_counts = Counter(draw_clip_shape(generator, "f39") for _ in range(samples))
+    return {
+        ClipShape(length_mode, shape.height, shape.width): length_share * count / samples
+        for shape, count in spatial_counts.items()
+        for length_mode, length_share in LENGTH_SAMPLE_SHARES.items()
+    }
 
 
 def make_token_classes() -> tuple[TokenClass, ...]:
@@ -203,8 +214,8 @@ def make_token_classes() -> tuple[TokenClass, ...]:
     edges = [round(minimum * ratio**index) for index in range(TOKEN_CLASS_COUNT)] + [maximum]
     classes = []
     for index in range(TOKEN_CLASS_COUNT):
-        count = sum(edges[index] <= shape.tokens < edges[index + 1] for shape in shapes)
-        classes.append(TokenClass(f"tokens_{index}", edges[index], edges[index + 1], count / len(shapes)))
+        share = sum(weight for shape, weight in shapes.items() if edges[index] <= shape.tokens < edges[index + 1])
+        classes.append(TokenClass(f"tokens_{index}", edges[index], edges[index + 1], share))
     return tuple(token_class for token_class in classes if token_class.sample_share > 0)
 
 
@@ -219,15 +230,16 @@ def token_class_of(shape: ClipShape) -> TokenClass:
 
 
 def mean_micro_batch_size(token_class: TokenClass) -> float:
-    shapes = [shape for shape in _shape_distribution(20_000) if token_class_of(shape) is token_class]
-    return sum(shape.micro_batch_size for shape in shapes) / max(1, len(shapes))
+    return sum(
+        shape.micro_batch_size * weight for shape, weight in _shape_distribution().items()
+        if token_class.min_tokens <= shape.tokens < token_class.max_tokens
+    ) / token_class.sample_share
 
 
 @functools.cache
 def micro_step_probabilities() -> dict[str, float]:
     """
-    Probability of each token class per micro-step, so that consumed samples follow the produced shares. Cached: the
-    Monte Carlo takes ~1 s and the trainer calls it every micro-step (uncached it idled all GPUs ~2/3 of the time).
+    Probability of each token class per micro-step so that consumed samples follow the produced shares.
     """
     weights = {
         token_class.name: token_class.sample_share / mean_micro_batch_size(token_class) for token_class in TOKEN_CLASSES
@@ -240,6 +252,15 @@ def checkpointed_blocks_for(model_size: str, micro_batch_tokens: int, depth: int
     limits = CHECKPOINTED_BLOCKS[model_size]
     blocks = next((count for limit, count in limits if micro_batch_tokens <= limit), limits[-1][1])
     return min(depth, blocks)
+
+
+def forward_batch_size_for(model_size: str, batch_size: int, micro_batch_tokens: int, world_size: int) -> int:
+    """Split an even single-rank s259m batch when both halves fit without activation recomputation."""
+    if model_size == "s259m" and world_size == 1 and batch_size % 2 == 0:
+        uncheckpointed_limit = CHECKPOINTED_BLOCKS[model_size][0][0]
+        if uncheckpointed_limit < micro_batch_tokens <= 2 * uncheckpointed_limit:
+            return batch_size // 2
+    return batch_size
 
 
 # ---------------------------------------------------------------- data source
@@ -327,7 +348,7 @@ DECAY_FRACTION = 0.45
 ADAM_BETAS = (0.9, 0.95)
 WEIGHT_DECAY = 0.05
 # In target latent tokens (AR8: 1000 steps of 4 x 12288 tokens).
-WARMUP_TOKENS = 100e6
+WARMUP_TOKENS = 100_000_000
 # (fraction of the training time, gradient accumulation factor); the LR is held at the batch step.
 ACCUMULATION_SCHEDULE = ((0.0, 1), (0.15, 2))
 GRADIENT_CLIP_NORM = 1.0

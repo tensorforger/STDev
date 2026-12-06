@@ -44,6 +44,8 @@ Pipeline how-to (code map, commands, pitfalls, throughputs): `docs/pipelines/flu
 | Report | Date | Status | Content |
 |---|---|---|---|
 | [ar08_research](h3_video/ar08_research.md) | 2026-12-04 | current | AR8: 2x space + 2x time recipe, 60M at 60 min patch_fid 9.19 / fvd 42.4 (trilinear 13.81 / 96.9) |
+| [pretrain](h3_video/pretrain.md) | 2026-12-06 | current | 259M, 24 trainer-hours, AR8 square joint benchmark on 1,000 clips. Final raw patch FID 6.62, FVD 29.50, motion FVD 125.10. |
+| [rf_distillation](h3_video/rf_distillation.md) | 2026-12-06 | current | AR8 raw students. One step patch FID / FVD 7.99 / 44.42, two steps 7.49 / 38.45, four steps 7.55 / 36.23. |
 
 ## VAEs (`vaes/`)
 

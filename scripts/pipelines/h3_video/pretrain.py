@@ -33,6 +33,7 @@ from pathlib import Path
 from stdev.data.shard_cache import list_shards
 from stdev.paths import ENV_PATH, REPOSITORY_ROOT
 from stdev.pipelines.h3_video.pretrain.config import (
+    CLIP_WORKERS,
     DECAY_FRACTION,
     DEFAULT_MODEL_SIZE,
     ENCODER_GPUS,
@@ -41,6 +42,7 @@ from stdev.pipelines.h3_video.pretrain.config import (
     TRAINING_HOURS,
     WARMUP_MIN_SAMPLES,
     WARMUP_MIN_SHARDS_PER_CLASS,
+    WARMUP_TOKENS,
 )
 from stdev.storage.environment import load_env_file
 from stdev.training.run_paths import RunPaths, data_run_paths, training_run_paths
@@ -98,14 +100,14 @@ def kill_hung_trainer(trainer: subprocess.Popen) -> None:
     trainer.wait()
 
 
-def cache_is_warm(data_paths: RunPaths) -> bool:
+def cache_is_warm(data_paths: RunPaths, minimum_samples: int = WARMUP_MIN_SAMPLES) -> bool:
     if not all(len(list_shards(data_paths.cache / group.name)) >= WARMUP_MIN_SHARDS_PER_CLASS for group in TOKEN_CLASSES):
         return False
     try:
         produced = json.loads(data_paths.producer_statistics.read_text())["produced_samples_total"]
     except (FileNotFoundError, json.JSONDecodeError, KeyError):
         return False
-    return produced >= WARMUP_MIN_SAMPLES
+    return produced >= minimum_samples
 
 
 def main() -> None:
@@ -117,8 +119,11 @@ def main() -> None:
     parser.add_argument("--data-run-name", required=True)
     parser.add_argument("--model-size", default=DEFAULT_MODEL_SIZE)
     parser.add_argument("--learning-rate", type=float, default=0.0)
+    parser.add_argument("--warmup-tokens", type=int, default=WARMUP_TOKENS)
     parser.add_argument("--training-gpus", type=int, nargs="+", default=list(TRAINING_GPUS))
     parser.add_argument("--encoder-gpus", type=int, nargs="+", default=list(ENCODER_GPUS))
+    parser.add_argument("--clip-workers", type=int, default=CLIP_WORKERS, help="CPU workers preparing vk-50k clips")
+    parser.add_argument("--warmup-samples", type=int, default=WARMUP_MIN_SAMPLES, help="produced windows before training")
     parser.add_argument("--training-hours", type=float, default=TRAINING_HOURS)
     parser.add_argument("--decay-fraction", type=float, default=DECAY_FRACTION)
     parser.add_argument("--snapshot-interval-seconds", type=float, default=0.0)
@@ -128,6 +133,8 @@ def main() -> None:
     parser.add_argument("--no-upload", action="store_true")
     parser.add_argument("--master-port", type=int, default=29530)
     arguments = parser.parse_args()
+    if arguments.clip_workers < 1 or arguments.warmup_samples < 1 or arguments.warmup_tokens < 1:
+        parser.error("--clip-workers, --warmup-samples and --warmup-tokens must be positive")
 
     paths = training_run_paths(arguments.run_name)
     data_paths = data_run_paths(arguments.data_run_name)
@@ -136,27 +143,30 @@ def main() -> None:
     python = sys.executable
     benchmark_module = "stdev.pipelines.h3_video.pretrain.benchmark"
     if not arguments.no_watcher and not (data_paths.benchmark_set / "manifest.json").exists():
-        build_command = [python, "-m", benchmark_module, "--build", "--data-run-name", arguments.data_run_name]
+        build_command = [python, "-I", "-m", benchmark_module, "--build", "--data-run-name", arguments.data_run_name]
         build = start_process(build_command, paths.logs / "benchmark_build.log", tuple(arguments.encoder_gpus[:1]))
         if build.wait() != 0:
             raise SystemExit("launcher: benchmark set build failed")
 
     services: dict[str, tuple[list[str], tuple[int, ...]]] = {}
     if not arguments.no_producer:
-        producer_command = [python, "-m", "stdev.pipelines.h3_video.pretrain.producer", "--run-name"]
+        producer_command = [python, "-I", "-m", "stdev.pipelines.h3_video.pretrain.producer", "--run-name"]
         producer_command += [arguments.data_run_name, "--encoder-gpus", *(str(gpu) for gpu in arguments.encoder_gpus)]
+        producer_command += ["--clip-workers", str(arguments.clip_workers)]
         if not arguments.no_watcher:
             producer_command += ["--shared-gpu", str(arguments.encoder_gpus[0])]
         services["producer"] = (producer_command, None)
     if not arguments.no_watcher:
-        watcher_command = [python, "-m", benchmark_module, "--watch", "--run-name", arguments.run_name]
+        watcher_command = [python, "-I", "-m", benchmark_module, "--watch", "--run-name", arguments.run_name]
         watcher_command += ["--data-run-name", arguments.data_run_name]
         services["benchmark"] = (watcher_command, tuple(arguments.encoder_gpus[:1]))
     trainer_arguments = [
-        python, "-m", "torch.distributed.run", "--nproc-per-node", str(len(arguments.training_gpus)),
-        "--master-port", str(arguments.master_port), "-m", "stdev.pipelines.h3_video.pretrain.trainer",
+        python, "-I", "-m", "torch.distributed.run", "--nproc-per-node", str(len(arguments.training_gpus)),
+        "--master-port", str(arguments.master_port), "--no-python", python, "-I", "-u", "-m",
+        "stdev.pipelines.h3_video.pretrain.trainer",
         "--run-name", arguments.run_name, "--data-run-name", arguments.data_run_name,
         "--model-size", arguments.model_size, "--learning-rate", str(arguments.learning_rate),
+        "--warmup-tokens", str(arguments.warmup_tokens),
         "--training-hours", str(arguments.training_hours), "--decay-fraction", str(arguments.decay_fraction),
         "--cache-snapshot-before", str(arguments.cache_snapshot_before),
     ]  # fmt: skip
@@ -180,7 +190,7 @@ def main() -> None:
             print(f"launcher: {name} exited with {processes[name].returncode}, restart {restarts[name]}", flush=True)
             processes[name] = start_process(command, paths.logs / f"{name}.log", gpus)
 
-    while not cache_is_warm(data_paths):
+    while not cache_is_warm(data_paths, arguments.warmup_samples):
         check_services()
         time.sleep(POLL_INTERVAL_SECONDS)
     print("launcher: cache warm, starting trainer", flush=True)

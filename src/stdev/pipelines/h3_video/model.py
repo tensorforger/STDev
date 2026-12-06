@@ -242,6 +242,7 @@ class ConditioningEncoder(nn.Module):
         super().__init__()
         self.sigma_projection = self._make_projection(condition_dim)
         self.hff_projection = self._make_projection(condition_dim)
+        self.guidance_projection: nn.Sequential | None = None
         self.null_hff = nn.Parameter(torch.zeros(condition_dim))
         self.mode_embedding = nn.Embedding(len(UPSCALE_MODES), condition_dim)
         nn.init.normal_(self.mode_embedding.weight, std=0.02)
@@ -253,7 +254,8 @@ class ConditioningEncoder(nn.Module):
         )
 
     def forward(
-        self, sigmas: torch.Tensor, hff: torch.Tensor, hff_mask: torch.Tensor, modes: torch.Tensor
+        self, sigmas: torch.Tensor, hff: torch.Tensor, hff_mask: torch.Tensor, modes: torch.Tensor,
+        guidance: torch.Tensor | None = None,
     ) -> torch.Tensor:
         """
         args:
@@ -269,6 +271,9 @@ class ConditioningEncoder(nn.Module):
         hff_embedding = self.hff_projection(sinusoidal_embedding(hff.nan_to_num(0.0), HFF_SCALE).to(weight_dtype))
         hff_embedding = torch.where(hff_mask[:, None], hff_embedding, self.null_hff.to(hff_embedding.dtype)[None])
         condition = sigma_embedding + hff_embedding + self.mode_embedding(modes).to(hff_embedding.dtype)
+        if self.guidance_projection is not None:
+            scales = torch.ones_like(sigmas) if guidance is None else guidance
+            condition = condition + self.guidance_projection(sinusoidal_embedding(scales - 1, 500.0).to(weight_dtype))
         return functional.rms_norm(condition, (condition.shape[-1],))
 
 
@@ -678,9 +683,11 @@ class H3VideoUpscalerTransformer(nn.Module):
         latents_source: torch.Tensor,
         hff: torch.Tensor,
         hff_mask: torch.Tensor,
+        guidance: torch.Tensor | None = None,
     ) -> torch.Tensor:
         """
         args:
+            guidance: optional [B] distilled HFF guidance scale, default 1
             noisy_residual: [B, C, T, H, W] (flow space), H and W divisible by WINDOW_SIZE
             sigmas: [B], values: [0...1], 1 is pure noise
             latents_source: [B, C, T_source, h, w]; the shapes select the upscale mode (h = H / 2 spatial modes, h = H
@@ -694,7 +701,7 @@ class H3VideoUpscalerTransformer(nn.Module):
         target_size = (num_frames, height, width)
         mode = upscale_mode_index(tuple(latents_source.shape), target_size)
         modes = torch.full((batch_size,), mode, dtype=torch.long, device=noisy_residual.device)
-        condition = self.conditioning(sigmas, hff, hff_mask, modes).repeat_interleave(num_frames, dim=0)  # [B * T, D_c]
+        condition = self.conditioning(sigmas, hff, hff_mask, modes, guidance).repeat_interleave(num_frames, dim=0)  # [B * T, D_c]
         latents_source = latents_source.to(noisy_residual.dtype)
         stacked = torch.cat([noisy_residual, align_source(latents_source, target_size)], dim=1)  # [B, 2C, T, H, W]
         folded = stacked.permute(0, 2, 1, 3, 4).reshape(batch_size * num_frames, 2 * channels, height, width)
@@ -721,6 +728,7 @@ def upscale(
     seed: int = 0,
     dtype: torch.dtype = torch.bfloat16,
     spatial: bool = True,
+    guidance: float | None = None,
 ) -> torch.Tensor:
     """
     Euler sampling of the residual flow with replicate padding to the window grid (output cropped back). The mode
@@ -742,10 +750,11 @@ def upscale(
     samples = sampler.noise_scale * torch.randn(shape, generator=generator, device=device)
     hff_values = torch.full((batch_size,), 0.0 if hff is None else hff, device=device)
     hff_mask = torch.full((batch_size,), hff is not None, dtype=torch.bool, device=device)
+    guidance_values = None if guidance is None else torch.full_like(hff_values, guidance)
     sigmas = shift_sigmas(torch.linspace(1.0, 0.0, sampler.steps + 1, device=device), sampler.shift)
     source = padded.to(dtype)
     for current_sigma, next_sigma in zip(sigmas[:-1], sigmas[1:]):
         with torch.autocast("cuda", dtype=dtype):
-            velocity = model(samples.to(dtype), current_sigma.expand(batch_size), source, hff_values, hff_mask)
+            velocity = model(samples.to(dtype), current_sigma.expand(batch_size), source, hff_values, hff_mask, guidance_values)
         samples = samples + (next_sigma - current_sigma) * velocity.float()
     return model.from_residual(samples, padded)[..., : scale * height, : scale * width]

@@ -22,6 +22,7 @@ import argparse
 import json
 import time
 from collections import defaultdict
+from contextlib import nullcontext
 from datetime import timedelta
 from pathlib import Path
 
@@ -42,6 +43,7 @@ from stdev.pipelines.h3_video.pretrain.config import (
     RESIDUAL_MEAN,
     RESIDUAL_STD,
     checkpointed_blocks_for,
+    forward_batch_size_for,
 )
 from stdev.pipelines.h3_video.pretrain.trainer import (
     TRAINING_DTYPE,
@@ -128,16 +130,25 @@ def main() -> None:
         blend = sigmas[:, None, None, None, None]
         noisy = (1.0 - blend) * residual + blend * noise
         mask = torch.rand(batch_size, device=device) >= 0.1
-        checkpointed = checkpointed_blocks_for(arguments.model_size, tokens, config.depth)
+        forward_batch_size = forward_batch_size_for(arguments.model_size, batch_size, tokens, world_size)
+        checkpointed = checkpointed_blocks_for(arguments.model_size, tokens * forward_batch_size // batch_size, config.depth)
         model.checkpointed_blocks = checkpointed
         host_seconds = time.perf_counter() - iteration_start
         torch.cuda.synchronize()
         compute_start = time.perf_counter()
-        with torch.autocast("cuda", dtype=TRAINING_DTYPE):
-            velocity = distributed_model(noisy, sigmas, latents_source, hff, mask)
-        torch.cuda.synchronize()
-        forward_seconds = time.perf_counter() - compute_start
-        ((velocity.float() - (noise - residual)).square() * weight).mean().backward()
+        forward_seconds = 0.0
+        target_velocity = noise - residual
+        with distributed_model.no_sync() if world_size == 1 else nullcontext():
+            for start in range(0, batch_size, forward_batch_size):
+                part = slice(start, start + forward_batch_size)
+                torch.cuda.synchronize()
+                forward_start = time.perf_counter()
+                with torch.autocast("cuda", dtype=TRAINING_DTYPE):
+                    velocity = distributed_model(noisy[part], sigmas[part], latents_source[part], hff[part], mask[part])
+                torch.cuda.synchronize()
+                forward_seconds += time.perf_counter() - forward_start
+                loss = ((velocity.float() - target_velocity[part]).square() * weight[part]).mean()
+                (loss * (forward_batch_size / batch_size)).backward()
         torch.cuda.synchronize()
         compute_seconds = time.perf_counter() - compute_start
         optimizer_start = time.perf_counter()
@@ -152,6 +163,7 @@ def main() -> None:
             "class": token_class.name,
             "mode": upscale_mode,
             "shape": shape,
+            "forward_batch_size": forward_batch_size,
             "tokens": tokens,
             "iteration_seconds": end - iteration_start,
             "host_seconds": host_seconds,

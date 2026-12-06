@@ -10,8 +10,14 @@ General workflow: `docs/training_pipeline.md`. Results: `reports/h3_video/`.
 | producer only (cache prefill) | `python -m stdev.pipelines.h3_video.pretrain.producer --run-name h3_video_data --encoder-gpus 2 3 4 5 6 7` | rolling cache |
 | visual benchmark set (10 clips) | `python -m stdev.pipelines.h3_video.pretrain.benchmark --build --data-run-name h3_video_data` | `data/cache/online/h3_video_data/benchmark_set` |
 | visual benchmark of one snapshot | `python -m stdev.pipelines.h3_video.pretrain.benchmark --snapshot <snapshot.safetensors> --data-run-name h3_video_data` | `outputs/training/<run>/benchmarks/<snapshot>/` |
-| AR8 benchmark of a snapshot (1000 clips, patch_fid / fvd) | `H3_VIDEO_SNAPSHOT=<snapshot> H3_VIDEO_NAME=<name> python research/ar08_h3_video/benchmark.py --run dev/h3_video_pretrain/runs/pretrain_snapshot.py` | `outputs/research/h3_video_pretrain/<name>/benchmark/` |
+| AR8 square benchmark of a snapshot (1000 clips, 2× space and frame rate) | `.venv/bin/python -I scripts/pipelines/h3_video/evaluate_ar8.py --snapshot <snapshot.safetensors> --weights raw` (repeat with `ema`) | `outputs/training/<run>/evaluations/<snapshot>/vk50k_1k_h3_video/<weights>/` |
 | size comparison on a frozen cache | launcher with `--no-producer --no-watcher --training-gpus 0 1 2 3 --training-hours 1.5 --master-port <p>` | |
+
+Build the square AR8 set once with `.venv/bin/python -I scripts/data/encode_h3_video_datasets.py --main-only`.
+Then run `.venv/bin/python -I scripts/pipelines/h3_video/evaluate_ar8.py --prepare-cache` once for the shared ground-truth
+frame, patch and video statistics. Raw and EMA can run on separate GPUs with `CUDA_VISIBLE_DEVICES`. Each evaluation
+saves ten example videos, quality metrics on all 1,000 clips, motion metrics on the original top 200, and batch-one
+inference timings. Both weights use null HFF and the AR8 seed, sample batch size and 30-step sampler.
 
 Code: `src/stdev/pipelines/h3_video/` (`model.py`; `pretrain/` config, clips, producer, trainer, benchmark), launcher
 `scripts/pipelines/h3_video/pretrain.py`, fast encoder `src/stdev/vaes/minimax_h3_video_fast_encoder.py`.
@@ -114,3 +120,89 @@ raw beat EMA), fixed 24 h with automatic decay, 5 training + 3 encoder GPUs (lau
    windows from before the modes, so spatial / temporal are under-represented at first (by count of windows in the
    cache; check `loss_by_mode/*` and the producer `mode_*` counters); the mix moves toward 50 / 25 / 25 as new shards
    arrive and the oldest are evicted (150 GB cap).
+
+## One trainer and one encoder (24 trainer-GPU-hours)
+
+Use GPU 0 for s259m and GPU 1 for the encoder and visual watcher. The production data source, three mode shares,
+spatial distribution and source variants are the same as in the eight-GPU handoff. Set
+`H3_VIDEO_LONG_WINDOW_SHARE` in the shell for the producer, trainer and any stand-alone prefill or profiling process.
+It specifies the 73-frame fraction **of windows**. Its default is 0.20. The 0.10 setting uses the same eight cache
+class boundaries as 0.20, so the initial prefill can be reused. The producer releases the full VAE decoder after
+loading the encoder. The snapshot watcher loads its own decoder.
+
+```bash
+export H3_VIDEO_LONG_WINDOW_SHARE=0.10
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+export TORCHINDUCTOR_COMPILE_THREADS=3
+.venv/bin/python -I scripts/pipelines/h3_video/pretrain.py \
+  --run-name h3_video_pretrain_1gpu_v1 --data-run-name h3_video_data --model-size s259m \
+  --training-gpus 0 --encoder-gpus 1 --clip-workers 5 --warmup-samples 2000 \
+  --training-hours 24 --warmup-tokens 40000000 --learning-rate 0.0008 --decay-fraction 0.50 \
+  --snapshot-interval-seconds 7200
+```
+
+The single trainer starts after 2,000 produced windows and at least four shards per token class.
+Use the background launch and errors-only watcher described above. Keep the token-based warmup and the 1 to 2
+micro-batch accumulation ramp. At roughly 40k tokens per micro-batch, this warmup takes about 1,000 single-rank
+updates. The two-hour visual interval leaves more encoder time for new training examples. The launcher still
+checkpoints every 30 minutes and attempts an R2 upload every three hours. The allocation decision and its
+measurements are in [the single-trainer research question](../../research/questions/q001_h3_video_single_trainer.md).
+
+On one s259m training rank, even batches are split into two forward/backward passes if each half fits under
+the 24,576-token zero-checkpointing limit and the full batch exceeds that limit. The optimizer still steps once
+per accumulation group. The three equal-token mode checks saved 15.1–15.4% of forward/backward time on eligible
+batches. Large single-window batches use checkpointed blocks. Every rank of a multi-rank run keeps its packed
+micro-batch for gradient synchronization.
+
+When handing GPU 0 from a smoke test to its resume or to the production launcher, wait for the old torchrun process
+to exit. The trainer prints its final checkpoint and snapshot before its workers and CUDA context have finished
+tearing down. Starting a second trainer in that interval can exhaust memory during optimizer-state loading.
+
+For the 2026-12-05 launch, the step-1,200 smoke checkpoint was promoted to the production checkpoints directory
+before launch. Resume preserves its 549.55 training seconds, optimizer, EMA and first scheduled snapshot at hour 1.
+A fresh launch without a checkpoint starts from random weights.
+
+The final single-rank 400-iteration profile on the warm cache measured 84.4k target tokens/s wall and 86.8k
+forward/backward, with 0.8 ms of host time per iteration and zero post-warmup recompiles. The real resumed
+900-step smoke measured 84k tokens/s median across log intervals, 27.0 GiB peak allocation.
+
+## One-step distillation on two GPUs
+
+Run `.venv/bin/python -I -u scripts/pipelines/h3_video/distill.py --run-name h3_video_distill_1gpu_v1`
+in the background. GPU 1 generates pairs continuously. GPU 0 waits ten minutes from the first published pair,
+then trains for thirty wall-clock minutes. The launcher writes both worker logs and their PIDs under the run's
+`logs/`. A planned stop uses `control/stop` and saves a resumable checkpoint.
+
+Both models load the raw fp32 parameters and per-mode residual statistics from pretrain checkpoint 105670.
+The student adds a guidance projection with zero initial output. The teacher takes 30 Euler steps with shift 2
+and unit noise. Teacher inputs come from the frozen pretrain cache. The first 45 draws cover its 45 spatial
+sizes. Later draws use the pretrain area and aspect sampler. Blocks of 40 generated pairs target 20 joint,
+10 spatial and 10 temporal examples, with 36 short and four long windows. The generator preserves input
+corruptions and applies the pretrain crop-and-pad augmentation. Following FLUX.2 distillation, the teacher uses
+null, random or source-recorded target HFF, and guidance in [1,2] for half the non-null examples.
+
+Pairs in `data/cache/pairs/<run>/` store the source, fixed noise seed, fp16 teacher endpoint in normalized
+residual space, valid area and conditions. The student replays them with replacement as the cache grows.
+One prediction at sigma 1 fits the velocity from the saved noise to that endpoint. AdamW uses four windows
+per update, peak LR 3e-4, 50 warmup steps, linear decay over the last 30%, and EMA 0.995.
+The eager trainer checkpoints half its blocks above 8,192 target tokens and all blocks above 16,384.
+These limits were checked with AdamW and EMA resident. The largest temporal-only shape (73 frames at 1024²)
+peaked at 17.1 GiB in the backward smoke test.
+
+The final snapshot includes raw and EMA weights and identifies the one-step architecture in its JSON sidecar.
+The visual and AR8 snapshot evaluators select the one-step sampler automatically. The trainer saves local
+checkpoints every ten minutes and uploads the final checkpoint to R2.
+
+### Timestep-conditioned student for 1–4 steps
+
+Use `.venv/bin/python -I -u scripts/pipelines/h3_video/distill.py --multistep`. This starts a separate run
+named `h3_video_multistep_distill_1gpu_v1` with the same raw pretrain initialization, 30-step shift-2 teacher,
+ten-minute pair prefill and thirty-minute student budget. The sigma embedding from pretraining remains trainable.
+For a teacher endpoint `r`, paired noise `z` and sampled sigma `t`, the model takes
+`(1-t)*r + t*z` and predicts `z-r` in normalized residual space. Half the draws use `t=1`.
+For the other half, the trainer selects 2, 3 or 4 steps with equal probability and draws one of that
+grid's interior nodes uniformly. The resulting training sigmas are 1, 3/4, 2/3, 1/2, 1/3 and 1/4.
+
+At inference choose 1, 2, 3 or 4 uniform Euler steps with shift 1 and unit noise. Pass `--steps N`
+to `scripts/pipelines/h3_video/evaluate_ar8.py` for a multistep snapshot. Each step count writes a separate
+results directory. The training distribution follows the [earlier FLUX few-step study](../../reports/legacy/flux_sft_rf_distillation.md).

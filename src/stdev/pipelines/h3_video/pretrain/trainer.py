@@ -64,6 +64,7 @@ from stdev.pipelines.h3_video.pretrain.config import (
     KEPT_UPLOADS,
     LEARNING_RATES,
     LENGTH_MODES,
+    LENGTH_SAMPLE_SHARES,
     LOG_INTERVAL_STEPS,
     MICRO_BATCH_TOKENS,
     MODEL_SIZES,
@@ -83,6 +84,7 @@ from stdev.pipelines.h3_video.pretrain.config import (
     WEIGHT_DECAY,
     TokenClass,
     checkpointed_blocks_for,
+    forward_batch_size_for,
     micro_step_probabilities,
 )
 from stdev.storage.checkpoints import latest_checkpoint, start_checkpoint_upload
@@ -126,8 +128,8 @@ class TrainingState:
         fraction = schedule_seconds / total_seconds
         return [factor for start, factor in ACCUMULATION_SCHEDULE if fraction >= start][-1]
 
-    def learning_rate(self, base_learning_rate: float, schedule_seconds: float) -> float:
-        warmup_factor = min(1.0, max(self.tokens_seen, 1.0) / WARMUP_TOKENS)
+    def learning_rate(self, base_learning_rate: float, schedule_seconds: float, warmup_tokens: int = WARMUP_TOKENS) -> float:
+        warmup_factor = min(1.0, max(self.tokens_seen, 1.0) / warmup_tokens)
         decay_factor = 1.0
         if self.decay_start_seconds >= 0:
             decay_factor = max(0.0, 1.0 - (schedule_seconds - self.decay_start_seconds) / max(self.decay_seconds, 1.0))
@@ -292,7 +294,7 @@ def save_checkpoint(
             "state": state.to_dict(),
             "model_size": model_size,
             "model_config": model.config.to_dict(),
-            "architecture": "H3VideoUpscalerTransformer",
+            "architecture": type(model).__name__,
         },
         temporary_path,
     )
@@ -331,6 +333,7 @@ def save_snapshot(
         "samples_seen": state.samples_seen,
         "training_seconds": state.training_seconds,
         "tag": tag,
+        "architecture": type(model).__name__,
         "model_size": model_size,
         "model_config": model.config.to_dict(),
     }
@@ -387,6 +390,7 @@ def main() -> None:
     parser.add_argument("--data-run-name", required=True)
     parser.add_argument("--model-size", default=DEFAULT_MODEL_SIZE, choices=sorted(MODEL_SIZES))
     parser.add_argument("--learning-rate", type=float, default=0.0, help="0: LEARNING_RATES of the model size")
+    parser.add_argument("--warmup-tokens", type=int, default=WARMUP_TOKENS)
     parser.add_argument("--training-hours", type=float, default=TRAINING_HOURS)
     parser.add_argument("--decay-fraction", type=float, default=DECAY_FRACTION)
     parser.add_argument("--max-steps", type=int, default=0, help="smoke test: stop after N steps of this session")
@@ -396,6 +400,8 @@ def main() -> None:
         "--cache-snapshot-before", type=float, default=0.0, help="train only on shards written before this epoch time"
     )
     arguments = parser.parse_args()
+    if arguments.warmup_tokens <= 0:
+        parser.error("--warmup-tokens must be positive")
     total_seconds = arguments.training_hours * 3600.0
     decay_start_seconds = (1.0 - arguments.decay_fraction) * total_seconds
     learning_rate_peak = arguments.learning_rate or LEARNING_RATES[arguments.model_size]
@@ -472,7 +478,10 @@ def main() -> None:
         )
     summary_writer = SummaryWriter(str(paths.tensorboard / "train")) if is_main else None
     if is_main:
-        summary_writer.add_text("config", json.dumps({**vars(arguments), "model": config.to_dict()}), state.step)
+        summary_writer.add_text(
+            "config", json.dumps({**vars(arguments), "model": config.to_dict(), "length_shares": LENGTH_SAMPLE_SHARES}),
+            state.step,
+        )
 
     termination_requested = False
 
@@ -513,7 +522,7 @@ def main() -> None:
 
     while True:
         accumulation = state.accumulation_factor(schedule_seconds, total_seconds)
-        learning_rate = state.learning_rate(learning_rate_peak, schedule_seconds)
+        learning_rate = state.learning_rate(learning_rate_peak, schedule_seconds, arguments.warmup_tokens)
         for parameter_group in optimizer.param_groups:
             parameter_group["lr"] = learning_rate
         micro_batches = []
@@ -547,18 +556,27 @@ def main() -> None:
             blend = sigmas[:, None, None, None, None]
             noisy_residual = (1.0 - blend) * residual + blend * noise
             hff_mask = torch.rand(batch_size, device=device) >= HFF_DROPOUT_PROBABILITY
-            model.checkpointed_blocks = checkpointed_blocks_for(arguments.model_size, micro_tokens, config.depth)
+            forward_batch_size = forward_batch_size_for(arguments.model_size, batch_size, micro_tokens, world_size)
+            forward_tokens = forward_batch_size * (micro_tokens // batch_size)
+            model.checkpointed_blocks = checkpointed_blocks_for(arguments.model_size, forward_tokens, config.depth)
             is_last_micro_step = micro_step == accumulation - 1
-            with nullcontext() if is_last_micro_step else distributed_model.no_sync():
-                with torch.autocast("cuda", dtype=TRAINING_DTYPE):
-                    velocity = distributed_model(noisy_residual, sigmas, latents_source, hff, hff_mask)
-                squared_error = (velocity.float() - (noise - residual)).square() * weight
-                sample_losses = squared_error.sum(dim=(1, 2, 3, 4)) / (
-                    weight.sum(dim=(1, 2, 3, 4)) * LATENT_CHANNELS * num_frames
-                )  # [B]
-                loss = sample_losses.mean()
-                (loss * (micro_tokens * world_size / global_tokens)).backward()
-            detached_losses = sample_losses.detach()
+            synchronize_gradients = is_last_micro_step and world_size > 1
+            target_velocity = noise - residual
+            losses = []
+            with nullcontext() if synchronize_gradients else distributed_model.no_sync():
+                for start in range(0, batch_size, forward_batch_size):
+                    part = slice(start, start + forward_batch_size)
+                    with torch.autocast("cuda", dtype=TRAINING_DTYPE):
+                        velocity = distributed_model(
+                            noisy_residual[part], sigmas[part], latents_source[part], hff[part], hff_mask[part]
+                        )
+                    squared_error = (velocity.float() - target_velocity[part]).square() * weight[part]
+                    sample_losses = squared_error.sum(dim=(1, 2, 3, 4)) / (
+                        weight[part].sum(dim=(1, 2, 3, 4)) * LATENT_CHANNELS * num_frames
+                    )
+                    (sample_losses.mean() * (forward_tokens * world_size / global_tokens)).backward()
+                    losses.append(sample_losses.detach())
+            detached_losses = losses[0] if len(losses) == 1 else torch.cat(losses)
             class_index = class_names.index(token_class.name)
             statistics[class_offset + 2 * class_index] += detached_losses.mean()
             statistics[class_offset + 2 * class_index + 1] += 1

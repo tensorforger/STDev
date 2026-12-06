@@ -32,6 +32,12 @@ from safetensors.torch import load_file, save_file
 from torch.utils.tensorboard import SummaryWriter
 
 from stdev.benchmark.metrics import ciede2000, rgb_to_lab
+from stdev.pipelines.h3_video.distill.student import (
+    H3VideoMultistepStudentTransformer,
+    H3VideoStudentTransformer,
+    multistep_upscale,
+    single_step,
+)
 from stdev.pipelines.h3_video.model import (
     UPSCALE_MODES,
     H3VideoUpscalerTransformer,
@@ -224,12 +230,32 @@ def save_video(frames: torch.Tensor, path: Path) -> None:
 
 def load_snapshot_model(snapshot_path: Path, weights: str, device: torch.device) -> H3VideoUpscalerTransformer:
     metadata = json.loads(snapshot_path.with_suffix("").with_suffix(".json").read_text())
-    model = H3VideoUpscalerTransformer(ModelConfig(**metadata["model_config"]), RESIDUAL_MEAN, RESIDUAL_STD)
+    config = ModelConfig(**metadata["model_config"])
+    if metadata.get("architecture") == "H3VideoMultistepStudentTransformer":
+        model = H3VideoMultistepStudentTransformer(config)
+    elif metadata.get("architecture") == "H3VideoStudentTransformer":
+        model = H3VideoStudentTransformer(config)
+    else:
+        model = H3VideoUpscalerTransformer(config, RESIDUAL_MEAN, RESIDUAL_STD)
     tensors = load_file(str(snapshot_path))
     state = {name[len(weights) + 1 :]: tensor for name, tensor in tensors.items() if name.startswith(f"{weights}.")}
     state |= {name[len("buffers.") :]: tensor for name, tensor in tensors.items() if name.startswith("buffers.")}
     model.load_state_dict(state)
     return model.to(device).eval().requires_grad_(False)
+
+
+def sample_snapshot(
+    model: H3VideoUpscalerTransformer, source: torch.Tensor, target_frames: int,
+    seed: int = 0, spatial: bool = True, steps: int | None = None,
+) -> torch.Tensor:
+    """Upscale [B,24,t,h,w] normalized latents to [B,24,target_frames,s*h,s*w] with the snapshot's native sampler."""
+    if isinstance(model, H3VideoMultistepStudentTransformer):
+        return multistep_upscale(model, source, target_frames, 1 if steps is None else steps, spatial=spatial, seed=seed)
+    if steps is not None:
+        raise ValueError("Custom step counts require a multistep student snapshot")
+    if isinstance(model, H3VideoStudentTransformer):
+        return single_step(model, source, target_frames, spatial=spatial, seed=seed)
+    return upscale(model, source, target_frames, BENCHMARK_SAMPLER, hff=None, seed=seed, spatial=spatial)
 
 
 @torch.no_grad()
@@ -253,8 +279,8 @@ def evaluate_snapshot(
             latents_source = tensors["latents_source"][None].to(device)
             target_frames = tensors["latents_target"].shape[1]
             spatial = tensors["latents_target"].shape[-1] != latents_source.shape[-1]
-            latents = upscale(
-                model, latents_source, target_frames, BENCHMARK_SAMPLER, hff=None, seed=clip["index"], spatial=spatial
+            latents = sample_snapshot(
+                model, latents_source, target_frames, seed=clip["index"], spatial=spatial
             )
             prediction = torch.from_numpy(decoded_uint8(vae, latents[0]))
             metrics = clip_metrics(prediction, tensors["ground_truth"], latents[0], tensors["latents_target"], device)

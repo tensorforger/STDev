@@ -28,11 +28,12 @@ from stdev.storage.client import get_s3_client
 
 BUCKET_NAME = "checkpoints"
 DEFAULT_OUTPUT_DIRECTORY = EXPORTS_DIRECTORY
-VAE_BY_RUN_PREFIX = {"wan_": "wan_2_1", "flux_": "flux_2", "h3_": "h3_image"}
+VAE_BY_RUN_PREFIX = {"wan_": "wan_2_1", "flux_": "flux_2", "h3_video_": "h3_video", "h3_": "h3_image"}
 DEFAULT_ARCHITECTURE_BY_VAE = {
     "wan_2_1": "WanUpscalerTransformer",
     "flux_2": "FluxUpscalerTransformer",
     "h3_image": "H3TranslatorTransformer",
+    "h3_video": "H3VideoUpscalerTransformer",
 }
 ARCHITECTURES = {
     "WanUpscalerTransformer": (WanUpscalerTransformer, WanModelConfig),
@@ -46,6 +47,20 @@ COMPILED_PREFIX = "_orig_mod."
 
 
 def build_model(architecture: str, model_config: dict, checkpoint: dict) -> torch.nn.Module:
+    if architecture in ("H3VideoUpscalerTransformer", "H3VideoStudentTransformer", "H3VideoMultistepStudentTransformer"):
+        from stdev.pipelines.h3_video.distill.student import (
+            H3VideoMultistepStudentTransformer,
+            H3VideoStudentTransformer,
+        )
+        from stdev.pipelines.h3_video.model import H3VideoUpscalerTransformer, ModelConfig
+        from stdev.pipelines.h3_video.pretrain.config import RESIDUAL_MEAN, RESIDUAL_STD
+
+        config = ModelConfig(**model_config)
+        if architecture == "H3VideoMultistepStudentTransformer":
+            return H3VideoMultistepStudentTransformer(config)
+        if architecture == "H3VideoStudentTransformer":
+            return H3VideoStudentTransformer(config)
+        return H3VideoUpscalerTransformer(config, RESIDUAL_MEAN, RESIDUAL_STD)
     model_class, config_class = ARCHITECTURES[architecture]
     if architecture in H3_ARCHITECTURES:
         config = config_class(**{**model_config, "residual_std": tuple(model_config["residual_std"])})
