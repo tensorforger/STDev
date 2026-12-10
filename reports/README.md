@@ -64,6 +64,7 @@ Pipeline how-to (code map, commands, pitfalls, throughputs): `docs/pipelines/flu
 |---|---|---|
 | [vae_demand_priorities](strategy/vae_demand_priorities.md) | reference | which VAEs to support first (external agent report; its `research/*.py` scripts were never in this repo) |
 | [multi_vae_vs_single_vae](strategy/multi_vae_vs_single_vae.md) | reference | per-VAE models beat one shared model on all 9 VAEs |
+| [hf_downloads.csv](strategy/hf_downloads.csv) | current | HF download / like counters of all TensorForger repos, snapshot every 6 h (`scripts/analysis/hf_downloads/snapshot.py`, systemd user timer `hf-downloads-snapshot` on the workstation) |
 
 ## Legacy (`legacy/`, AR1 era FLUX.2 SFT line, code in tag `pre-restructure`)
 

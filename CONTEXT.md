@@ -27,8 +27,9 @@ Editing rules:
 | Qwen-Image 2.1 VAE 2x | dropped (VAE problematic) | Axis 1k: best 5.75 (bicubic 8.69, oracle 1.07 texture-fix decoder) | none | `research/ar04_qwen_image_2_1/log.md` |
 | Ming-Image 0.2 Design VAE 2x | research (1 round) | Axis 1k: 6.34 at 30 min (bicubic 10.58, oracle 3.57) | none | `research/ar05_ming_image/log.md` |
 | KVAE-2D-3.0 | VAE checked only | roundtrip patch_fid 1.70 (FLUX.2 0.71), PSNR 37.3 (FLUX.2 36.6) | none | `reports/vaes/kvae_2d_3_0_roundtrip.md` |
-| MiniMax-H3 video VAE 2x space + 2x frame rate (256x22 -> 512x39) | trained | `vk50k_1k_h3_video`, null HFF, raw patch_fid / fvd: teacher 30 steps / shift 2 6.62 / 29.50, one-step student 7.99 / 44.42, multistep student 2 steps 7.49 / 38.45, 4 steps 7.55 / 36.23 (AR8 run_0016 9.19 / 42.4, trilinear 13.81 / 96.9, oracle 1.40 / 3.1) | R2 `h3_video_pretrain_1gpu_v1` step 105670, `h3_video_distill_1gpu_v1` step 1123, `h3_video_multistep_distill_1gpu_v1` step 1090 | [production pretrain](reports/h3_video/pretrain.md) |
+| MiniMax-H3 video VAE 2x space + 2x frame rate (256x22 -> 512x39) | released (Steppe-H3-Video, 2026-12-08) | `vk50k_1k_h3_video`, null HFF, raw patch_fid / fvd: teacher 30 steps / shift 2 6.62 / 29.50, one-step student 7.99 / 44.42, multistep student 2 steps 7.49 / 38.45, 4 steps 7.55 / 36.23 (AR8 run_0016 9.19 / 42.4, trilinear 13.81 / 96.9, oracle 1.40 / 3.1) | HF `TensorForger/Steppe-H3-Video`; R2 `h3_video_pretrain_1gpu_v1` step 105670, `h3_video_distill_1gpu_v1` step 1123, `h3_video_multistep_distill_1gpu_v1` step 1090 | [production pretrain](reports/h3_video/pretrain.md) |
 | FLUX.2 small decoder, tile-exact (anchored GroupNorm) | dropped (in-image tone drift inherent to a local decoder; dominated by the Tiled VAE node) | Axis 1k roundtrip (1024 px, bf16): local v1 patch_fid 2.37 / PSNR 30.6, v2 2.48 / 30.4 (original small 0.68 / 36.5); ComfyUI 4096² tiled vs untiled 47.7-49.7 dB (original 25.6); Tiled VAE fast 512 px 36.7 vs ours 30.5 dB to the untiled decode | none (local exports only) | `reports/vaes/flux2_small_decoder_tiling.md` |
+| Custom VAE (8x, 32-48 channels, RGBA, tile-native), hub latent space for upscalers and translators | idea (autoresearch planned) | none yet (gate: Axis 1k roundtrip patch_fid, FLUX.2 oracle 0.71, small decoder 0.68) | none | history 30 |
 
 Rules for updating this table:
 - One row per line of work (VAE / task). Status is one of: idea, research, training, trained, released, dropped.
@@ -101,6 +102,13 @@ Full VAE test: `reports/vaes/all_vaes_test.md`.
   hff and positive hff ~0.9 (FlowUpscaler era); released models use guidance 1, hff 0.9.
 - Non-64-aligned output resolutions show a border defect in the translator and both upscalers; workaround: sizes
   divisible by 64 (`reports/h3_translator/border_multires.md`).
+- Downloads (HF, 2026-12-10; counts `config.json` requests, i.e. model loads by the node, not users): Steppe-Wan2.1
+  8,559 (19 days), Steppe-Flux.2 8,353 (16 days), Steppe-H3-to-Flux.2 5,365 (10 days), Steppe-H3-Video 2,234 (2 days).
+  The daily rate of the older repos grew with every release (~280/day each on 11-27 -> ~530-575/day), so new models
+  add traffic instead of taking it. No public daily history: snapshots every 6 h in `reports/strategy/hf_downloads.csv`. After 30 days the `downloads`
+  field becomes a rolling window; compare with `downloadsAllTime`.
+- Translators show no adoption friction: translator loads match native upscalers, and no comment asks for a native
+  upscaler instead. Users ask for translators from other latents, e.g. Qwen-Image 2.1 (grid artifacts in stock decoding).
 
 ## 7. Open problems
 
@@ -117,9 +125,19 @@ Full VAE test: `reports/vaes/all_vaes_test.md`.
 
 ## 8. Plan
 
-1. Separate model per VAE, each trained from scratch, in the order of `reports/strategy/vae_demand_priorities.md`
-   (adjusted by user feedback), reusing the default recipe and adapting channels, compression and video handling.
-2. Pretrain new base models from scratch with more training than before and the default recipe (multi-resolution).
+Strategy (history 30): one hub latent space with strong upscalers, and translators from other latents into it,
+instead of a native upscaler per VAE.
+
+1. Custom VAE autoresearch: 8x compression, 32-48 channels, RGBA, tile-native (local by construction). It continues
+   BFL's FLUX.2 VAE recipe (their paper; KL loss for diffusability) with a different architecture, including non-default
+   window transformer stacks. Budget ~4 GPUs x 24 h, ~100 runs of 30-120 min. Metric: Axis 1k roundtrip patch_fid at
+   1024 px. Research gate: <= 1.0 -> train the full version; > 1.0 is not an automatic drop, decide from the progress
+   curve. Gate of the full long training: <= 0.75. RGBA is optional: drop it if it causes problems.
+2. a. The VAE passes: it becomes the hub. Train upscalers for it (larger ones too), then translators into it.
+   b. It does not: FLUX.2 stays the hub, with upgrades: a larger upscaler with RGBA support and a fixed data
+      distribution (more anime / vector, section 6); tiled decode stays with a node (open problem 5).
+3. Translators from other latents into the hub (requested first: Qwen-Image 2.1).
+4. New base models keep the default recipe (multi-resolution) with more training than before.
 
 ## 9. History
 
@@ -398,3 +416,18 @@ with a new weight file for the native nodes.
   across tiles) fast mode, 512 px tiles: 0.95 GiB, 2.5 s, 36.7 dB to the untiled decode (ours 30.5, native tiled 24.1).
   Recommendation: untiled `VAEDecode` with >= ~7 GB free, otherwise Tiled VAE fast. TAEF2 has no working tiled path.
 - Reports: `reports/vaes/flux2_small_decoder_tiling.md`, `reports/vaes/flux2_lowvram_decoding.md`. New open problem 5.
+
+### 30. Direction after four releases: hub latent space + translators, custom VAE research (decision, 2026-12-10)
+
+- Evidence (section 6): HF loads per day grew with every release and the translator is used as much as the native
+  upscalers (Steppe-H3-to-Flux.2 ~535/day vs Wan / FLUX.2 ~530-575/day), with no complaints that it is not native and
+  requests for more translators (Qwen-Image 2.1). Native upscalers fail on some VAEs (Qwen-Image 2.1, history 21);
+  translators avoid the problem decoder.
+- Decision: one hub latent space with strong upscalers and translators into it. Requirements for the hub: FLUX.2
+  fidelity or better, native tiling, RGBA (optional). FLUX.2 meets only the first (no alpha; whole-image GroupNorm and
+  attention, history 29). Positioning (Steppe vs a separate project) is decided after the VAE research.
+- Weighed: VAE fidelity is not the main loss (FLUX.2 oracle 0.71 vs upscaler 1.72: the generator gap is larger), so 4x
+  compression would buy little and cost ~4x tokens for every downstream model; chosen 8x with 32-48 channels.
+- Plan (section 8): custom VAE autoresearch (~4 GPUs x 24 h, ~100 runs; research gate patch_fid <= 1.0, judged on the
+  curve; full training gate <= 0.75), then upscalers and translators for it; otherwise FLUX.2 stays the hub with a
+  larger RGBA upscaler and fixed data distribution. Pixel flow decoders (PiD style) stay a research option.
