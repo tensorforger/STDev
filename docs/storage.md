@@ -65,6 +65,14 @@ R2 (S3 compatible, credentials in `.env`): bucket `checkpoints`, key `<run>/<che
 `kept_uploads` checkpoints per run are kept. Download: `stdev.storage.checkpoints.download_checkpoint`, export for
 ComfyUI: `scripts/storage/export_checkpoint.py --run <run> --weights raw|ema`.
 
+For the [Steppe RGBA VAE](pipelines/vae.md#use-the-trained-v1-models),
+the same bucket also holds each selected FP32 component and its
+`selected.json` under the run prefix. The independent teacher bundle is
+under `vae_alpha_v1`. The joint and standalone decoder bundles live under
+`vae_wit_v1` and `vae_preview_v1`. Use the VAE exporter to restore these
+files and their manifests. The [artifact table](../reports/vaes/production.md#artifacts-and-recovery)
+lists the exact object names, hashes and resumable training steps.
+
 ## Old paths
 
 Logs and reports written before 2026-12 use the old layout:

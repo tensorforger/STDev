@@ -21,3 +21,4 @@ Promote a question to a phase (`research/arNN_<topic>/`) when it needs more than
 | Question | Status | Answer |
 |---|---|---|
 | [24 trainer-GPU-hours for H3 video](q001_h3_video_single_trainer.md) | answered | s259m, 90/10 short/long windows, full spatial and corruption mix, 12-hour decay. |
+| [Frozen KVAE encoder and local WiT decoder](q002_kvae_wit_decoder.md) | answered | [Round 36](../../reports/vaes/ar09_frozen_decoders.md) reached 6.58 ms and 0.9312 patch_fid with 0133 and a 10M WiT. The released encoder causes tone drift. [Round 37](../../reports/vaes/ar09_responses.md) improved the fast pair to 0.7135 frozen, 0.6553 tuned and 0.6335 with encoder 0146 and decoder 0144 using posterior means. |

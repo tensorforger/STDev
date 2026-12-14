@@ -29,7 +29,9 @@ Editing rules:
 | KVAE-2D-3.0 | VAE checked only | roundtrip patch_fid 1.70 (FLUX.2 0.71), PSNR 37.3 (FLUX.2 36.6) | none | `reports/vaes/kvae_2d_3_0_roundtrip.md` |
 | MiniMax-H3 video VAE 2x space + 2x frame rate (256x22 -> 512x39) | released (Steppe-H3-Video, 2026-12-08) | `vk50k_1k_h3_video`, null HFF, raw patch_fid / fvd: teacher 30 steps / shift 2 6.62 / 29.50, one-step student 7.99 / 44.42, multistep student 2 steps 7.49 / 38.45, 4 steps 7.55 / 36.23 (AR8 run_0016 9.19 / 42.4, trilinear 13.81 / 96.9, oracle 1.40 / 3.1) | HF `TensorForger/Steppe-H3-Video`; R2 `h3_video_pretrain_1gpu_v1` step 105670, `h3_video_distill_1gpu_v1` step 1123, `h3_video_multistep_distill_1gpu_v1` step 1090 | [production pretrain](reports/h3_video/pretrain.md) |
 | FLUX.2 small decoder, tile-exact (anchored GroupNorm) | dropped (in-image tone drift inherent to a local decoder; dominated by the Tiled VAE node) | Axis 1k roundtrip (1024 px, bf16): local v1 patch_fid 2.37 / PSNR 30.6, v2 2.48 / 30.4 (original small 0.68 / 36.5); ComfyUI 4096² tiled vs untiled 47.7-49.7 dB (original 25.6); Tiled VAE fast 512 px 36.7 vs ours 30.5 dB to the untiled decode | none (local exports only) | `reports/vaes/flux2_small_decoder_tiling.md` |
-| Custom VAE (8x, 32-48 channels, RGBA, tile-native), hub latent space for upscalers and translators | idea (autoresearch planned) | none yet (gate: Axis 1k roundtrip patch_fid, FLUX.2 oracle 0.71, small decoder 0.68) | none | history 30 |
+| Custom local RGBA VAE (8×, 32 RGB + 8 or 16 alpha) | research (AR10 complete) | Raw bf16 posterior means, no HFF. Axis v1 1k RGB patch_fid 0.3076 for both (0133 identical). Native RGBA 1,024 layers × 8 renders, composite patch_fid 2.905 for 0041 and 1.960 for 0042 (Ming 2.788, 0133 with true alpha 1.365) | none published | [AR10 handoff and results](research/ar10_rgba/handoff.md) |
+| Steppe RGBA VAE V1 (8×, 32 RGB + 16 alpha, joint decoders) | trained | Axis v1 1k RGB / AR10 native composite patch_fid, bf16 posterior means, no HFF. Teacher (raw RGB, EMA alpha) 0.2948 / 1.418, joint WiT EMA 0.4744 / 3.363, preview raw 2.8873 / 10.055 (AR10 0042 raw 0.3076 / 1.960) | R2 `vae_rgb_v1`, `vae_alpha_v1`, `vae_wit_v1`, `vae_preview_v1` | [Production VAE and decoder comparison](reports/vaes/production.md) |
+| AR09 local RGB VAE (8×, 32 channels) | research | Axis v1 1k roundtrip (1024², posterior means, no HFF), 30-minute fine-tunes 0103 and 0111 mean patch_fid 0.2788, PSNR 38.30 dB (FLUX.2 full 0.7150 / 36.57, small decoder 0.6811 / 36.53) | none published | [paired conversions and evaluation](reports/vaes/ar09_vae.md) |
 
 Rules for updating this table:
 - One row per line of work (VAE / task). Status is one of: idea, research, training, trained, released, dropped.
@@ -431,3 +433,18 @@ with a new weight file for the native nodes.
 - Plan (section 8): custom VAE autoresearch (~4 GPUs x 24 h, ~100 runs; research gate patch_fid <= 1.0, judged on the
   curve; full training gate <= 0.75), then upscalers and translators for it; otherwise FLUX.2 stays the hub with a
   larger RGBA upscaler and fixed data distribution. Pixel flow decoders (PiD style) stay a research option.
+
+### 31. AR10 finished with separate local RGB and alpha VAEs (2026-12-14, 4× RTX 5090)
+
+Seven rounds of four 30-minute trials plus an untuned control. Keep the 8×, 32-channel AR09 0133 RGB model
+frozen. Train a second copy on grayscale opacity with a reversible curve near the endpoints, learned projections,
+L1 and KL in the narrow posterior. Use **0042 with 16 alpha channels** for the quality teacher. Keep **0041 with
+eight** for the stronger short generation result.
+
+- Raw bf16 posterior means, no HFF. Both preserve 0133 at 0.3076 Axis v1 1k RGB patch FID (FLUX.2 full 0.7150).
+  On 1,024 held-out native layers × eight renders, composite patch FID was 1.960 for 0042 and 2.905 for 0041
+  (Ming 2.788, 0133 with supplied alpha 1.365).
+- Separate 128² DiTs, 15,136 updates, EMA, 24 uniform Euler steps, no guidance or HFF. Generated layer FID
+  was 74.44 for 0042 and 69.84 for 0041 (Ming 74.93). One training seed. The unchanged RGB branch scored
+  122.35 on Imagenette. Timed RGBA Steppe transfer and alpha decoder distillation remain unmeasured.
+- [Final comparison](reports/vaes/ar10_rgba.md#2026-12-14--ar10-summary-after-seven-rounds) · [Recipe and production handoff](research/ar10_rgba/handoff.md).

@@ -4,6 +4,12 @@ How a recipe from autoresearch becomes released weights on an 8 GPU machine. Per
 throughputs and pitfalls: `docs/pipelines/<model>.md` (FLUX.2 is the reference: `docs/pipelines/flux2.md`). Skill:
 `.agents/skills/train-pipeline`.
 
+For the [Steppe RGBA VAE](pipelines/vae.md), use the four-GPU training
+and export commands in its own guide. It trains RGB and opacity separately,
+then freezes both encoders for WiT and preview distillation.
+The [V1 report](../reports/vaes/production.md) covers reconstruction,
+generation and decoder latency.
+
 ## Stages
 
 | Stage | Wall time (8x RTX 5090) | GPU split | Launcher | Output |

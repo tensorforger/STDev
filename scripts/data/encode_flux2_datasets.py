@@ -30,6 +30,7 @@ import argparse
 import io
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from pathlib import Path
 
@@ -263,7 +264,9 @@ def load_png_batch(directory: Path, names: list[str]) -> torch.Tensor:
 
 
 @torch.no_grad()
-def build_benchmark(vae: Flux2VAE, output_directory: Path, max_samples: int | None) -> None:
+def build_benchmark(
+    vae: Flux2VAE, output_directory: Path, max_samples: int | None, image_workers: int = 1
+) -> None:
     if (output_directory / "manifest.json").exists():
         return
     source_paths = list_source_images(AXIS_SOURCE_DIRECTORY)[:max_samples]
@@ -272,10 +275,14 @@ def build_benchmark(vae: Flux2VAE, output_directory: Path, max_samples: int | No
     low_resolution_directory = output_directory / "low_resolution"
     ground_truth_directory.mkdir(parents=True, exist_ok=True)
     low_resolution_directory.mkdir(parents=True, exist_ok=True)
-    for source_path, name in tqdm(list(zip(source_paths, names)), desc="Benchmark images"):
+
+    def prepare(source_path: Path, name: str) -> None:
         prepare_benchmark_image(
             source_path, ground_truth_directory / f"{name}.png", low_resolution_directory / f"{name}.png"
         )
+
+    with ThreadPoolExecutor(image_workers) as workers:
+        list(tqdm(workers.map(prepare, source_paths, names), total=len(names), desc="Benchmark images"))
     latents_low, latents_high, hff = [], [], []
     for start in tqdm(range(0, len(names), BENCHMARK_ENCODE_BATCH_SIZE), desc="Benchmark encode"):
         batch_names = names[start : start + BENCHMARK_ENCODE_BATCH_SIZE]
