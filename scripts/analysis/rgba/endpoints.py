@@ -92,6 +92,13 @@ def measure(name: str, truth: np.ndarray, kinds: list[str]) -> dict:
         record = json.loads(save.read_text())
         if settings == record["settings"]:
             return record
+    result = evaluate(path, truth, kinds, settings)
+    save.write_text(json.dumps(result, indent=2, allow_nan=False))
+    return result
+
+
+def evaluate(path: Path, truth: np.ndarray, kinds: list[str], settings: dict) -> dict:
+    """Measure endpoint retention in byte roundtrips against [N,2,256,256] reference opacity."""
     guess = np.load(path / "roundtrips.npy", mmap_mode="r")[..., 3].reshape(truth.shape)
     groups = sorted(set(kinds)) + ["native", "faint_interiors"]
     hist = {key: np.zeros((2, 256, 256), dtype=np.int64) for key in groups}
@@ -134,7 +141,6 @@ def measure(name: str, truth: np.ndarray, kinds: list[str]) -> dict:
             group: {mode: metrics(values, mode) for mode in MODES} for group, values in hist.items()
         },
     )
-    save.write_text(json.dumps(result, indent=2, allow_nan=False))
     return result
 
 

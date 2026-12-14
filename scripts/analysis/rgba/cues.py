@@ -50,6 +50,14 @@ def measure(name: str) -> dict:
         prior = json.loads(report.read_text())
         if prior["settings"] == settings and prior["weights"] == digest:
             return prior
+    output = evaluate(model, path, settings, digest)
+    report.write_text(json.dumps(output, indent=2, allow_nan=False))
+    return output
+
+
+@torch.inference_mode()
+def evaluate(model: torch.nn.Module, path: Path, settings: dict, digest: str) -> dict:
+    """Test a loaded RGBA model against its recorded roundtrip on the 384 fitted text views."""
     pixels, rows = data()
     axis = np.load(AXIS, mmap_mode="r")
     ids = 2 * np.flatnonzero([row["kind"] == "text" for row in rows])
@@ -108,7 +116,6 @@ def measure(name: str) -> dict:
             increase_se=(paired.std() / len(ids) ** 0.5).item(),
             **summary,
         )
-    report.write_text(json.dumps(output, indent=2, allow_nan=False))
     return output
 
 
