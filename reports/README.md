@@ -55,6 +55,15 @@ Pipeline how-to (code map, commands, pitfalls, throughputs): `docs/pipelines/flu
 | [flux2_vae_speed](vaes/flux2_vae_speed.md) | reference | FLUX.2 VAE throughput (encode / decode, compile) |
 | [ming_image_vae_check](vaes/ming_image_vae_check.md) | reference | Ming-Image 0.2 VAE vs Qwen-Image 2.1 problems |
 | [kvae_2d_3_0_roundtrip](vaes/kvae_2d_3_0_roundtrip.md) | reference | KVAE-2D-3.0 vs FLUX.2 roundtrip |
+| [ar09_vae](vaes/ar09_vae.md) | current | [Training recipe](../research/ar09_vae/log.md#final-recipe-and-open-questions), Axis reconstruction, tile margins and data audit |
+| [ar09_noise](vaes/ar09_noise.md) | current | AR09, FLUX.2 and Qwen-Image 2.1 decoder sensitivity to latent errors |
+| [ar09_worst](vaes/ar09_worst.md) | current | Adversarial RGB roundtrips, periodic patterns and bounded photo changes |
+| [ar09_generation](vaes/ar09_generation.md) | current | Matched 30-minute and five-minute DiTs on frozen VAE representations |
+| [ar09_frozen_decoders](vaes/ar09_frozen_decoders.md) | current | Frozen KVAE encoders with local WiT decoders, normalization, fixed Steppe and DiT predictions, short joint tuning |
+| [ar09_responses](vaes/ar09_responses.md) | current | One-hour WiT continuations, encoder unfreezing, noise and Steppe denoising, DiT detail swaps and posterior sampling |
+| [ar09_distillation](vaes/ar09_distillation.md) | current | Frozen 0133 codes, RGB and hidden supervision, fast decoder families and live preview checks |
+| [ar09_steppe](vaes/ar09_steppe.md) | current | 2× prediction from frozen AR09 latents and matched Steppe evaluation |
+| [ar10_rgba](vaes/ar10_rgba.md) | current | Local RGBA KVAE, shared and split alpha, composite benchmark and generation |
 | [flux2_small_decoder_tiling](vaes/flux2_small_decoder_tiling.md) | reference | tiled-decode color shift cause, anchored-GroupNorm tile-exact file, fine-tune probes and options |
 | [flux2_lowvram_decoding](vaes/flux2_lowvram_decoding.md) | reference | 4096² decoding: native, tiled, TAEF2, our local decoder; VRAM / latency / tone drift |
 
