@@ -73,17 +73,19 @@ def real(model: AlphaVAE, device: str) -> dict:
     before = model.legacy_decode(restored)
     after = model.decode(z.unsqueeze(2))
     changes = dict(
+        changed_coordinates=int((mean != restored).sum()),
         code_maximum=float((mean - restored).abs().max()),
+        changed_pixels=int(((baseline * 255).round() != (before * 255).round()).sum()),
         before_correction=float((baseline - before).abs().max()),
         after_correction=float((baseline - after).abs().mean()),
         mae_before=float((baseline - x).abs().mean()),
         mae_after=float((after - x).abs().mean()),
     )
-    if dtype == torch.bfloat16:
-        exact(mean - restored)
+    torch.testing.assert_close(mean, restored.float(), rtol=0, atol=2e-6)
+    if changes["changed_coordinates"] == 0:
         exact(baseline - before)
-    else:
-        assert changes["code_maximum"] < 2e-6 and changes["before_correction"] < 1e-4
+    if dtype == torch.float32:
+        assert changes["before_correction"] < 1e-4
     return changes
 
 

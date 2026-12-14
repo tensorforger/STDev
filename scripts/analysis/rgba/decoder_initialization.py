@@ -13,6 +13,8 @@ from stdev.paths import ANALYSIS_OUTPUTS_DIRECTORY, DEV_DIRECTORY, RESEARCH_DIRE
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(RESEARCH_DIRECTORY / "ar10_rgba" / "decoders"))
+sys.path.insert(0, str(RESEARCH_DIRECTORY / "ar10_rgba" / "alpha"))
+from decoder import from_state
 from legacy import verified_copy
 from pair import encoder_state, original
 from structure import module
@@ -56,6 +58,25 @@ def audit(name: str, prototype: bool) -> None:
         restored = student.decode(z)
         assert torch.equal(clean[:, :3], restored[:, :3])
         assert restored.isfinite().all() and clean.shape == restored.shape
+        if getattr(config, "SHIFTED", False):
+            raw = z[:, 32:, 0]
+            offset = student.alpha.origin(raw)
+            shifted = raw - offset
+            assert not bool(shifted[0].count_nonzero())
+            assert torch.equal((student.alpha.decode_shifted(shifted) + 1) * 0.5, restored[:, 3:])
+            if config.ZERO_PRESERVING:
+                assert bool((restored[0, 3:] == 1).all())
+                assert bool((student.alpha.decode_shifted(torch.zeros_like(raw)) == 1).all())
+                direct = from_state(config, student.state_dict()).to(
+                    memory_format=torch.channels_last
+                )
+                rendered = direct.decode(shifted.unsqueeze(2))
+                torch.testing.assert_close(rendered, restored[:, 3:].clamp(0, 1), atol=0, rtol=0)
+                region = direct.decode_region(shifted.unsqueeze(2), 1, 3, 5, 6)
+                assert torch.equal(region, rendered[:, :, 8:48, 24:72])
+                probe = torch.zeros(3, config.EXTRA, 1, 9, 17)
+                probe[1].normal_()
+                assert bool((direct.decode(probe)[::2] == 1).all())
         changed = z.clone()
         changed[:, :32].neg_()
         assert torch.equal(student.decode(changed)[:, 3:], restored[:, 3:])

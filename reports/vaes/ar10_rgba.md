@@ -2,6 +2,13 @@
 
 **2026-12-13 · [Experiment log](../../research/ar10_rgba/log.md) · [Evaluation protocol](../../research/ar10_rgba/instruction.md)**
 
+**[Seven-round summary and training recipe](#2026-12-14--ar10-summary-after-seven-rounds)**
+· **Finished 2026-12-14** · [Production handoff](../../research/ar10_rgba/handoff.md) · [All measured runs](ar10_rgba.csv)
+
+Use RGB 0133 and an independent grayscale copy for alpha. 0042
+preserves detail best among the two finalists. 0041 leads the
+five-minute layer-generation screen.
+
 ## First comparison
 
 An independent opacity branch protected opaque photos and made
@@ -198,7 +205,7 @@ initialization to confirm the effect of width before selecting it.
 
 ## 2026-12-13 · Does opacity benefit from seeing RGB at every layer?
 
-[Round 4](../../research/ar10_rgba/log.md#round-4--can-the-opacity-branch-use-the-original-features)
+[Round 4](../../research/ar10_rgba/log.md#round-4--can-the-opacity-branch-use-the-original-features--2026-12-13)
 preserved every parameter in the finished local 0133. Run 0015 added
 1.21M independently trained opacity parameters. Run 0016 also added
 26 one-way reads in the encoder and 34 in the decoder. Both transmitted
@@ -327,3 +334,270 @@ Check that cost before preferring a low FID. The eight-code
 models are more competitive on generation. Their advantages over
 Ming in generated mask FID are larger than their advantages in
 generated layer FID. [Paired DiT protocol](../../research/ar10_rgba/learnability/README.md#sampling-uncertainty-for-the-small-dit).
+
+### 2026-12-14 · RGB-only pretraining and the zero opacity code
+
+For the independent VAEs, **retain the original RGB cache**.
+The [RGB-only control](../../research/ar10_rgba/log.md#rgb-only-probes--2026-12-14)
+trains fresh DiTs for 15,136 updates on the 128² Imagenette split
+from AR09. Use posterior means, seed 910, EMA, 24 uniform Euler
+steps, no guidance or HFF. At this update count 0133, the RGB
+part of 0028 and the RGB part of 0037 all gave **122.351715**
+FID, .07550 KID and 58.14% classifier agreement. All EMA parameters
+and all 3,925 predicted latent maps were bitwise identical across
+the three runs. With arbitrary side codes, every prediction also
+decoded to exactly the same RGB through 0015, 0028, 0037 and 0038.
+
+Full-code photo training gave 136.97 for 0037 and 151.75 for
+0028. With 0028 and zero clean targets for all 32 extra channels,
+FID fell to 141.30. The DiT still received noise and loss on all
+64 channels. This distinguishes unchanged RGB coordinates from
+the extra work of predicting the complete code.
+
+[Independent opacity adapter and example](../../research/ar10_rgba/alpha/README.md).
+The user chose fully opaque at zero. Subtract the frozen response
+to a white field from the opacity means, then restore it before
+the decoder and calibrate the white endpoint per pixel. This keeps
+the original KL training intact. Zero padding on RGB examples needs
+no opacity encoder. Tests through 1080×1920, including mixed
+batches, gave exact zero on encoding opaque planes and exact one on
+decoding zeros with 0037 and 0038. On the full 1,024 held-out native
+layer benchmark, composite FID was 2.6086 versus the original
+2.6083 for 0037 and 3.4113 versus 3.4086 for 0038. Keep the
+reference responses tied to model precision and shape. A separate
+calibration of the black end erased more genuine faint opacity.
+
+### 2026-12-14 · Preserving delicate alpha with a reversible curve
+
+Use [a piecewise opacity transform](../../research/ar10_rgba/instruction.md#delicate-transparency)
+on **both sides** of the alpha VAE. Expand grayscale differences
+near transparent and opaque before encoding. Invert this expansion
+after decoding. With b = 1/8 the middle 86% of the signed opacity
+range remains linear. RGB stays frozen at 0133 (.3076 Axis v1
+1k patch FID). Existing raw alpha codes must be re-encoded.
+
+Fixed weights from the 30-minute trials and the untuned reference,
+bf16 posterior means, no HFF, 1,024 held-out native layers, 8,192
+corresponding 256² renders. Edge MAE is in unit alpha. Faint loss
+is the fraction of 21,348 interior pixels on 14 layers which decode
+to byte zero. The [checks](../../research/ar10_rgba/log.md#fixed-weight-controls)
+also measure effects on external real transparent objects.
+
+| Alpha model | Channels | Composite FID before → after | Edge MAE before → after | Faint loss before → after |
+|---|---:|---:|---:|---:|
+| Exact alpha supplied | external | 1.365 | 0 | 0 |
+| 0028 frozen grayscale | 32 | 3.269 → 1.423 | .01591 → .01338 | 1.60% → .19% |
+| 0029 tuned grayscale | 32 | 4.164 → 1.409 | .00907 → .00829 | .92% → .46% |
+| 0030 direct | 16 | 4.368 → 1.840 | .01874 → .01793 | 2.26% → 1.14% |
+| 0031 direct | 8 | 4.049 → 2.769 | .03234 → .03144 | 4.74% → .18% |
+
+This control uses the same fitted parameters in each pair.
+The curve greatly reduces low-level opacity in empty areas. On the
+34 AIM transparent objects, mean alpha error changes from .00901
+to .00907 at 16 channels and .01372 to .01416 at eight. Continue
+to evaluate true fades, external imagery and layer generation
+before choosing width or curve.
+
+## 2026-12-14 · AR10 summary after seven rounds
+
+**Use two independent local VAEs.** I would train the high-quality
+teacher from [0042](../../research/ar10_rgba/runs/run_0042.py) and
+keep [0041](../../research/ar10_rgba/runs/run_0041.py) as the
+alternative for smaller generators. Both keep every weight of the
+**32-channel RGB 0133** unchanged. Choose **16 opacity channels**
+when text, hair, glass and reconstruction matter most. Choose
+**eight** to reduce latent width and for the strongest result on
+the short layer-generation test. Both still run the full opacity
+decoder. Reducing latent width alone provides little inference
+speedup.
+
+### Results that decide the choice
+
+Seven four-GPU rounds produced 28 timed models, each trained for
+30 minutes on one RTX 5090. The independent all-frozen pair 0028
+is an additional control. Raw bf16 posterior means, stride eight,
+no HFF. **Reconstruction** uses 1,024 held-out native layers × two
+256² views × four backgrounds. **Generation** uses a fresh 22M DiT
+per representation at 128², 15,136 updates, EMA, seed 910, 24
+uniform Euler steps, no CFG or HFF. Layer FID scores 4,096 renders
+on black and white. Mask FID uses all 2,368 generated mattes.
+Lower is better except for thin text Dice.
+
+| VAE | RGB + alpha | Composite FID | LPIPS | Alpha MAE | Edge MAE | Text Dice ↑ | Layer DiT FID | Mask DiT FID |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 0133 with supplied alpha | 32 + external | 1.365 | .00176 | 0 | 0 | 1 | — | — |
+| Ming / Qwen-Image-Layered | 16 shared | 2.788 | .01169 | .00797 | .04478 | .842 | 74.93 | 86.49 |
+| 0000 shared | 32 shared | 8.946 | .03063 | .01091 | .07780 | .579 | 96.40 | 123.45 |
+| 0015 small independent | 32 + 4 | 3.207 | .01422 | .00447 | .02779 | .801 | 80.42 | 91.16 |
+| 0029 full grayscale | 32 + 32 | 4.164 | .00235 | .00173 | .00907 | .956 | 99.61 | 104.32 |
+| 0037 linear | 32 + 16 | 2.608 | .00536 | .00290 | .01810 | .884 | 76.19 | 78.41 |
+| 0040 nonlinear | 32 + 8 | 3.766 | .01275 | .00475 | .03225 | .756 | 72.24 | 77.84 |
+| **0041 curve** | **32 + 8** | **2.905** | .01241 | .00453 | .03094 | .757 | **69.84** | **72.61** |
+| 0039 nonlinear | 32 + 16 | 3.959 | .00545 | .00305 | .01835 | .884 | 78.41 | 83.41 |
+| **0042 curve** | **32 + 16** | **1.960** | **.00520** | **.00276** | **.01730** | **.882** | **74.44** | **75.43** |
+| 0043 faster projections | 32 + 8 | 3.034 | .01152 | .00433 | .02883 | .788 | 71.61 | 76.46 |
+| 0044 decoder sensitivity | 32 + 8 | 3.396 | .01119 | .00421 | .02750 | .789 | 73.70 | 78.24 |
+
+**RGB alone.** 0041 and 0042 preserve all 85,568,323 RGB parameters.
+Axis v1 1k roundtrip at 1024² is **.3076 patch FID and 38.27 dB**
+on both, compared with Ming at 3.5760 and 34.09 dB. The unchanged
+32-channel RGB branch scores **122.35 FID** in the independent
+[3,925-photo Imagenette test](#2026-12-14--rgb-only-pretraining-and-the-zero-opacity-code)
+with the same DiT settings. This reuses the measured 0133 score
+after checking the weights. The older tables showing a photo DiT
+trained on the entire RGBA code answer a different question.
+
+**How certain is the ranking?** On reconstruction, 0042 improves
+over Ming by .828 FID with paired sampling SE .085. On generated
+layers 0041 improves over Ming by 5.09 FID (SE 1.42) and over
+0042 by 4.60 (SE .98). The gap between 0042 and Ming is only .49
+(SE 1.23). KID favors Ming over 0042 on generated layers. On
+masks, both 0041 and 0042 beat Ming by over 11 FID. The five-minute
+timed layer FIDs are 69.57 / 74.73 / 74.96 for 0041 / 0042 / Ming.
+These checks vary the evaluation sample, with a single generator
+training seed. They do not establish an ordering for every downstream
+model. [Results with paired controls](../../research/ar10_rgba/log.md#rgba-generation-for-round-7).
+
+### Alpha training recipe
+
+1. Initialize a second copy of the complete local 0133. Replicate
+   a single signed alpha plane over its three input channels after
+   applying the [reversible opacity curve](../../research/ar10_rgba/instruction.md#delicate-transparency)
+   with b = 1/32. Average its three decoded planes before clipping
+   and inversion. The curve gives near-empty and near-solid pixels
+   more separation without applying an opacity cutoff.
+2. Keep the 32-channel inner model. Add a learned 32 → K posterior
+   and K → 32 expansion initialized from [uncentered PCA](../../scripts/data/calibrate_ar10_gray.py).
+   The mean and expansion each include a width-64 SiLU residual
+   with zero final weights at initialization. Use a separate linear
+   log-variance head. Train every alpha parameter. Draw samples
+   and compute KL at **K**, the transmitted width.
+3. Train on 256² crops. The pool includes 20,389 real assets from
+   Crello, AM-2k and Kenney. Each batch contains two opaque photos
+   and two layers sampled across text, art, cutouts, soft interiors,
+   effects and fur. Use L1 on signed transformed grayscale plus
+   10⁻⁴ times KL summed across K and divided by 32. Use AdamW
+   at 5×10⁻⁶ including the projections. See the [complete recipe](../../research/ar10_rgba/log.md#reproducing-the-16-channel-teacher)
+   for schedules, initialization and sampling.
+4. Retain the original RGB cache and run only RGB on opaque
+   images. The [opaque-zero adapter](../../research/ar10_rgba/alpha/README.md)
+   was validated separately on 0037 and 0038. All round 7 numbers
+   above use ordinary raw means.
+
+### What changed the result
+
+- **Independent paths.** Early equal-width trials favored a shared
+  network for fine edges. However, the shared models depended on
+  otherwise invisible RGB values. Adding 60 RGB feature reads to
+  the small alpha branch improved robustness to noise but exposed
+  it to hidden color. Varying hidden colors changed alpha by zero
+  on the independent models.
+- **Grayscale transfer.** A full local RGB VAE applied to grayscale
+  alpha was already strong without training. Fine-tuning the copy
+  with 32 alpha channels gave the sharpest lettering but poor
+  generation in the small DiT. Keeping the pretrained layers and
+  compressing only the code was effective. Earlier small branches
+  suffered when an auxiliary perceptual loss included the Gram
+  term. The selected teachers use only grayscale L1 and KL.
+- **Small opacity errors matter.** Tiny false alpha over large
+  empty regions inflated composite FID. Dropping byte one erased
+  real content. With the curve, 0042 lost **1.4%** of 21,348 faint
+  interior pixels on 14 layers, versus 15.9% for 0037 and 2.1% for
+  its direct parent 0039. The 34 real transparent objects in AIM
+  remained a harder case. Mean alpha error was .00871 versus
+  Ming's .01943, yet 0042 erased 13.2% of their 1–4 byte pixels
+  versus 8.5% for 0039.
+- **Noise and locality.** At 10% of each latent channel's training
+  standard deviation, mean absolute opacity change was .00344 for
+  0042, .00389 for 0041 and .00287 for Ming. For 0042, 97.9% of
+  change energy lay within four pixels of an edge. No excess at
+  the 8-pixel grid was evident in the flat-plane diagnostic.
+  Changing distant pixels at fixed shape left the tested central
+  encoder and decoder responses exactly unchanged.
+
+### Reconstruction controls and remaining uncertainty
+
+The **lowest measured composite FID** was **1.401** from the full
+32-channel opacity model 0029 using the arcsine encoder and sine
+inverse at inference. The piecewise curve with b = 1/8 gave
+**1.409**, with lower alpha error and sharper edges. This is close
+to the 1.365 reference using true alpha. With 16 opacity channels,
+0030 reached **1.802** and **1.840** on the same two transforms.
+These are valid paired encoder/decoder controls. They require
+re-encoding the data. The generator results for the original
+models cannot be transferred to the changed coordinates.
+
+[Applying a fade](../../research/ar10_rgba/log.md#final-round-7-checks)
+to held-out layers exposed the value of the curve. At 4/255 of the
+original opacity the coverage Dice on 128 native subjects reached
+.916 on 0042, .835 on 0041 and .429 on Ming. Simply adding b = 1/8
+to 0037 raised Dice from .817 to .953. It remains open how much
+training with the curve helps over applying it to fixed weights.
+
+**Limits of the recommendation.** The 16-channel teacher still
+smooths the finest strands. The best curve width, impact of the
+residual projections, and optimal share of all-opaque examples
+remain open. The 1024² batch-one mean decode was 183 ms for 0042
+and 201 ms for 0041 versus 90 ms for RGB 0133 on RTX 5090. Both
+full branches run even for the narrower opacity code in RGBA mode.
+No timed RGBA Steppe transfer study, long-run generator confirmation
+or opacity decoder distillation was completed. No weights were
+published. AR10 finished after round 7. See the [handoff](../../research/ar10_rgba/handoff.md)
+for how to reproduce the teacher and distinguish an exact replay
+from a new production model.
+
+### Local comparison images
+
+The [overview script](../../scripts/analysis/rgba/overview.py)
+can reproduce the score table. On the research machine open these
+PNGs under `dev/ar10_rgba/images/`.
+
+- `ar10-summary.png` shows the principal candidates and references.
+- `round07-strokes.png` shows lettering, artwork, fur, hair and glass.
+- `ar10-fade-4.png` shows fades with identical display gain.
+- `generation/layers/910/0041-matched.png` and
+  `generation/layers/910/0042-matched.png` show class-conditional
+  samples and masks. The short runs still produce malformed text
+  and fragmentary objects.
+
+```bash
+folder=scripts/analysis/rgba
+.venv/bin/python -I "$folder/overview.py" ming 0000 0003 0009 0015 0016 0028 0029 0030 0031 0037 0038 0040 0041 0042 0043 0044 --separate --tag ar10-summary
+.venv/bin/python -I "$folder/fade_grid.py" ming 0037 0037+shoulder_125 0041 0042 --level 4 --tag ar10
+```
+
+### Reading the final results table
+
+The [2026-12-14 CSV](ar10_rgba.csv) contains the 28 timed models, the
+untuned two-copy control 0028 and three references. Read `run` as text
+to preserve leading zeros. Blank cells mean unavailable or inapplicable.
+The `oracle` row supplies source alpha to the same RGB model as 0133.
+`ming` uses the external 16-channel model.
+
+- **Reconstruction** uses the raw bf16 posterior means and no HFF.
+  Axis v1 1k uses 1024² RGB. Encode and decode times are mean ms at
+  batch one on RTX 5090. The independent trials ran concurrently.
+  `composite_fid_8192` and `composite_fid` score all 8,192 native
+  renders at 8,192 VAE updates and at the final checkpoint respectively.
+  The two hash columns identify those files.
+- **Details** use the final weights. Thin-text Dice pools the two
+  views at threshold 128. AIM transparency MAE uses 34 external
+  objects. The 10% noise column gives the mean absolute opacity
+  change on 128 native examples with channelwise perturbations
+  scaled by training standard deviation.
+- **Generation** uses the [two 128² benchmarks](../../research/ar10_rgba/learnability/README.md#separate-rgb-and-rgba-scores-from-round-7),
+  seed 910, EMA, 24 uniform Euler steps, no guidance or HFF.
+  `15136` compares equal DiT updates. `300s` is the first snapshot
+  reaching five minutes. Layer metrics use 2,048 generated native
+  examples on black and white. Mask metrics use 2,368 mattes.
+  The RGB-only Imagenette result appears once, on 0133.
+
+The [exporter](../../scripts/analysis/rgba/phase_results.py) checks
+checkpoint hashes, manifest identities, matched steps and common
+layer-probe draws. To verify the table on the intact research host,
+run from the repository root with all round outputs present.
+
+```bash
+set -o pipefail
+CUDA_VISIBLE_DEVICES="" .venv/bin/python -I scripts/analysis/rgba/phase_results.py | diff -u reports/vaes/ar10_rgba.csv -
+```

@@ -173,6 +173,10 @@ class AlphaVAE(nn.Module):
     def correct(self, raw: torch.Tensor) -> torch.Tensor:
         """[B,1,H,W] legacy unit opacity to locally calibrated FP32 opacity in [0,1]."""
         anchor = self.prepare(len(raw), *raw.shape[-2:])
+        return self._correct(raw, anchor)
+
+    def _correct(self, raw: torch.Tensor, anchor: Reference) -> torch.Tensor:
+        """Correct [B,1,H,W] unit opacity with a same-size white reference and optional black field."""
         if self.calibration == "taper":
             t = ((raw - anchor.white + 1 / 32) * 32).clamp(0, 1)
             return torch.where(
@@ -180,6 +184,44 @@ class AlphaVAE(nn.Module):
             )
         black = 0.0 if anchor.black is None else anchor.black
         return (1 - (anchor.white - raw) / (anchor.white - black)).clamp(0, 1)
+
+    def decode_region(
+        self, codes: torch.Tensor, top: int, left: int, height: int, width: int, halo: int = 32
+    ) -> torch.Tensor:
+        """Decode a [B,1,8*height,8*width] area of a full [B,K,1,h,w] tensor. Indices are in code cells."""
+        if codes.ndim != 5 or codes.shape[1:3] != (self.latent_channels, 1):
+            raise ValueError("Expected complete shifted opacity codes")
+        h, w = codes.shape[-2:]
+        if (
+            min(top, left, halo) < 0
+            or min(height, width) < 1
+            or top + height > h
+            or left + width > w
+        ):
+            raise ValueError("Invalid opacity crop")
+        rows = slice(max(0, (top - halo) // 8 * 8), min(h, (top + height + halo + 7) // 8 * 8))
+        cols = slice(max(0, (left - halo) // 8 * 8), min(w, (left + width + halo + 7) // 8 * 8))
+        box = codes[:, :, 0, rows, cols]
+        if box.shape[-2:] == (h, w):
+            prediction = self.decode(codes)
+        else:
+            anchor = self.prepare(len(codes), h * 8, w * 8)
+            offset = (
+                anchor.offset[:, :, rows, cols]
+                .expand(len(codes), -1, -1, -1)
+                .contiguous(memory_format=torch.channels_last)
+            )
+            raw = self.legacy_decode(box.float() + offset)
+            white = self.legacy_decode(offset)
+            black = None
+            if self.calibration == "both":
+                zero = codes.new_zeros((len(codes), 1, h * 8, w * 8))
+                low = self.legacy_encode(zero)[0]
+                black = self.legacy_decode(low[:, :, rows, cols])
+            prediction = self._correct(raw, Reference(offset, white, black))
+        y = (top - rows.start) * 8
+        x = (left - cols.start) * 8
+        return prediction[:, :, y : y + height * 8, x : x + width * 8]
 
     def decode(self, codes: torch.Tensor) -> torch.Tensor:
         """[B,K,1,h,w] shifted means to unit [B,1,8h,8w] FP32 opacity. Zero maps to opaque."""

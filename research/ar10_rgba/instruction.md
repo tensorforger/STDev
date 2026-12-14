@@ -1,8 +1,14 @@
 # Autoresearch 10 — a local KVAE for RGB and transparency
 
-**Approved on 2026-12-13.** [Log and findings](log.md).
-AR09 remains the RGB reference. Its runs, datasets, benchmark and
-32-channel interface stay fixed. Research weights stay on the local machine.
+**Approved 2026-12-13 · Finished 2026-12-14** · [Final recipe](log.md#ar10-summary-after-seven-rounds) · [Production handoff](handoff.md)
+
+This is the original research protocol and the reproduction guide.
+The seven completed rounds cover teacher training and evaluation.
+The [measured runs](../../reports/vaes/ar10_rgba.csv) distinguish
+actual results from proposed comparisons, diagnostic scripts and
+CPU-only preparations. RGBA Steppe training and alpha decoder
+distillation have no timed results. AR09 remains the RGB reference.
+Research weights stayed local.
 
 ## Decision to make
 
@@ -726,4 +732,37 @@ Use the same 416 training views and the unmodified opacity copy of
 CUDA_VISIBLE_DEVICES="" .venv/bin/python -I scripts/data/calibrate_ar10_sensitivity.py
 CUDA_VISIBLE_DEVICES="" .venv/bin/python -I scripts/data/calibrate_ar10_spatial.py
 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -I scripts/analysis/rgba/projection.py --spatial
+```
+
+### Changing a frozen model's opacity units
+
+For an inference-only control, [create a paired run](../../scripts/analysis/rgba/fixed_curve.py)
+with the source weights, their digest and both directions of the
+transform fixed. Reuse the original RGB model. Regenerate all opacity
+means and train a fresh layer DiT for this codec. A stored unmodified
+alpha code is incompatible with the new units. Verify equivalence to
+the direct transform on calibration images before the benchmark.
+
+A [fade test](../../scripts/analysis/rgba/fades.py) scales the true
+opacity of 192 held-out images. Take the first 32 subjects per group
+of the response set, in order, from text, artwork, cutout, soft,
+fur and AIM. Hold the straight RGB fixed. Set the maximum opacity
+to 1, 4, 8, 32, 128 and 255 byte levels in turn and round the edited
+mask before encoding. Use posterior means, bf16 on GPU, and decode
+to bytes. Check agreement against the full codec at level 255.
+Use the same image identities for every model. Score the 128 native
+and 64 external layers separately.
+
+For reference a and prediction p, report per-image coverage Dice
+2 sum(min(a,p)) / sum(a+p) and recall sum(min(a,p)) / sum(a).
+Omit images with zero target mass from both and record the count.
+Also measure the fraction of originally solid pixels (≥250) which
+become completely transparent, and the mean byte error on true
+zeros. Inspect a [PNG](../../scripts/analysis/rgba/fade_grid.py)
+with the same display gain on each predicted mask. These are
+additional diagnostics. The main benchmark stays fixed.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 .venv/bin/python -I scripts/analysis/rgba/fades.py ming 0037 0038
+.venv/bin/python -I scripts/analysis/rgba/fade_grid.py ming 0037 0038 --tag baseline
 ```

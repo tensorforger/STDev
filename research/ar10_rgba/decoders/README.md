@@ -1,5 +1,12 @@
 # Decoder checks for RGBA
 
+**Status at close, 2026-12-14.** AR10 reached preparation and smoke checks
+for opacity distillation. No trained alpha student is recommended yet.
+The [finalists](../handoff.md) have saved layer predictions. Opaque-only
+generation used the independent RGB benchmark. The `photo` swap needs a
+historical full-code photo probe on that exact teacher. The `steppe`
+swap needs a timed teacher trial, which remains open.
+
 Use the full model's complete encoder as the fixed reference. For a
 new AR10 student, compare all named FP32 encoder tensors, including
 the side path, then require exactly equal bf16 posterior means on the
@@ -28,8 +35,7 @@ control. Smoke uses smaller sets and stores results separately.
 ```bash
 .venv/bin/python -I "$folder/evaluate.py" "$teacher" "$candidate" --smoke
 .venv/bin/python -I "$folder/evaluate.py" "$teacher" "$candidate" --tasks reconstruction
-.venv/bin/python -I "$folder/evaluate.py" "$teacher" "$candidate" --tasks layers photo
-.venv/bin/python -I "$folder/evaluate.py" "$teacher" "$candidate" --tasks steppe --key timed
+.venv/bin/python -I "$folder/evaluate.py" "$teacher" "$candidate" --tasks layers
 .venv/bin/python -I "$folder/timing.py" "$teacher" "$candidate" --smoke
 .venv/bin/python -I "$folder/timing.py" "$teacher" "$candidate"
 ```
@@ -41,7 +47,8 @@ their saved generated codes. For DiT use `--seed`, `--seconds` and
 `--updates` from the original experiment. Matched outputs use that
 experiment's saved predictions. Timed outputs reuse those predictions
 if the checkpoints coincide, otherwise replay the specified EMA and
-cache the raw codes with their digest. Steppe uses `--steppe-seed`.
+cache the raw codes with their digest. After a timed teacher trial, use
+`--tasks steppe --key timed` with the corresponding `--steppe-seed`.
 The analysis results live under `outputs/analysis/rgba/decoder_swap`
 and plots under `dev/ar10_rgba/images/swaps`. No weight export.
 

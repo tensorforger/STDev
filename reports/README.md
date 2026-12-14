@@ -63,7 +63,7 @@ Pipeline how-to (code map, commands, pitfalls, throughputs): `docs/pipelines/flu
 | [ar09_responses](vaes/ar09_responses.md) | current | One-hour WiT continuations, encoder unfreezing, noise and Steppe denoising, DiT detail swaps and posterior sampling |
 | [ar09_distillation](vaes/ar09_distillation.md) | current | Frozen 0133 codes, RGB and hidden supervision, fast decoder families and live preview checks |
 | [ar09_steppe](vaes/ar09_steppe.md) | current | 2× prediction from frozen AR09 latents and matched Steppe evaluation |
-| [ar10_rgba](vaes/ar10_rgba.md) | current | Local RGBA KVAE, shared and split alpha, composite benchmark and generation |
+| [ar10_rgba](vaes/ar10_rgba.md#2026-12-14--ar10-summary-after-seven-rounds) | current | Final AR10 comparison of 0042 (16 alpha codes) and 0041 (8). [Production handoff](../research/ar10_rgba/handoff.md) · [All measured runs](vaes/ar10_rgba.csv) |
 | [flux2_small_decoder_tiling](vaes/flux2_small_decoder_tiling.md) | reference | tiled-decode color shift cause, anchored-GroupNorm tile-exact file, fine-tune probes and options |
 | [flux2_lowvram_decoding](vaes/flux2_lowvram_decoding.md) | reference | 4096² decoding: native, tiled, TAEF2, our local decoder; VRAM / latency / tone drift |
 

@@ -26,7 +26,7 @@ Skills: `.agents/skills/autoresearch` (run a phase), `.agents/skills/research-qu
 | `ar06_h3_translator` | MiniMax-H3 latents -> FLUX.2 latents | done (2 rounds) | "still useful" tier; handed to the H3 translator pipeline |
 | `ar07_mean_bases` | learned mean models as flow bases | done (4 rounds) | no gain for strong generators; upscaler mean base -0.18 patch_fid (log FINAL SUMMARY). Run files were never committed, configs are described in the log |
 | `ar09_vae` | RGB VAE, stride 8, 32 channels, local decode | paused after 43 rounds | [Joint training](ar09_vae/log.md#final-recipe-and-open-questions) · [Frozen encoders](../reports/vaes/ar09_frozen_decoders.md) · [Unfreezing and decoder transfer](../reports/vaes/ar09_responses.md) · [Decoder distillation](../reports/vaes/ar09_distillation.md) |
-| `ar10_rgba` | Full KVAE fine-tuning with transparency, then decoder distillation | active | [Protocol](ar10_rgba/instruction.md) · [Data checks and results](ar10_rgba/log.md) |
+| `ar10_rgba` | Local RGB and alpha VAEs | done (7 rounds) | [Production handoff](ar10_rgba/handoff.md) · [Final recipe](ar10_rgba/log.md#ar10-summary-after-seven-rounds) · [Benchmarks](../reports/vaes/ar10_rgba.md#2026-12-14--ar10-summary-after-seven-rounds) |
 
 Older logs (ar01-ar05) mention the previous layout (`autoresearch_N`, `trained_models/`, `raw_results/`,
 `src/stdev/<x>_upscalers/`); map them with `docs/storage.md` ("Old paths").

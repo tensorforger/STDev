@@ -71,6 +71,10 @@ def variant(row: dict) -> str:
         kind = "Nonlinear maps" if row["config_NONLINEAR"] else "Linear maps"
         if row.get("config_CURVE"):
             kind += " · curve"
+        if row.get("config_PROJECTION_RATE"):
+            kind = "Faster projections"
+        if row.get("config_BASIS") == "uniform":
+            kind = "Decoder sensitivity"
         return base + "    " + kind
     if row.get("config_BASIS"):
         if row["name"] == "0029":
@@ -100,9 +104,17 @@ def variant(row: dict) -> str:
     return base + "    " + tag
 
 
-def plot(names: list[str], tag: str, overrides: dict) -> Path:
+def plot(names: list[str], tag: str, overrides: dict, separate: bool = False) -> Path:
     rows = [describe(name)[0] for name in names]
-    widths = sum(len(items) for _, items in COLUMNS)
+    columns = COLUMNS
+    if separate:
+        columns = tuple(
+            ("RGBA DiT • FID", (("Layers ↓", "layers_fid", 2), ("Masks ↓", "layers_alpha_fid", 2)))
+            if group == "DiT • FID"
+            else (group, items)
+            for group, items in COLUMNS
+        )
+    widths = sum(len(items) for _, items in columns)
     width = LABEL_WIDTH + CELL * widths + 34
     footer = TOP + LINE * len(rows)
     canvas = Image.new("RGB", (width, footer + 177), BACKGROUND)
@@ -148,14 +160,14 @@ def plot(names: list[str], tag: str, overrides: dict) -> Path:
     draw.text((38, 169), "Run", font=font(17, True), fill=MUTED)
     draw.text((126, 169), "Representation and loss", font=font(17, True), fill=MUTED)
     x = LABEL_WIDTH
-    for label, items in COLUMNS:
+    for label, items in columns:
         right = x + CELL * len(items)
         draw.line((x + 4, 149, right - 4, 149), fill=ACCENT, width=2)
         draw.line((x, 160, x, footer - 2), fill="#436073", width=1)
         draw.text(((x + right) / 2, 128), label, anchor="mm", font=font(19, True), fill=ACCENT)
         for title, metric, precision in items:
             draw.text((x + CELL // 2, 173), title, anchor="mm", font=font(16, True), fill=MUTED)
-            values = [r[metric] for r in rows if r.get(metric) != None and r["name"] != "ming"]
+            values = [r[metric] for r in rows if r.get(metric) is not None and r["name"] != "ming"]
             best = (max(values) if "↑" in title else min(values)) if values else None
             for i, row in enumerate(rows):
                 v = row.get(metric)
@@ -189,6 +201,12 @@ def plot(names: list[str], tag: str, overrides: dict) -> Path:
         "Noise is the mean change in native alpha after 10% latent jitter. Decode uses a 1024² image, batch one. Dashes mark unavailable measurements.",
         "DiT uses 15,136 updates per VAE and task, 128² outputs, seed 910, EMA and 24 Euler steps without guidance. C means color, E encoder and D decoder.",
     ]
+    if separate:
+        reference = describe("0133")[0]
+        notes[-1] = (
+            "RGBA DiT at 15,136 updates, 128², seed 910, EMA, 24 Euler steps, no guidance or HFF. "
+            f"RGB alone with 0133 scored {reference['photo_fid']:.2f} FID on Imagenette."
+        )
     for i, note in enumerate(notes):
         draw.text((36, footer + 20 + 34 * i), note, font=font(18), fill=MUTED)
     DESTINATION.mkdir(exist_ok=True, parents=True)
@@ -201,6 +219,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("names", nargs="*")
     parser.add_argument("--label", action="append", default=[])
+    parser.add_argument("--separate", action="store_true")
     parser.add_argument("--tag", default="overview")
     args = parser.parse_args()
     assert re.fullmatch(r"[a-z0-9_-]+", args.tag)
@@ -208,7 +227,7 @@ def main() -> None:
         path.parent.parent.name[-4:] for path in EXPERIMENTS.glob("run_????/benchmark/metrics.json")
     )
     assert all(re.fullmatch(r"[0-9]{4}|ming", n) for n in names)
-    print(plot(names, args.tag, dict(x.split("=", 1) for x in args.label)))
+    print(plot(names, args.tag, dict(x.split("=", 1) for x in args.label), args.separate))
 
 
 if __name__ == "__main__":

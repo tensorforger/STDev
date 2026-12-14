@@ -1,5 +1,9 @@
 # AR10 downstream tests with Steppe
 
+**Status at close, 2026-12-14.** AR10 completed [smoke tests](../log.md#oracle-substitutions-and-a-steppe-smoke-test).
+The protocol below has no timed transfer comparison. See the [production handoff](../handoff.md)
+for the measured teacher results.
+
 Use the [AR09 opaque protocol](../../ar09_vae/steppe/README.md) for
 the 1,000-photo Axis comparison. The following additional experiment
 uses actual transparent layers. It has different sources, dimensions,

@@ -52,14 +52,21 @@ def summarize(counts: torch.Tensor) -> dict:
 
 
 @torch.inference_mode()
-def measure(name: str, replicate: bool, smoke: bool) -> None:
+def measure(name: str, replicate: bool, smoke: bool, storage: bool) -> None:
     root = research_run_directory("ar10_rgba", "run_" + name)
     base = root / "benchmark"
     with (root / "checkpoints" / "model.pt").open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     existing = json.loads((base / "metrics.json").read_text())
     assert existing["settings"]["weights"] == digest
-    path = OUT / (name + "-evaluation" + ("-replicate" if replicate else "") + ".json")
+    path = OUT / (
+        name
+        + "-evaluation"
+        + ("-replicate" if replicate else "")
+        + ("-storage" if storage else "")
+        + ".json"
+    )
+    modes = ("raw", "white", "fp16", "bf16") if storage else MODES
     if path.exists() and not smoke:
         assert json.loads(path.read_text())["weights"] == digest
         return
@@ -67,8 +74,13 @@ def measure(name: str, replicate: bool, smoke: bool) -> None:
     if replicate:
         original.replicate_edges()
     codecs = {
-        choice: AlphaVAE(original.model, original.latent_channels, digest, choice)
-        for choice in MODES[1:]
+        choice: AlphaVAE(
+            original.model,
+            original.latent_channels,
+            digest,
+            choice if choice not in ("fp16", "bf16") else "white",
+        )
+        for choice in modes[1:]
     }
     source, rows = suite.data()
     labels = np.array([row["kind"] for row in rows])
@@ -77,9 +89,9 @@ def measure(name: str, replicate: bool, smoke: bool) -> None:
     recorded = np.load(base / "roundtrips.npy", mmap_mode="r")
     axis = np.load(suite.AXIS, mmap_mode="r")
     network = suite.network("cuda")
-    features = {choice: [] for choice in MODES}
-    metrics = {choice: [] for choice in MODES}
-    totals = {choice: torch.zeros(8, device="cuda", dtype=torch.float64) for choice in MODES}
+    features = {choice: [] for choice in modes}
+    metrics = {choice: [] for choice in modes}
+    totals = {choice: torch.zeros(8, device="cuda", dtype=torch.float64) for choice in modes}
     errors = torch.zeros(5, device="cuda", dtype=torch.float64)
     length = suite.BATCH if smoke else len(source)
     for start in range(0, length, suite.BATCH):
@@ -110,19 +122,26 @@ def measure(name: str, replicate: bool, smoke: bool) -> None:
         native = start < suite.COUNT * 2
         if native:
             background = suite.background(indices, axis)
-        for choice in MODES:
+        for choice in modes:
             if choice == "raw":
                 result = baseline
             else:
                 branch = codecs[choice]
-                result = branch.correct(same)
+                stored = (
+                    delta.half()
+                    if choice == "fp16"
+                    else delta.bfloat16()
+                    if choice == "bf16"
+                    else delta
+                )
+                result = branch.correct(same) if stored is delta else branch.decode(stored)
                 if start == 0:
-                    torch.testing.assert_close(result, branch.decode(delta), rtol=0, atol=0)
+                    torch.testing.assert_close(result, branch.decode(stored), rtol=0, atol=0)
                     assert torch.equal(
                         branch.encode(torch.ones_like(alpha)), torch.zeros_like(delta)
                     )
                     assert torch.equal(
-                        branch.decode(torch.zeros_like(delta)), torch.ones_like(alpha)
+                        branch.decode(torch.zeros_like(stored)), torch.ones_like(alpha)
                     )
             guess = (result * 255).round() / 255
             outputs[:, 3:] = guess
@@ -137,6 +156,7 @@ def measure(name: str, replicate: bool, smoke: bool) -> None:
         name=name,
         weights=digest,
         replicate=replicate,
+        storage=storage,
         source=suite.DIGEST,
         mean=True,
         hff=None,
@@ -150,7 +170,7 @@ def measure(name: str, replicate: bool, smoke: bool) -> None:
         ),
         modes={},
     )
-    for choice in MODES:
+    for choice in modes:
         matrix = torch.cat(features[choice])
         if not replicate and choice == "raw":
             np.testing.assert_array_equal(
@@ -197,10 +217,11 @@ def main() -> None:
     parser.add_argument("names", nargs="+")
     parser.add_argument("--replicate", action="store_true")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--storage", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(5)
     for name in args.names:
-        measure(name, args.replicate, args.smoke)
+        measure(name, args.replicate, args.smoke, args.storage)
 
 
 if __name__ == "__main__":

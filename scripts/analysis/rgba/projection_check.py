@@ -5,7 +5,9 @@ import json
 import re
 import sys
 from pathlib import Path
+from types import ModuleType
 
+import numpy as np
 import torch
 from torch import nn
 
@@ -22,9 +24,32 @@ from interface import MixedCrops
 from structure import module
 
 
+def check_distribution(config: ModuleType) -> None:
+    """Verify that changing the opaque share preserves the common data positions."""
+    seed, batch, opaque = config.SEED, config.BATCH, config.OPAQUE
+    kept = np.array([*range(opaque), 2, 3])
+    stream = iter(config.LayerCrops(seed, batch, opaque, config.HIDDEN_RANDOM))
+    reference = iter(MixedCrops(seed, batch, 2, config.HIDDEN_RANDOM))
+    extra = iter(MixedCrops(seed + 2471, 2 - opaque, 0, config.HIDDEN_RANDOM))
+    varied = 0
+    for _ in range(16):
+        data, flags = next(stream)
+        before, labels = next(reference)
+        addition, trusted = next(extra)
+        np.testing.assert_array_equal(data[kept], before[kept])
+        np.testing.assert_array_equal(flags[kept], labels[kept])
+        np.testing.assert_array_equal(data[opaque:2], addition)
+        np.testing.assert_array_equal(flags[opaque:2], trusted)
+        varied += int(np.any(data[opaque:2, ..., 3] != 255))
+    assert varied >= 12
+    assert len(config.digest(torch.zeros((opaque, 32, 3, 5)))) == 64
+
+
 def audit(name: str, prototype: bool) -> None:
     assert bool(re.fullmatch(r"[a-z_]+", name)) == prototype
     config = module(name)
+    if hasattr(config, "LayerCrops"):
+        check_distribution(config)
     torch.manual_seed(config.SEED)
     assert config.FROZEN and config.PROJECTION and config.SPLIT
     model = config.TransparentKVAE(pretrained=True).eval().to(memory_format=torch.channels_last)
@@ -120,6 +145,12 @@ def audit(name: str, prototype: bool) -> None:
         fresh = config.TransparentKVAE()
         fresh.load_state_dict(model.state_dict(), strict=True)
         del fresh
+    basis = model.alpha.encoder[1].mean.linear.weight.detach().clone()
+    if hasattr(config, "MEAN_WEIGHT"):
+        assert config.MEAN_WEIGHT > 0
+        anchor = config.grayscale_prior(model.rgb, x[:, 3:], basis)
+        assert not anchor.requires_grad
+        torch.testing.assert_close(anchor, expected_mean, atol=3e-5, rtol=1e-5)
     projections = list(model.alpha.encoder[1].parameters()) + list(
         model.alpha.decoder[0].parameters()
     )
@@ -139,6 +170,13 @@ def audit(name: str, prototype: bool) -> None:
         loss = (decoded - target).abs().mean() + config.KL_WEIGHT * (
             mu.square() + log.exp() - 1 - log
         ).mean() * size / 64
+        if hasattr(config, "MEAN_WEIGHT"):
+            target = config.grayscale_prior(model.rgb, x[:, 3:], basis)
+            assert torch.equal(target, anchor)
+            alignment = (mu - target).square().mean()
+            if gradients:
+                assert float(alignment.detach()) > 1e-9
+            loss = loss + config.MEAN_WEIGHT * alignment
         loss.backward()
         assert all(p.grad is None for p in model.rgb.parameters())
         assert all(p.grad is not None and p.grad.isfinite().all() for p in trainable)

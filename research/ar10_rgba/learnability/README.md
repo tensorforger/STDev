@@ -1,5 +1,9 @@
 # AR10 downstream evaluation
 
+**Final evaluation, 2026-12-14.** Use [separate RGB and RGBA scores](#separate-rgb-and-rgba-scores-from-round-7)
+for [the finalists](../handoff.md). The early `both` commands below reproduce
+the historical full-code controls.
+
 The [reconstruction benchmark](../instruction.md#measures-used-for-selection)
 and these tests ask different questions. Evaluate how well a fresh
 small class-conditional model can learn the code distribution, how
@@ -303,3 +307,23 @@ raw predictions. A difference in learned weights on separate GPUs
 can arise from training arithmetic even for the same representation.
 The exact color-path equivalence is a separate check on the frozen
 VAEs themselves.
+
+## Separate RGB and RGBA scores from round 7
+
+Use the full RGB-only Imagenette benchmark on the 32-channel
+branch and the layer benchmark on the complete RGBA model. For
+independent VAEs with 0133 as the color branch, compare the
+complete color state to the original before reusing its measured
+`photo full` result. The first independent examples were also
+trained from scratch with `photo --color-only`, giving the same
+EMA and samples. Report the full-code photo controls for earlier
+rounds as diagnostics only. The user ended padding and mixed-data
+investigations on 2026-12-14. Under the fixed generation protocol
+the separate scores answer different questions.
+
+```bash
+folder=research/ar10_rgba/learnability
+.venv/bin/python -I scripts/analysis/rgba/common_weights.py ar09 0041 0042 --step model --require rgb
+bash "$folder/run.sh" photo full
+bash "$folder/run.sh" layers 0041 0042
+```
