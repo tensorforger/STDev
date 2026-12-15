@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steppe · AR11 recipe explorer</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f5;--paper:#fff;--ink:#172823;--muted:#52635d;--rule:#d8e1de;--teal:#086956;--link:#076350;--amber:#9a4717;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1190px,93%);margin:0 auto 34px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 16px;border-bottom:1px solid #becdc7}
+.brand{font-size:21px;letter-spacing:-.7px;font-weight:780}.brand span{color:var(--teal);margin-left:7px}
+.context{font:12px/1.5 var(--mono);letter-spacing:.02em;color:var(--muted)}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin:23px 0 19px}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3vw,39px);line-height:1.13;letter-spacing:-.04em;font-weight:720}h2{font-size:18px;line-height:1.3;letter-spacing:-.024em;font-weight:700}
+.hero p,.note{font-size:14px;color:var(--muted);max-width:76ch}.hero p{margin-top:7px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select{font:inherit;border:1px solid #c8d4cf;border-radius:7px;background:var(--paper);color:var(--ink);cursor:pointer}
+button{padding:9px 13px;font-size:13px;font-weight:620;line-height:1.3}
+button:hover,select:hover{border-color:var(--teal)}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #55b4a1;outline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.choice,.panel{background:var(--paper);border:1px solid var(--rule);border-radius:11px}
+.choice{padding:17px 20px 15px}
+label,.eyebrow{display:block;color:var(--muted);font:600 11px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+label span{color:var(--teal);margin-right:9px}
+select{display:block;background-color:#f8faf9;padding:9px 10px;width:100%;margin:9px 0 8px;font-size:16px;font-weight:620;line-height:1.4;text-overflow:ellipsis}
+.choice p{font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border:1px solid #16483d;border-radius:11px;color:#fff;background:#103d33;margin:16px 0;padding:16px 0 18px}
+.stat{padding:0 20px;border-left:1px solid #386055;min-width:0}.stat:first-child{border:0}
+.stat .eyebrow{color:#c6ded6}
+.stat strong{display:block;font:600 clamp(25px,2.4vw,36px)/1.3 system-ui,sans-serif;letter-spacing:-.04em;margin:4px 0 3px}
+.stat small{display:block;font-size:12px;color:#cedfd9}.stat .accent{color:#96ebc8}
+.panel{padding:18px 20px;margin-top:16px}
+.sectionHead{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.subtle{font-size:12px;color:var(--muted)}.chip{background:#edf4f0;border-radius:5px;padding:4px 8px;color:#22564a;font:12px var(--mono)}
+.axis,.trackrow{display:grid;grid-template-columns:135px minmax(0,1fr) 82px;align-items:center;gap:10px}
+.axis{font:11.5px var(--mono);color:var(--muted);margin:4px 0 6px}
+.axis .labels{display:flex;justify-content:space-between}
+.axis span:last-child{text-align:right}
+.trackrow{margin:6px 0}
+.trackrow>span:first-child{font-size:13px;font-weight:600;line-height:1.18}
+.trackrow>span:last-child{font:12px var(--mono);text-align:right}
+.track{height:28px;position:relative;background:repeating-linear-gradient(to right,#d8e3dd 0,#d8e3dd 1px,transparent 1px,transparent calc(100% / 6)),#f3f6f4;border-radius:5px;overflow:hidden}
+.block{position:absolute;height:100%;color:#fff;background:#157c67;border-radius:4px;border-right:1px solid white;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;font-size:12px;font-weight:630;line-height:1}
+.block.base{background:#334f48}.block.extra{background:#604bb0}.block.translator{background:#29689a}.block.fit{background:#9e4b21;border:0}
+.block.narrow{font-size:10px;letter-spacing:-.025em}.block.fit{font-size:0}
+#scheduleNote{margin-top:12px}
+.tableFrame{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #e4eae7}
+th{font-size:12px;font-weight:600;color:var(--muted);background:#f5f8f6}
+td{font-variant-numeric:tabular-nums;font-weight:570;line-height:1.25}
+th:first-child,td:first-child{text-align:left;padding-left:9px}
+td:first-child{font-weight:620}tbody tr:last-child td{border-bottom:0}
+td small{display:block;margin-top:4px;color:var(--muted);font:11.5px var(--mono)}
+td small.lower{color:var(--teal)}td small.higher{color:var(--amber)}
+td small.neutral{color:var(--muted)}
+.metricNote{margin:13px 0 2px;color:var(--muted);font-size:13px}
+.legend{display:flex;gap:15px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+details{margin-top:17px;border-top:1px solid var(--rule);padding:14px 0 0;font-size:13px;color:var(--muted)}
+summary{cursor:pointer;color:var(--ink);font-weight:650}
+details p{margin-top:9px;max-width:100ch}
+footer{padding-top:12px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+code{font:12px var(--mono)}
+@media(max-width:850px){.hero{align-items:flex-start}.stats{grid-template-columns:repeat(2,1fr);row-gap:19px}.stat:nth-child(3){border:0}.choice{padding:14px}.choices{gap:10px}.panel{padding:16px}.stat{padding:0 16px}}
+@media(max-width:660px){header{padding:13px 0}.context{font-size:10px;max-width:56%;text-align:right}.hero{margin:18px 0 14px}.hero p{font-size:13px}.choices{grid-template-columns:1fr}.choice p{font-size:12.5px}.stat{padding:0 12px}.stat .eyebrow{font-size:10px}.stat small{font-size:11px}.stats{margin:11px 0;padding:14px 0}.stat strong{font-size:26px}.axis,.trackrow{grid-template-columns:75px minmax(0,1fr) 53px;gap:6px}.trackrow>span:first-child{font-size:11px}.trackrow>span:last-child,.axis{font-size:10px}.panel{padding:14px 12px;margin-top:11px}.block{font-size:10px}.block.narrow{font-size:0}.block .extraText{display:none}.track{height:25px}.axis .labels span:nth-child(even){display:none}button{padding:8px 10px;font-size:12px}.sectionHead{margin-bottom:10px}th,td{padding:10px 8px;font-size:13px}th{font-size:11px}td:first-child,th:first-child{position:sticky;left:0;background:#fff;box-shadow:1px 0 #e4eae7}th:first-child{background:#f5f8f6}td small{font-size:10px}.metricNote{font-size:12px}.legend{gap:9px}.note{font-size:12px}}
+@media(max-width:420px){.block{font-size:0}.stat strong{font-size:24px}.axis,.trackrow{grid-template-columns:66px minmax(0,1fr) 46px;gap:4px}.choice select{font-size:14px}.choice{padding:12px}.sectionHead h2{font-size:17px}}
+@media(max-width:660px){
+table,tbody{display:block;width:100%}
+thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(100%)}
+tbody tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;border-top:1px solid var(--rule);padding:11px 0 12px;gap:4px 0}
+tbody td,tbody td:first-child{display:block;position:static;padding:3px 0;border:0;text-align:center;box-shadow:none;font-size:clamp(11px,3.3vw,14px)}
+tbody td:first-child{grid-column:span 3;text-align:left;font-size:14px}
+tbody td:nth-child(2),tbody td:nth-child(3){font-size:12px;color:var(--muted)}
+tbody td:not(:first-child)::before{font:500 10px/1.3 system-ui,sans-serif;display:block;margin-bottom:3px;color:var(--muted)}
+td:nth-child(2)::before{content:"Active M"}td:nth-child(3)::before{content:"Calls"}td:nth-child(4)::before{content:"Patch ↓"}td:nth-child(5)::before{content:"FID ↓"}td:nth-child(6)::before{content:"PSNR ↑"}td:nth-child(7)::before{content:"ΔE ↓"}td:nth-child(8)::before{content:"ms ↓"}
+}
+@media(max-width:360px){.stat strong{font-size:19px}.choice select{font-size:12px;padding:9px 5px}.stat{padding:0 10px}.stat .eyebrow{font-size:9px}.context{font-size:9px}.axis,.trackrow{grid-template-columns:66px minmax(0,1fr) 49px}}
+@media print{body{background:white}main{width:100%}.panel,.choices,.stats{break-inside:avoid}.presets{display:none}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">Steppe<span>AR11</span></div><div class="context">AyVAE RGB · 1024² · 4 × RTX 5090</div></header>
+<div class="hero">
+<div><h1>Recipe explorer</h1><p>Compare the cost and quality of three 2× upscalers and two translators.</p></div>
+<nav class="presets" aria-label="Recipe presets">
+<button data-key="pruned/fit">Recommended</button><button data-key="pruned/fast">Short RF</button><button data-key="pruned/balanced">Direct FLUX.2</button><button data-key="pruned/joint">Shared translators</button><button data-key="long/long">Reference</button>
+</nav>
+</div>
+<section class="choices" aria-label="Choose model branches">
+<div class="choice"><label for="family"><span>01</span>Upscalers</label><select id="family"></select><p id="familyText"></p></div>
+<div class="choice"><label for="translation"><span>02</span>Translators</label><select id="translation"></select><p id="translatorText"></p></div>
+</section>
+<section class="stats" aria-live="polite">
+<div class="stat"><span class="eyebrow">Total GPU time</span><strong id="gpu"></strong><small id="gpuNote"></small></div>
+<div class="stat"><span class="eyebrow">GPU time saved</span><strong class="accent" id="saved"></strong><small id="savedNote"></small></div>
+<div class="stat"><span class="eyebrow">Parallel time</span><strong id="elapsed"></strong><small>Ideal placement on four GPUs</small></div>
+<div class="stat"><span class="eyebrow">Teacher calls</span><strong id="calls"></strong><small id="queryNote"></small></div>
+</section>
+<section class="panel">
+<div class="sectionHead"><h2>Training schedule</h2><div class="legend"><span><i style="background:#334f48"></i>Base</span><span><i style="background:#157c67"></i>Upscaling</span><span><i style="background:#29689a"></i>Translation</span><span><i style="background:#604bb0"></i>DMD</span><span><i style="background:#9e4b21"></i>Output fit</span></div></div>
+<div class="axis"><span>Minutes</span><span class="labels"><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span><span>75</span><span>90</span></span><span>GPU min</span></div>
+<div id="timeline"></div><p id="scheduleNote" class="subtle"></p>
+</section>
+<section class="panel">
+<div class="sectionHead"><h2>Output quality and speed</h2><div class="chip">Axis v1 · 1,000 images</div></div>
+<div class="tableFrame" tabindex="0">
+<table><thead><tr><th>Output</th><th>Active M</th><th>Calls</th><th>Patch FID ↓</th><th>FID ↓</th><th>PSNR ↑</th><th>ΔE ↓</th><th>ms ↓</th></tr></thead><tbody id="metrics"></tbody></table>
+</div>
+<p class="metricNote">Small values below each score show the change from the long reference. Green indicates a favorable direction. Small differences may reflect training variation. Latency uses the assigned GPU at batch one and excludes the VAE.</p>
+<details><summary>How to read these measurements</summary>
+<p>The 47.6M base uses clean 512² sources and 1024² RGB targets. Qwen Image 2.1 and FLUX.2 small use matched 1024² inputs. These are proxy experiments on 20,000 fixed 4KLSDB crops, with raw weights, seed 0 for evaluation and no HFF. Parameter counts are for the active training model and any fitted output projection.</p>
+<p>The baseline uses one pretrain, one full-size RF distillation, separate compact students, and full tuning and RF for each translator. RF learns to follow a teacher trajectory with fewer model calls. The paired distribution matching stage (DMD) adjusts texture while keeping a loss against the original teacher.</p>
+<p>GPU time counts shared training ancestors once, plus any calibration. It includes online teacher sampling. Shorter paths charge time to the checkpoint used. Parallel time assumes independent jobs can start as soon as their inputs are ready. Both times exclude setup, warmup and evaluation. Teacher calls count each image evaluated during supervised updates, with separate calls for fitting shown below.</p>
+<p>Lower patch FID means a closer match to the distribution of image patches. FID measures whole images. Higher PSNR in dB means closer pixels. Lower ΔE means smaller color differences. These measures can disagree. A sharper image may invent detail. Timings and quality at 500M parameters remain open.</p>
+<p id="settings"></p></details>
+</section>
+<footer><span id="summary"></span><span>Local data · no network access required</span></footer>
+</main>
+<script>
+'use strict'
+const data=__RECIPES__
+const id=key=>document.getElementById(key)
+const reference=data.rows['long/long']
+const buttons=[...document.querySelectorAll('button[data-key]')]
+const names={full:'Full 2×',medium:'Medium 2×',tiny:'Tiny 2×',qwen:'Qwen → Ay',flux:'FLUX.2 → Ay'}
+const amount=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
+const compact=n=>n>=1000?amount(n/1000,1)+'k':amount(n,0)
+function create(tag,txt='',cls=''){
+ const e=document.createElement(tag)
+ e.textContent=txt
+ if(cls)e.className=cls
+ return e
+}
+function drawSchedule(lanes,calibration){
+ const container=id('timeline')
+ container.replaceChildren()
+ for(const [lane,blocks] of Object.entries(lanes)){
+   const row=create('div','','trackrow')
+   const track=create('div','','track')
+   const note=[]
+   for(const block of blocks){
+     const text=block.title
+     const style=text==='DMD'?'extra':text==='Fit'?'fit':lane==='Base'?'base':/Qwen|FLUX|translators/.test(lane)?'translator':''
+     const el=create('span',text,'block '+style+(block.length<7?' narrow':''))
+     el.style.left=block.begin/90*100+'%'
+     el.style.width=block.length/90*100+'%'
+     if(text==='Fit') el.style.minWidth='3px'
+     const caption=block.run+' · '+text+' · '+amount(block.length)+' min'
+     el.title=caption
+     note.push(caption)
+     el.setAttribute('aria-hidden','true')
+     track.append(el)
+   }
+   track.setAttribute('role','img')
+   track.setAttribute('aria-label',note.join(', '))
+   row.append(create('span',lane),track,create('span',amount(blocks.reduce((sum,v)=>sum+v.length,0))))
+   container.append(row)
+ }
+ id('scheduleNote').textContent='The branches share one pretrain. Bars show when each job can run. '+(calibration?'Output fitting uses '+amount(calibration)+' GPU min in total. Small markers have a minimum width.':'Time excludes setup, compilation and scoring.')
+}
+function render(){
+ const first=id('family').value
+ const second=id('translation').value
+ const key=first+'/'+second
+ const choice=data.rows[key]
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)))
+ id('familyText').textContent=data.families[first][1]
+ id('translatorText').textContent=data.translators[second][1]
+ id('gpu').textContent=amount(choice.gpu)+' min'
+ id('gpuNote').textContent='Reference '+amount(reference.gpu)+' min'
+ id('saved').textContent=amount(choice.saved,1)+'%'
+ id('savedNote').textContent=amount(reference.gpu-choice.gpu)+' GPU min saved'
+ id('elapsed').textContent=amount(choice.elapsed)+' min'
+ const [low,high]=choice.calls
+ id('calls').textContent=low===high?amount(low,0):compact(low)+'–'+compact(high)
+ id('queryNote').textContent=choice.probes?'Plus '+amount(choice.probes,0)+' calibration calls':'Training labels and real scores'
+ drawSchedule(choice.lanes,choice.calibration)
+ const table=id('metrics')
+ table.replaceChildren()
+ const settings=[]
+ for(const [task,name] of Object.entries(names)){
+   const score=choice.scores[task]
+   const row=create('tr')
+   const display=create('td',name)
+   display.append(create('small',score.id.split('/')[0]+' · T'+amount(score.temperature,score.temperature%1===0?0:2)))
+   display.title=score.id
+   row.append(display,create('td',amount(score.active/1e6)),create('td',String(score.calls)))
+   settings.push(name+' uses '+score.id+' ('+score.sampler+', shift '+amount(score.shift)+')')
+   for(const [field,places] of [['patch_fid',4],['fid',3],['psnr',2],['delta_e',3],['sample_ms',2]]){
+     const now=score[field], delta=now-reference.scores[task][field]
+     const better=field==='psnr'?delta>0:delta<0
+     const same=Math.abs(delta)<.5*Math.pow(10,-places)
+     const td=create('td',amount(now,places))
+     td.append(create('small',same?'—':(delta>0?'+':'−')+amount(Math.abs(delta),places),same?'neutral':better?'lower':'higher'))
+     row.append(td)
+   }
+   table.append(row)
+ }
+ id('settings').textContent=settings.join('. ')+'. Teacher sampling during training used '+amount(low,0)+(low===high?'':' to '+amount(high,0))+' image calls.'
+ id('summary').textContent=Object.keys(data.rows).length+' combinations of measured checkpoints · Axis v1 · AR11'
+ try{history.replaceState(null,'','#'+key)}catch(e){}
+}
+function choose(key){
+ if(!Object.hasOwn(data.rows,key))key='pruned/fit'
+ const [first,second]=key.split('/')
+ id('family').value=first
+ id('translation').value=second
+ render()
+}
+for(const [select,options] of [['family',data.families],['translation',data.translators]]){
+ for(const [key,[title]] of Object.entries(options))id(select).add(new Option(title,key))
+ id(select).addEventListener('change',render)
+}
+buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.key)))
+choose(location.hash.slice(1))
+</script>
+</body>
+</html>

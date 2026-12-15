@@ -5,6 +5,13 @@ phase logs (`research/*/log.md`) hold the round-by-round evidence. Status: **cur
 work), **reference** (still valid knowledge, not the current line), **superseded** (replaced by a later report),
 **legacy** (code removed in the restructure; tag `pre-restructure`).
 
+## AyVAE Steppe (`ayvae/`)
+
+| Report | Date | Status | Content |
+|---|---|---|---|
+| [ar11_recipe](ayvae/ar11_recipe.md) | 2026-12-15 | reference | AR11 training recipe for three AyVAE upscalers and two translators, including schedules, cost and production checks. |
+| [ar11_pipeline](ayvae/ar11_pipeline.md) | 2026-12-15 | reference | AR11 results across 15 rounds. Sampling, pruning, distribution matching and Qwen Image 2.1 / FLUX.2 translation. |
+
 ## FLUX.2 upscaler (`flux2/`)
 
 | Report | Date | Status | Content |

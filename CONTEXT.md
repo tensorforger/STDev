@@ -31,6 +31,7 @@ Editing rules:
 | FLUX.2 small decoder, tile-exact (anchored GroupNorm) | dropped (in-image tone drift inherent to a local decoder; dominated by the Tiled VAE node) | Axis 1k roundtrip (1024 px, bf16): local v1 patch_fid 2.37 / PSNR 30.6, v2 2.48 / 30.4 (original small 0.68 / 36.5); ComfyUI 4096² tiled vs untiled 47.7-49.7 dB (original 25.6); Tiled VAE fast 512 px 36.7 vs ours 30.5 dB to the untiled decode | none (local exports only) | `reports/vaes/flux2_small_decoder_tiling.md` |
 | Custom local RGBA VAE (8×, 32 RGB + 8 or 16 alpha) | research (AR10 complete) | Raw bf16 posterior means, no HFF. Axis v1 1k RGB patch_fid 0.3076 for both (0133 identical). Native RGBA 1,024 layers × 8 renders, composite patch_fid 2.905 for 0041 and 1.960 for 0042 (Ming 2.788, 0133 with true alpha 1.365) | none published | [AR10 handoff and results](research/ar10_rgba/handoff.md) |
 | AyVAE = Steppe RGBA VAE V1 (8×, 32 RGB + 16 alpha, joint decoders) | trained (ComfyUI-Steppe 2.0.0 and AyVAE-2D drafted locally) | Axis v1 1k RGB / AR10 native composite patch_fid, bf16 posterior means, no HFF. Teacher (raw RGB, EMA alpha) 0.2948 / 1.418, joint WiT EMA 0.4744 / 3.363, preview raw 2.8873 / 10.055 (AR10 0042 raw 0.3076 / 1.960) | R2 `vae_rgb_v1`, `vae_alpha_v1`, `vae_wit_v1`, `vae_preview_v1` | [Production VAE and decoder comparison](reports/vaes/production.md) |
+| AyVAE RGB 2× upscaling and Qwen Image 2.1 / FLUX.2 → AyVAE translation | research (AR11 complete) | `axis_v1_1k_ayvae`, raw, T1, no HFF. One-call 0053 at 47.57M / 9.89M / 2.65M gives 2.5551 / 2.7983 / 4.1085 (decoded Ay + bicubic 7.6734, oracle 0.2945). Translators 0016 / 0019, 30 Euler steps at shift 2, give 0.8065 / 0.6809 (native 2.4406 / 0.6808) | none published | [AR11 recipe](reports/ayvae/ar11_recipe.md) |
 | AR09 local RGB VAE (8×, 32 channels) | research | Axis v1 1k roundtrip (1024², posterior means, no HFF), 30-minute fine-tunes 0103 and 0111 mean patch_fid 0.2788, PSNR 38.30 dB (FLUX.2 full 0.7150 / 36.57, small decoder 0.6811 / 36.53) | none published | [paired conversions and evaluation](reports/vaes/ar09_vae.md) |
 
 Rules for updating this table:
@@ -470,3 +471,15 @@ reference.
   SDXL 1.74, TAEF2 1.98 (largest color shift, 1.05), Wan 2.1 2.30, H3 2.47 (released tiled path, 305 ms encode),
   Ming 3.57.
 - [Report, full table and plot](reports/vaes/image_vae_roundtrip.md).
+
+### 33. AR11 · AyVAE Steppe upscalers and translators (2026-12-15, 4× RTX 5090)
+
+15 rounds × four 30-minute trials on 20,000 clean 4KLSDB crops, 512² → 1024² RGB upscaling and matched 1024² translation. Axis v1 1k, raw weights, seed 0, no HFF.
+
+Keep the 47.57M residual flow base. At T1, four corrected calls (shift 1.25, correction .55) match 30 Euler calls (shift 2) at 2.3476 vs 2.3533 patch FID in 27.8 vs 204.7 ms. Decoded Ay plus bicubic scores 7.6734, the Ay oracle .2945.
+
+For one call use short RF, prune the resulting teacher into independent 9.89M and 2.65M students, share the targets and finish with brief paired distribution matching. The three 0053 paths score 2.5551 / 2.7983 / 4.1085 vs 2.5051 / 3.0809 / 4.1622 for the long chain. Tiny loses .24 dB. The nested models trailed both independent students.
+
+Tune Qwen Image 2.1 and FLUX.2 separately from the original base in parallel. Two calls fitted to teacher outputs score .8381 / .7261 at T1 (native 2.4406 / .6808). All five outputs cost 125.93 vs 240.06 GPU minutes including fitting. For one call each, use short Qwen RF and direct FLUX.2 with covariance correction (130.21), or short RF for both (135.04).
+
+These are proxy stage times. Production scale, generated inputs, corruption, HFF and alpha remain open. [Recipe](reports/ayvae/ar11_recipe.md) · [Results](reports/ayvae/ar11_pipeline.md) · [Log](research/ar11_ayvae/log.md#final-recipe).

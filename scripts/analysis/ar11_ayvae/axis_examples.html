@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steppe 2× · Axis v1</title>
+<style>
+:root { color-scheme:dark; --paper:#101418; --ink:#f4f6f7; --muted:#a9b5bf; --mint:#81e7c2; --line:#313942 }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.45 system-ui,sans-serif }
+.page { width:min(1472px,96%); margin:0 auto; padding:24px 12px }
+header, footer, .toolbar, .head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+header { padding-bottom:18px; border-bottom:1px solid var(--line); margin-bottom:22px }
+h1, h2, p { margin:0 }
+h1 { font-size:clamp(23px,3vw,32px); line-height:1.2; letter-spacing:-.04em }
+h1 span { color:var(--mint) }
+h2 { font-size:22px; line-height:1.2 }
+.kicker, #tag { color:var(--muted); font:13px/1.4 ui-monospace,monospace; letter-spacing:.03em }
+main { display:grid; grid-template-columns:clamp(270px,25vw,370px) minmax(0,1fr); align-items:start; gap:clamp(20px,3vw,48px) }
+aside { padding-top:6px; min-width:0 }
+aside p, footer, .hint { color:var(--muted); font-size:14px }
+aside p { margin-top:10px; max-width:42ch }
+button, .download { font:inherit; font-size:14px; border:1px solid var(--line); background:#192028; border-radius:7px; color:inherit; cursor:pointer; padding:9px 13px }
+button:hover, .download:hover { background:#27333b }
+button[aria-pressed=true] { background:#193a32; color:var(--mint); border-color:#4b9079 }
+button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid var(--mint); outline-offset:3px }
+#picker { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); margin:20px 0 }
+#picker button { padding:0; text-align:left; overflow:hidden }
+#picker button[aria-pressed=true] { box-shadow:0 0 0 1px var(--mint) }
+#picker img { display:block; width:100%; aspect-ratio:1.65; object-fit:cover }
+#picker span { display:block; padding:7px 9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.stage { min-width:0; width:min(100%, max(528px, 100svh - 234px)); justify-self:center }
+.stage.zoom { width:100% }
+.head { margin-bottom:12px }
+.toolbar { padding:14px 0 0 }
+.controls { display:flex; flex-wrap:wrap; gap:6px }
+#window { overflow:auto; position:relative; border-radius:6px; scrollbar-color:var(--muted) #252d32 }
+#field { overflow:hidden; position:relative; width:100%; aspect-ratio:1; cursor:ew-resize; touch-action:pan-y; user-select:none; isolation:isolate; display:block; background:#1c2226 }
+.zoom #field { width:1024px; height:1024px }
+.zoom #window { max-height:max(490px, 100svh - 224px) }
+#field img { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none }
+#left { clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+#split { position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0; cursor:ew-resize }
+#field:focus-within { outline:3px solid var(--mint); outline-offset:-3px }
+#divider { position:absolute; left:var(--split); top:0; bottom:0; width:2px; background:white; transform:translateX(-1px); box-shadow:0 0 5px #000a; pointer-events:none }
+#divider::after { content:'◂  ▸'; white-space:pre; display:grid; place-items:center; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:#101418de; border:1.5px solid white; color:#fff; font-size:17px; width:41px; height:41px; border-radius:50% }
+.caption { position:absolute; top:12px; background:#0b0e11dc; padding:6px 12px; border-radius:4px; font-size:13px; font-weight:650; pointer-events:none }
+#markLeft { left:12px }
+#markRight { right:12px; color:var(--mint) }
+.hint { margin-top:12px }
+footer { margin-top:25px; padding-top:14px; border-top:1px solid var(--line); font-size:13px }
+a { color:inherit; text-underline-offset:3px }
+.download { text-decoration:none }
+[hidden] {display:none!important}
+.compare .stage {width:min(100%,max(500px,100svh - 313px))}
+.compare .stage.zoom {width:100%}
+.compare .stage.zoom #window {max-height:max(490px,100svh - 315px)}
+#variants {display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:10px;margin-bottom:12px}
+#variants label {display:grid;align-content:start;gap:7px;min-width:0}
+#variants small {font-size:12px;line-height:1.55;color:var(--muted);font-variant-numeric:tabular-nums}
+#variants label:last-child small {text-align:right}
+#swap {width:40px;height:40px;font-size:19px;padding:0;align-self:start}
+select {width:100%;height:40px;min-width:0;padding:0 12px;border:1px solid #49545f;border-radius:7px;background:#1a2228;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+select:focus-visible {outline:3px solid var(--mint);outline-offset:3px}
+#choiceRight {color:var(--mint);border-color:#4b9079}
+#position {min-width:0;font:13px/1.35 ui-monospace,monospace;color:var(--muted)}
+#notes {line-height:1.5}
+@media(max-width:850px) {
+  .page { padding:14px 5px; width:95% }
+  main { display:flex; flex-direction:column-reverse; gap:18px }
+  aside, .stage, .compare .stage { width:100% }
+  #picker { display:flex; overflow:auto; padding:3px; margin:10px -2px }
+  #picker button { flex:none; width:141px }
+  .kicker { font-size:12px }
+  h2 { font-size:18px }
+  .toolbar { gap:8px }
+  button, .download { padding:9px 10px; font-size:13px }
+  header { gap:6px; padding-bottom:13px; margin-bottom:16px }
+  #variants {gap:6px;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)}
+  #swap {width:34px}
+  select {font-size:13px;padding:0 6px}
+  #variants small {font-size:11px}
+  .compare .caption {font-size:11px;padding:5px 8px;top:8px}
+  .compare #markLeft {left:8px}
+  .compare #markRight {right:8px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+<h1>Steppe <span>2×</span></h1>
+<p class="kicker" id="subtitle">AR11 &nbsp; / &nbsp; 47.6M parameters &nbsp; / &nbsp; 4 steps</p>
+</header>
+<main>
+<aside>
+<h2>Eight Axis classes</h2>
+<p>Each pair starts with the same 512 × 512 RGB image. Steppe upscales its AyVAE latents. Both sides show a 1024 × 1024 result.</p>
+<nav id="picker" aria-label="Choose a photo"></nav>
+<p>Check fine texture against the original. A sharper reconstruction can change lettering, patterns and faces.</p>
+<p id="notes" hidden>Scores cover all 1,000 Axis photos. Lower patch FID means a closer match to the distribution of real image patches. Higher PSNR means closer pixel values. Times cover one image on an RTX 5090, excluding the VAE.</p>
+</aside>
+<section class="stage" aria-label="Image comparison">
+<div class="head"><h2 id="title" aria-live="polite"></h2><span id="tag"></span></div>
+<div id="variants" hidden>
+<label><select id="choiceLeft" aria-label="Left image"></select><small id="scoreLeft"></small></label>
+<button id="swap" aria-label="Swap sides" title="Swap sides">⇄</button>
+<label><select id="choiceRight" aria-label="Right image"></select><small id="scoreRight"></small></label>
+</div>
+<div id="window">
+<div id="field" style="--split:50%">
+<img id="right" alt="Steppe output" draggable="false">
+<img id="left" alt="Bilinear enlargement" draggable="false">
+<div class="caption" id="markLeft">Bilinear 2×</div>
+<div class="caption" id="markRight">Steppe 2×</div>
+<div id="divider"></div>
+<input type="range" min="0" max="1000" value="500" step="1" id="split" aria-label="Position of the comparison divider">
+</div>
+</div>
+<div class="toolbar">
+<div class="controls" id="simple" role="group" aria-label="Left image">
+<button id="bilinear" aria-pressed="true">Bilinear 2×</button>
+<button id="reference" aria-pressed="false">Original</button>
+</div>
+<span id="position" hidden></span>
+<div class="controls">
+<button id="zoom" aria-pressed="false">1:1 pixels</button>
+<button id="reset">Reset</button>
+</div>
+</div>
+<p class="hint">Drag the divider or use the arrow keys. Select Original to check the target on the left.</p>
+</section>
+</main>
+<footer>
+<span>Axis v1 1k by <a href="https://huggingface.co/datasets/refine-axis/axis-v1_1k">refine-axis</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Cropped, resized and upscaled</span>
+<span id="settings">Run 0000 · Raw weights · Corrected Euler · Shift 1.25 · T1 · No HFF</span>
+</footer>
+</div>
+<script>
+const samples = __EXAMPLES__;
+const variants = __MODELS__;
+const $ = id => document.getElementById(id);
+const stage = document.querySelector('.stage');
+let current = 0, mode = 'bilinear';
+const imagePath = (column, item) => column + '/' + item.name + '.png';
+function adjust() {
+  const pos = Number($('split').value)/10;
+  $('field').style.setProperty('--split', pos+'%');
+  $('markLeft').hidden = pos < 21;
+  $('markRight').hidden = pos > 79;
+  $('split').setAttribute('aria-valuetext', pos + '% ' + $('markLeft').textContent + ' and ' + (100-pos).toFixed(1) + '% ' + $('markRight').textContent);
+}
+function center() {
+  const viewport = $('window');
+  const [x,y] = samples[current].center;
+  viewport.scrollLeft = x - viewport.clientWidth/2;
+  viewport.scrollTop = y - viewport.clientHeight/2;
+  const ratio = stage.classList.contains("zoom") ? (viewport.scrollLeft + viewport.clientWidth/2) / $("field").clientWidth : 0.5;
+  $('split').value = Math.round(ratio*1000);
+  adjust();
+}
+function chooseMode(name) {
+  if(variants){
+    for (const side of ['Left','Right']) {
+      const option = variants[Number($('choice'+side).value)];
+      const image = $(side.toLowerCase());
+      image.src = imagePath(option.folder,samples[current]);
+      image.alt = option.name + ' · ' + samples[current].title;
+      $('mark'+side).textContent = option.compact;
+      $('score'+side).replaceChildren(option.detail,document.createElement('br'),option.metrics);
+    }
+    adjust();
+    return;
+  }
+  mode = name;
+  $('left').src = imagePath(mode,samples[current]);
+  $('markLeft').textContent = mode === 'bilinear' ? 'Bilinear 2×' : 'Original';
+  $('left').alt = $('markLeft').textContent + ' · ' + samples[current].title;
+  for (const id of ['bilinear','reference']) $(id).setAttribute('aria-pressed',String(mode===id));
+  adjust();
+}
+function select(index) {
+  current = index;
+  const sample = samples[index];
+  $('title').textContent = sample.title;
+  $('tag').textContent = sample.category + ' / ' + sample.name;
+  if(!variants) {
+    $('right').src = imagePath('model', sample);
+    $('right').alt = 'Steppe 2× · ' + sample.title;
+  }
+  $('position').textContent = String(index+1).padStart(2,'0') + ' / ' + String(samples.length).padStart(2,'0');
+  Array.from($('picker').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  chooseMode(mode);
+  center();
+}
+function zoom(active) {
+  stage.classList.toggle('zoom',active);
+  $('zoom').setAttribute('aria-pressed',String(active));
+  center();
+}
+samples.forEach((s,i)=>{
+  const button = document.createElement('button');
+  const thumbnail = document.createElement('img');
+  thumbnail.src = imagePath('bilinear',s);
+  thumbnail.alt = '';
+  const label = document.createElement('span');
+  label.textContent = s.title;
+  button.title = s.category + ' · ' + s.name;
+  button.append(thumbnail,label);
+  button.addEventListener('click',()=>select(i));
+  $('picker').append(button);
+});
+$('split').addEventListener('input',adjust);
+$('bilinear').addEventListener('click',()=>chooseMode('bilinear'));
+$('reference').addEventListener('click',()=>chooseMode('reference'));
+$('zoom').addEventListener('click',()=>zoom(!stage.classList.contains('zoom')));
+$('reset').addEventListener('click',()=>{
+  if(variants) { $('choiceLeft').value = '0'; $('choiceRight').value = '1'; }
+  zoom(false);
+  chooseMode('bilinear');
+});
+if(variants){
+  document.body.classList.add('compare');
+  $('variants').hidden = $('position').hidden = $('notes').hidden = false;
+  $('simple').hidden = true;
+  $('subtitle').textContent = 'AR11   /   AyVAE   /   512 → 1024 px';
+  $('settings').textContent = 'Raw weights · T1 · Seed 0 · No HFF';
+  document.querySelector('.hint').textContent='Choose an image for each side, then drag the divider. Select 1:1 pixels to inspect detail at native size.';
+  for (const side of ['Left','Right']){
+    const selectBox = $('choice'+side);
+    variants.forEach((v,i)=>selectBox.add(new Option(v.name,String(i))));
+    selectBox.value = side==='Left' ? '0' : '1';
+    selectBox.addEventListener('change',()=>chooseMode());
+  }
+  $('swap').addEventListener('click',()=>{
+    const left = $('choiceLeft'), right = $('choiceRight');
+    [left.value,right.value]=[right.value,left.value];
+    chooseMode();
+  });
+}
+select(0);
+</script>
+</body>
+</html>
