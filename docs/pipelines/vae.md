@@ -230,6 +230,91 @@ CUDA_VISIBLE_DEVICES="" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=8 \
     .venv/bin/python -I scripts/analysis/production_vae/rgb_references.py --rgb-probe vae_rgb_dit_v1
 ```
 
+### Frozen RGB classification on Imagenette at 256²
+
+Use the [image roundtrip roster](../../scripts/benchmarks/vae_roundtrip.py)
+with all three V1 bundles including encoders. Place the extracted Imagenette
+320 px release under `data/sources/imagenette2-320/{train,val}/<class>/*.JPEG`.
+Run both commands from the repository root on a CUDA machine.
+
+```bash
+.venv/bin/python -I scripts/benchmarks/encode_imagenette.py
+.venv/bin/python -I scripts/benchmarks/imagenette_linear_probe.py
+```
+
+The first command resizes each complete image to 256². It writes
+`data/cache/benchmarks/imagenette2_320_vae_rgb_256/<vae>/{train,val}.safetensors`
+with FP32 `latents` in NCHW order and int64 `labels`. The cache root holds
+`manifest.json` with class order, paths, labels and resized RGB hashes.
+Rerunning resumes at split boundaries. Move a row aside before changing
+its weights or encoder code, since the cache keys use the roster names.
+
+The second command only needs the cache. It writes `summary.md`, `results.json`
+and each row's validation labels and ten-way scores under
+`outputs/benchmarks/imagenette2_320_vae_rgb_256/`.
+See the [probe comparison](../../reports/vaes/imagenette_linear_probe.md)
+for feature definitions and differences from the 128² AR09 evaluation.
+
+### Matched DiT comparison
+
+Use the RGB cache above. For a quick test of all four channel widths,
+pass `--smoke` to both DiT commands. Smoke outputs go to
+`dev/imagenette_dit_smoke/`. The evaluator needs the source photos for its
+first Inception reference and all corresponding VAE decoders.
+
+```bash
+.venv/bin/python -I scripts/benchmarks/imagenette_linear_probe.py --patchify
+.venv/bin/python -I scripts/benchmarks/imagenette_dit.py
+.venv/bin/python -I scripts/benchmarks/imagenette_dit_eval.py
+.venv/bin/python -I scripts/analysis/imagenette_dit/compare.py
+```
+
+The first command writes a second set of probe scores in `grid16/`.
+The second trains one DiT per distinct RGB cache sequentially on one GPU
+with the same fixed update count. The third samples the EMA weights and
+scores all 15 decoder rows. The fourth verifies the saved results and writes
+`summary.md` and `comparison.png` with the first draw per class. See the [comparison](../../reports/vaes/imagenette_dit.md).
+
+Keep the directory `outputs/benchmarks/imagenette2_320_vae_dit_256/` for
+reuse. Each trained row contains `train.json`, `ema.safetensors` (including
+channel center and scale), `generated.safetensors` and `flow.json`. Decoder
+rows have `metrics.json`, Inception features and RGB sample sheets.
+Use `<row>/control/stop` to interrupt training at a reporting boundary,
+then remove it before restarting. Reruns skip completed rows, restarting
+an interrupted DiT from its initial seed. Move the output directory aside
+before changing data, weights, training or sampling settings.
+
+### Matched Steppe 2× on Imagenette
+
+Start from the 256² RGB cache above and the matched DiT results for the
+comparison table. The first command verifies the RGB manifest and encodes
+the 128² low-resolution views once into `bilinear_128/` inside that cache.
+The remaining commands use the same environment and one CUDA GPU.
+
+```bash
+.venv/bin/python -I scripts/benchmarks/imagenette_steppe_cache.py
+.venv/bin/python -I scripts/benchmarks/imagenette_steppe.py flux2 --smoke
+for name in steppe_teacher flux2 minimax_h3_image qwen_image_2_1 kvae_image_3_0 \
+    steppe_wit steppe_preview qwen_image_2_1_texture_fix flux2_small taef2 \
+    sd_3_5 flux_1 sdxl ming_image wan_2_1; do
+    .venv/bin/python -I -u scripts/benchmarks/imagenette_steppe.py "$name" || break
+done
+.venv/bin/python -I scripts/analysis/imagenette_steppe/compare.py --paired
+.venv/bin/python -I scripts/analysis/imagenette_steppe/compare.py
+.venv/bin/python -I scripts/analysis/imagenette_steppe/examples.py
+```
+
+Results live in `outputs/benchmarks/imagenette_steppe_128_256/<name>/`.
+Each unique training row saves raw weights, native normalization statistics,
+the training curve and upscaled validation codes. Identical encoder pairs
+share predictions after an equality check on both splits and resolutions.
+Each decoder has separate metrics, features and a sample grid. Stop a run
+with `<name>/control/stop`. Remove that file to rerun. A completed training
+row is reused, an interrupted training row restarts from seed zero.
+Move previous outputs aside before changing the experiment. The paired
+check needs only the teacher and FLUX.2 full results. See the
+[Steppe report](../../reports/vaes/imagenette_steppe.md).
+
 ## Independent opacity VAE
 
 The [calibration](../../scripts/pipelines/vae/calibrate.py) takes about 3½ minutes

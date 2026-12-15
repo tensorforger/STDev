@@ -58,6 +58,10 @@ Pipeline how-to (code map, commands, pitfalls, throughputs): `docs/pipelines/flu
 | [ar09_vae](vaes/ar09_vae.md) | current | [Training recipe](../research/ar09_vae/log.md#final-recipe-and-open-questions), Axis reconstruction, tile margins and data audit |
 | [ar09_noise](vaes/ar09_noise.md) | current | AR09, FLUX.2 and Qwen-Image 2.1 decoder sensitivity to latent errors |
 | [ar09_worst](vaes/ar09_worst.md) | current | Adversarial RGB roundtrips, periodic patterns and bounded photo changes |
+| [image_vae_roundtrip](vaes/image_vae_roundtrip.md) | current | 2026-12-15: all 15 image VAE rows (3 AyVAE decoders, FLUX.2 full / small / tiny, 9 others) on Axis v1 1k in one pipeline: patch FID, FID, PSNR, LPIPS, ΔE00, color shift, time, memory |
+| [imagenette_linear_probe](vaes/imagenette_linear_probe.md) | current | Imagenette 256² RGB classification across all 15 roundtrip rows. AyVAE 71.11% on spatial means and 75.34% on the full grid, FLUX.2 67.29% and 76.10% |
+| [imagenette_dit](vaes/imagenette_dit.md) | current | 256² RGB Imagenette, 16×16 grid and matched 30,720-update DiTs. Generation FID for H3 117.01, KVAE 122.53, FLUX.2 128.50 and AyVAE teacher 145.76 |
+| [imagenette_steppe](vaes/imagenette_steppe.md) | current | Matched Steppe 128→256 on Imagenette, 32,768 updates. FLUX.2 8.144 FID, KVAE 8.324, AyVAE teacher 8.819. Paired comparison with FLUX.2 |
 | [ar09_generation](vaes/ar09_generation.md) | current | Matched 30-minute and five-minute DiTs on frozen VAE representations |
 | [ar09_frozen_decoders](vaes/ar09_frozen_decoders.md) | current | Frozen KVAE encoders with local WiT decoders, normalization, fixed Steppe and DiT predictions, short joint tuning |
 | [ar09_responses](vaes/ar09_responses.md) | current | One-hour WiT continuations, encoder unfreezing, noise and Steppe denoising, DiT detail swaps and posterior sampling |

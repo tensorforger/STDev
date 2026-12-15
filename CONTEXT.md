@@ -30,7 +30,7 @@ Editing rules:
 | MiniMax-H3 video VAE 2x space + 2x frame rate (256x22 -> 512x39) | released (Steppe-H3-Video, 2026-12-08) | `vk50k_1k_h3_video`, null HFF, raw patch_fid / fvd: teacher 30 steps / shift 2 6.62 / 29.50, one-step student 7.99 / 44.42, multistep student 2 steps 7.49 / 38.45, 4 steps 7.55 / 36.23 (AR8 run_0016 9.19 / 42.4, trilinear 13.81 / 96.9, oracle 1.40 / 3.1) | HF `TensorForger/Steppe-H3-Video`; R2 `h3_video_pretrain_1gpu_v1` step 105670, `h3_video_distill_1gpu_v1` step 1123, `h3_video_multistep_distill_1gpu_v1` step 1090 | [production pretrain](reports/h3_video/pretrain.md) |
 | FLUX.2 small decoder, tile-exact (anchored GroupNorm) | dropped (in-image tone drift inherent to a local decoder; dominated by the Tiled VAE node) | Axis 1k roundtrip (1024 px, bf16): local v1 patch_fid 2.37 / PSNR 30.6, v2 2.48 / 30.4 (original small 0.68 / 36.5); ComfyUI 4096² tiled vs untiled 47.7-49.7 dB (original 25.6); Tiled VAE fast 512 px 36.7 vs ours 30.5 dB to the untiled decode | none (local exports only) | `reports/vaes/flux2_small_decoder_tiling.md` |
 | Custom local RGBA VAE (8×, 32 RGB + 8 or 16 alpha) | research (AR10 complete) | Raw bf16 posterior means, no HFF. Axis v1 1k RGB patch_fid 0.3076 for both (0133 identical). Native RGBA 1,024 layers × 8 renders, composite patch_fid 2.905 for 0041 and 1.960 for 0042 (Ming 2.788, 0133 with true alpha 1.365) | none published | [AR10 handoff and results](research/ar10_rgba/handoff.md) |
-| Steppe RGBA VAE V1 (8×, 32 RGB + 16 alpha, joint decoders) | trained | Axis v1 1k RGB / AR10 native composite patch_fid, bf16 posterior means, no HFF. Teacher (raw RGB, EMA alpha) 0.2948 / 1.418, joint WiT EMA 0.4744 / 3.363, preview raw 2.8873 / 10.055 (AR10 0042 raw 0.3076 / 1.960) | R2 `vae_rgb_v1`, `vae_alpha_v1`, `vae_wit_v1`, `vae_preview_v1` | [Production VAE and decoder comparison](reports/vaes/production.md) |
+| AyVAE = Steppe RGBA VAE V1 (8×, 32 RGB + 16 alpha, joint decoders) | trained (ComfyUI-Steppe 2.0.0 and AyVAE-2D drafted locally) | Axis v1 1k RGB / AR10 native composite patch_fid, bf16 posterior means, no HFF. Teacher (raw RGB, EMA alpha) 0.2948 / 1.418, joint WiT EMA 0.4744 / 3.363, preview raw 2.8873 / 10.055 (AR10 0042 raw 0.3076 / 1.960) | R2 `vae_rgb_v1`, `vae_alpha_v1`, `vae_wit_v1`, `vae_preview_v1` | [Production VAE and decoder comparison](reports/vaes/production.md) |
 | AR09 local RGB VAE (8×, 32 channels) | research | Axis v1 1k roundtrip (1024², posterior means, no HFF), 30-minute fine-tunes 0103 and 0111 mean patch_fid 0.2788, PSNR 38.30 dB (FLUX.2 full 0.7150 / 36.57, small decoder 0.6811 / 36.53) | none published | [paired conversions and evaluation](reports/vaes/ar09_vae.md) |
 
 Rules for updating this table:
@@ -448,3 +448,25 @@ eight** for the stronger short generation result.
   was 74.44 for 0042 and 69.84 for 0041 (Ming 74.93). One training seed. The unchanged RGB branch scored
   122.35 on Imagenette. Timed RGBA Steppe transfer and alpha decoder distillation remain unmeasured.
 - [Final comparison](reports/vaes/ar10_rgba.md#2026-12-14--ar10-summary-after-seven-rounds) · [Recipe and production handoff](research/ar10_rgba/handoff.md).
+
+### 32. Image VAE roundtrip comparison of all image VAEs (2026-12-15, 1× RTX 5090)
+
+One evaluation pipeline for every image VAE of the project. Each VAE encodes and decodes the 1,000 ground truths of
+`axis_v1_1k_flux2_2x` at 1024², with bf16 weights, deterministic latents and no HFF. RGBA VAEs get opaque alpha. Time
+and memory are measured at batch 1, eager. The suite reproduced every earlier Axis number; FLUX.2 full (0.715) is the
+reference.
+
+- **AyVAE high (teacher) is the best VAE on every quality metric:**
+  - patch FID 0.295 (FLUX.2 0.715; FLUX.1, the best third-party VAE, 0.580);
+  - PSNR 38.44 dB (KVAE 37.33, FLUX.2 36.57);
+  - LPIPS 0.0084 (FLUX.2 0.0125);
+  - low-frequency color shift 0.109 (FLUX.2 0.414).
+- **AyVAE medium (WiT) is second:** patch FID 0.474 / 37.14 dB with a 6.3 ms, 261 MiB decode. FLUX.2 needs 121 ms /
+  2.4 GiB and the small decoder 86 ms / 1.8 GiB.
+- **AyVAE low (preview)** scores 2.89 at 0.4 ms decode, near Wan 2.1, Qwen-Image 2.1 and H3 (2.30-2.47), which decode
+  more than 300× slower.
+- **Encoding:** AyVAE (63 ms, both encoders) matches the FLUX-family encoders.
+- **Other ranks:** SD 3.5 1.01, Qwen-Image 2.1 texture-fix 1.07 (official 2.44, 6.7 GiB decode peak), KVAE 1.70,
+  SDXL 1.74, TAEF2 1.98 (largest color shift, 1.05), Wan 2.1 2.30, H3 2.47 (released tiled path, 305 ms encode),
+  Ming 3.57.
+- [Report, full table and plot](reports/vaes/image_vae_roundtrip.md).

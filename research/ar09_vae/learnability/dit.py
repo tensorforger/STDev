@@ -13,12 +13,12 @@ FREQUENCIES = 128
 CLASSES = 10
 
 
-def positional_embedding() -> torch.Tensor:
-    """Fixed 8×8 sinusoidal spatial code [1,64,384] in [-1,1]."""
-    coordinate = torch.arange(8, dtype=torch.float32)
+def positional_embedding(side: int = 8) -> torch.Tensor:
+    """Fixed sinusoidal spatial code [1,side²,384] in [-1,1]."""
+    coordinate = torch.arange(side, dtype=torch.float32)
     y, x = torch.meshgrid(coordinate, coordinate, indexing="ij")
     rates = torch.exp(-math.log(10000) * torch.arange(WIDTH // 4) / (WIDTH // 4))
-    angles = torch.stack([y, x], dim=-1).reshape(1, 64, 2, 1) * rates
+    angles = torch.stack([y, x], dim=-1).reshape(1, side * side, 2, 1) * rates
     return torch.cat([angles.cos(), angles.sin()], dim=-1).flatten(2)
 
 
@@ -37,7 +37,7 @@ class Block(nn.Module):
         )
 
     def forward(self, tokens: torch.Tensor, condition: torch.Tensor) -> torch.Tensor:
-        """Hidden tokens [B,64,384] and time plus class [B,384] to updated [B,64,384]."""
+        """Hidden tokens [B,L,384] and time plus class [B,384] to updated [B,L,384]."""
         batch, length, width = tokens.shape
         shift, scale, gate, mlp_shift, mlp_scale, mlp_gate = (
             self.modulation(condition).unsqueeze(1).chunk(6, dim=-1)
@@ -94,7 +94,7 @@ class DiT(nn.Module):
     def forward(
         self, state: torch.Tensor, sigma: torch.Tensor, labels: torch.Tensor
     ) -> torch.Tensor:
-        """Noisy [B,64,128], noise fraction [B] in [0,1], and class [B] in 0..10 to velocity [B,64,128]."""
+        """Noisy [B,L,C], noise fraction [B] in [0,1], and class [B] in 0..10 to velocity [B,L,C]."""
         angles = sigma[:, None].float() * self.frequencies
         time = self.time(torch.cat([angles.cos(), angles.sin()], dim=1))
         embedded = time + self.classes(labels).to(time.dtype)
