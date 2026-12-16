@@ -1,0 +1,22 @@
+[
+  {
+    "index": 13,
+    "ranks": 7,
+    "accumulation": 1,
+    "seconds": 10.62358804885298,
+    "updates": 32,
+    "tokens": 2868480.0,
+    "global_tokens_s": 270010.4697969447,
+    "peak": 20.96653938293457
+  },
+  {
+    "index": 13,
+    "ranks": 7,
+    "accumulation": 2,
+    "seconds": 19.614217137917876,
+    "updates": 32,
+    "tokens": 5736960.0,
+    "global_tokens_s": 292489.87913514045,
+    "peak": 22.196017742156982
+  }
+]

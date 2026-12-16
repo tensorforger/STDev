@@ -9,6 +9,7 @@ work), **reference** (still valid knowledge, not the current line), **superseded
 
 | Report | Date | Status | Content |
 |---|---|---|---|
+| [scaling](ayvae/scaling.md) | 2026-12-16 | reference | Eight one-hour mixed RGBA trials, Axis 1k and measured seven-GPU throughput for a 48-hour base pretrain. |
 | [ar11_recipe](ayvae/ar11_recipe.md) | 2026-12-15 | reference | AR11 training recipe for three AyVAE upscalers and two translators, including schedules, cost and production checks. |
 | [ar11_pipeline](ayvae/ar11_pipeline.md) | 2026-12-15 | reference | AR11 results across 15 rounds. Sampling, pruning, distribution matching and Qwen Image 2.1 / FLUX.2 translation. |
 

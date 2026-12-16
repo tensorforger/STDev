@@ -10,6 +10,9 @@ then freezes both encoders for WiT and preview distillation.
 The [V1 report](../reports/vaes/production.md) covers reconstruction,
 generation and decoder latency.
 
+The [Steppe–AyVAE production guide](pipelines/ayvae.md#production-pretrain) covers
+the 48-hour RGBA base, hourly Axis panels, pause controls, R2 recovery and TensorBoard.
+
 ## Stages
 
 | Stage | Wall time (8x RTX 5090) | GPU split | Launcher | Output |
