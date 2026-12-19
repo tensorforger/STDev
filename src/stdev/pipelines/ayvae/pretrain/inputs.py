@@ -7,7 +7,7 @@ import queue
 import random
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -42,10 +42,29 @@ def shard_paths(paths: RunPaths, name: str) -> list[str]:
     return paths_list
 
 
+def release_shards(
+    paths: RunPaths, previous: dict[str, Sequence[int]], current: dict[str, Sequence[int]]
+) -> None:
+    """Drop completed shard files only after committing the new source positions."""
+    for name, (number, _) in current.items():
+        start = previous.get(name, (0, 0))[0]
+        if start >= number:
+            continue
+        listing = shard_paths(paths, name)
+        directory = (paths.root / "input" / name).resolve()
+        for index in range(start, number):
+            key = listing[index % len(listing)]
+            if key == listing[number % len(listing)]:
+                continue
+            file = directory / key
+            if directory in file.resolve().parents:
+                file.unlink(missing_ok=True)
+
+
 def samples(
     paths: RunPaths, name: str, cursor: tuple[int, int], stop: threading.Event
 ) -> Iterator[tuple[tuple[int, int], bytes]]:
-    """Keep one private Parquet shard per source, advancing the cursor only on committed pairs."""
+    """Read pinned shards until stopped. Retain files needed to replay the open window."""
     from huggingface_hub import hf_hub_download
 
     source = DATASETS[name]
@@ -78,7 +97,6 @@ def samples(
                     yield (number, position), payload
             finally:
                 stream.close()
-            local.unlink(missing_ok=True)
         except Exception as error:
             failures += 1
             print("stream retry", name, number, type(error).__name__, failures, flush=True)

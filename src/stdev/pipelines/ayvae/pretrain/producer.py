@@ -1,12 +1,14 @@
 """Encode the next balanced windows on a dedicated device with checkpoint-aware eviction."""
 
 import argparse
+import os
 import shutil
 import signal
 import threading
 import time
 from collections import Counter
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
@@ -28,12 +30,23 @@ from stdev.pipelines.ayvae.pretrain.config import (
     window_directory,
     write_json,
 )
-from stdev.pipelines.ayvae.pretrain.inputs import Pair, SourceWorker, WindowDigests
 from stdev.pipelines.ayvae.scaling import DATA
 from stdev.pipelines.h3_translator.pretrain.config import area_class_of
 from stdev.storage.environment import load_env_file
 from stdev.training.run_paths import RunPaths, data_run_paths
 from stdev.vaes.steppe_rgba_vae import SteppeRGBAVAE
+
+if TYPE_CHECKING:
+    from stdev.pipelines.ayvae.pretrain.inputs import Pair
+
+
+def configure_downloads(paths: RunPaths) -> None:
+    """Select the Hub transport for this producer before the source readers import it."""
+    if (paths.control / "use_xet").is_file():
+        os.environ["HF_HUB_DISABLE_XET"] = "0"
+        os.environ.setdefault("HF_XET_NUM_CONCURRENT_RANGE_GETS", "8")
+        os.environ.setdefault("HF_XET_CACHE", str(paths.root / "input" / ".xet"))
+        print("Using Xet for Hub shard downloads", flush=True)
 
 
 class Encoder:
@@ -43,7 +56,7 @@ class Encoder:
         self.codec = SteppeRGBAVAE(TEACHER).model
         self.opaque = {}
 
-    def encode(self, pair: Pair, directory: Path) -> None:
+    def encode(self, pair: "Pair", directory: Path) -> None:
         codes = {}
         for key, array in [("source", pair.source), ("target", pair.target)]:
             values = torch.from_numpy(np.require(array, requirements=["W"])).cuda()
@@ -84,6 +97,10 @@ def excluded_digests() -> set[str]:
 
 @torch.inference_mode()
 def produce(paths: RunPaths, seconds: int, maximum: int, stop: threading.Event) -> None:
+    configure_downloads(paths)
+    from stdev.pipelines.ayvae.pretrain.inputs import SourceWorker, WindowDigests, release_shards
+
+    stream_timeout = 1200 if (paths.control / "use_xet").is_file() else 420
     start = time.monotonic()
     deadline = start + seconds if seconds else float("inf")
     state = read_json(paths.producer_state)
@@ -125,6 +142,7 @@ def produce(paths: RunPaths, seconds: int, maximum: int, stop: threading.Event) 
             if temporary.exists():
                 shutil.rmtree(temporary)
             temporary.mkdir()
+            previous = dict(cursor)
             rows = []
             tokens = 0
             started = time.monotonic()
@@ -135,7 +153,7 @@ def produce(paths: RunPaths, seconds: int, maximum: int, stop: threading.Event) 
                 while paths.encoder_pause.exists() and not stop.is_set():
                     stop.wait(1)
                 name = tuple(QUOTAS)[offset % len(QUOTAS)]
-                pair = workers[name].get(min(deadline, time.monotonic() + 420))
+                pair = workers[name].get(min(deadline, time.monotonic() + stream_timeout))
                 if pair is None:
                     if stop.is_set() or time.monotonic() >= deadline:
                         return
@@ -169,6 +187,7 @@ def produce(paths: RunPaths, seconds: int, maximum: int, stop: threading.Event) 
             write_json(temporary / "state.json", state)
             temporary.rename(window_directory(paths, index))
             write_json(paths.producer_state, state)
+            release_shards(paths, previous, cursor)
             statistics = dict(
                 window=index,
                 pairs=WINDOW,

@@ -1,0 +1,2 @@
+export NCCL_CUMEM_HOST_ENABLE=0 P=scripts/pipelines/ayvae
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True

@@ -237,6 +237,14 @@ WEIGHTS: tuple[WeightSource, ...] = (
         ("vae_benchmark", "ar09"),
     ),
     WeightSource(
+        "sd15_vae", "stable-diffusion-v1-5/stable-diffusion-v1-5", "stable-diffusion-v1-5",
+        ("vae/config.json", "vae/diffusion_pytorch_model.safetensors"), "vae/diffusion_pytorch_model.safetensors", ("sd15",),
+    ),
+    WeightSource(
+        "dinac3_96", "data-archetype/dinac3_96", "dinac3_96",
+        ("config.json", "model.safetensors", "dinac3/*.py", "LICENSE*"), "model.safetensors", ("dinac3",),
+    ),
+    WeightSource(
         "sdxl_vae",
         "stabilityai/sdxl-vae",
         "sdxl-vae",

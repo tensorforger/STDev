@@ -9,6 +9,18 @@ work), **reference** (still valid knowledge, not the current line), **superseded
 
 | Report | Date | Status | Content |
 |---|---|---|---|
+| [Fixed-grid fine-tune](ayvae/grid_finetune.md) | 2026-12-18 | current | 30 minutes on eight GPUs, paired low-step Axis v1 results and the tuned weights. |
+| [AyVAE noise distributions](ayvae/noise_sampling.md) | 2026-12-18 | current | Matched continuous, plateau, endpoint and grid fine-tunes with full Axis and velocity diagnostics. |
+| [AyVAE initial noise](ayvae/initial_noise.md) | 2026-12-18 | current | Eight full Axis samplers, paired edge errors and seed selection on 30 crops. |
+| [AyVAE edge fine-tune](ayvae/edge.md) | 2026-12-18 | current | One-hour eight-GPU endpoint run, final raw and EMA Axis results and R2 artifacts. |
+| [AyVAE one-step RF](ayvae/rf.md) | 2026-12-18 | current | Guided single-step teacher candidate, full Axis comparison and generation speed. |
+| [AyVAE compact students](ayvae/compact.md) | 2026-12-18 | current | Five-hour pruned one-step runs, 80/20 shared targets, full Axis curves and measured latency. |
+| [Compact DMD](ayvae/dmd.md) | 2026-12-18 | current | Paired control and three DMD strengths per one-step student. |
+| [FLUX.2 to Ay RGB pilot](ayvae/flux_translator.md) | 2026-12-18 | current | Four sizes, direct compact training and the 2026-12-19 multiresolution production candidate. |
+| [Qwen Image 2.1 to Ay RGBA](ayvae/qwen_translator.md) | 2026-12-19 | current | 102M two-hour transfer, Axis 1k, layer transparency and sampling noise comparisons. |
+| [Ming Image 0.2 to Ay RGBA](ayvae/ming_translator.md) | 2026-12-19 | current | 102M two-hour transfer, Axis 1k and held-out layer fidelity across 16 settings. |
+| [pretrain](ayvae/pretrain.md) | 2026-12-18 | current | Completed 502M RGBA pretrain, validation against the scaling fit, and eight Axis 1k samplers with raw and EMA weights. |
+| [Internals at hour 20](ayvae/internals.md) | 2026-12-17 | reference | Head and block removals, 2×2 attention, texture responses and opacity in the 502M RGBA model. |
 | [scaling](ayvae/scaling.md) | 2026-12-16 | reference | Eight one-hour mixed RGBA trials, Axis 1k and measured seven-GPU throughput for a 48-hour base pretrain. |
 | [ar11_recipe](ayvae/ar11_recipe.md) | 2026-12-15 | reference | AR11 training recipe for three AyVAE upscalers and two translators, including schedules, cost and production checks. |
 | [ar11_pipeline](ayvae/ar11_pipeline.md) | 2026-12-15 | reference | AR11 results across 15 rounds. Sampling, pruning, distribution matching and Qwen Image 2.1 / FLUX.2 translation. |

@@ -4,6 +4,7 @@ import argparse
 import fcntl
 import json
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import cv2
@@ -41,7 +42,10 @@ from stdev.vaes.steppe_rgba_vae import SteppeRGBAVAE
 class Predictor:
     """Load just the requested network from the pinned BF16 snapshot."""
 
-    def __init__(self, snapshot: Path, weights: str) -> None:
+    def __init__(
+        self, snapshot: Path, weights: str, *, sampler: Callable[..., torch.Tensor] = sample
+    ) -> None:
+        self.sampler = sampler
         with safe_open(snapshot, framework="pt", device="cpu") as tensors:
             self.metadata = json.loads(tensors.metadata()["steppe"])
             if self.metadata["teacher_sha256"] != TEACHER_HASH:
@@ -58,7 +62,15 @@ class Predictor:
                 if key.startswith(prefix)
             }
             scales = tuple(self.metadata["model_config"]["residual_std"])
-            network = AyUpscaler(config(self.metadata["index"], scales))
+            if any(k.startswith("conditioning.guidance_projection.") for k in state):
+                from stdev.pipelines.ayvae.rf import GuidedAyUpscaler
+                from stdev.pipelines.flux2.model import ModelConfig
+
+                network = GuidedAyUpscaler(
+                    ModelConfig(**{**self.metadata["model_config"], "residual_std": scales})
+                )
+            else:
+                network = AyUpscaler(config(self.metadata["index"], scales))
             network.load_state_dict(state, strict=True, assign=True)
         self.model = network.to(
             device="cuda", dtype=torch.bfloat16, memory_format=torch.channels_last
@@ -73,7 +85,7 @@ class Predictor:
         source = torch.cat(
             [self.low[indices].cuda(), self.alpha.expand(len(indices), -1, -1, -1)], 1
         )
-        raw = sample(self.model, source, self.statistics, indices.cuda() % QUALITY_BATCH_SIZE)
+        raw = self.sampler(self.model, source, self.statistics, indices.cuda() % QUALITY_BATCH_SIZE)
         prediction = torch.cat([self.codec.rgb.decode(part[:, :32, None]) for part in raw.split(4)])
         if prediction.shape != (len(indices), 3, 1024, 1024) or not prediction.isfinite().all():
             raise ValueError("Invalid RGB prediction")
@@ -88,7 +100,7 @@ def average(rows: list[dict]) -> dict[str, float]:
 
 
 def visual(
-    predict: Predictor,
+    predict: Callable[[torch.Tensor], torch.Tensor],
     data: ImageBenchmarkSet,
     directory: Path,
     selected: list[dict],
@@ -96,7 +108,7 @@ def visual(
     weights: str,
     step: int,
 ) -> dict[str, float]:
-    """Score only the inspection subset, without feature extraction."""
+    """Predict CPU indices [B] as RGB [B,3,1024,1024] in [0,1] units and score the inspection subset."""
     samples = directory / "samples"
     details = directory / "details"
     samples.mkdir(parents=True, exist_ok=True)

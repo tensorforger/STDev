@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>Inside Steppe–AyVAE · Hour 20</title>
+<style>
+:root{--ink:#142537;--muted:#566779;--line:#dce2e6;--page:#f3f5f7;--teal:#086d68;--blue:#314c92;--rust:#a74b22;--soft:#e8f4f1}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,select{color:inherit;font:inherit;cursor:pointer}select{border:1px solid #bfcbd4;border-radius:7px;background:#fff;padding:8px 27px 8px 10px;font-size:14px;max-width:100%}
+button{background:none;border:0}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #f68d3a;outline-offset:2px}
+h1,h2,h3,p,figure,dl,dd{margin:0}h1{font-size:clamp(30px,3.6vw,54px);line-height:1.12;font-weight:670;letter-spacing:-.045em}
+h2{font-weight:660;letter-spacing:-.035em;font-size:26px;line-height:1.22}h3{font-size:18px;letter-spacing:-.02em;font-weight:650}
+p+p{margin-top:.65em}a{color:var(--teal)}.container{width:min(1400px,94vw);margin:auto}header{background:#102537;color:#fff;padding:27px 0 29px}
+.cap{font:600 11px/1.45 ui-monospace,"DejaVu Sans Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+header .cap{color:#81d3c1;margin-bottom:9px}.headerRow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.stamp{display:flex;gap:8px;flex-wrap:wrap}.stamp span{font:13px monospace;border:1px solid #496171;border-radius:6px;padding:7px 11px;color:#def0f1}
+#intro{margin-top:11px;color:#ccdae6;max-width:1030px;font-size:16px}
+nav{background:#fff;box-shadow:0 1px 0 var(--line);margin-bottom:24px}.navInner{display:flex;align-items:stretch;gap:32px;overflow-x:auto}.navInner button{padding:16px 0 13px;white-space:nowrap;color:var(--muted);font-size:15px;font-weight:600;border-bottom:3px solid transparent}
+.navInner button.active{color:var(--teal);border-bottom-color:var(--teal)}nav b{font-weight:550;opacity:.7;margin-left:5px;font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:21px 23px;min-width:0}.columns{display:grid;grid-template-columns:1.22fr 1fr;gap:17px;align-items:start}.stack{display:grid;gap:17px;min-width:0}.spread{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sub{font-size:14px;color:var(--muted);margin-top:7px}.top{margin-bottom:16px}.note{background:#f1f6f7;color:#34505e;border-left:3px solid #76a9ac;padding:12px 14px;border-radius:0 7px 7px 0;margin-top:15px;font-size:14px}
+[hidden]{display:none!important}.muted,small,figcaption{color:var(--muted)}.muted,figcaption{font-size:13px}label{font-size:13px;font-weight:600;display:block}.group{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+#heat{display:grid;grid-template-columns:35px repeat(18,minmax(0,1fr));gap:3px;align-items:stretch;margin-top:12px}
+#heat>span{display:grid;place-items:center;color:#536578;font:11.5px/1.4 monospace}#heat .cell{min-width:0;height:clamp(15px,1.55vw,26px);border-radius:3px;border:1px solid #11283c0c;padding:0;position:relative}
+.cell.selected,.cell:hover{outline:2px solid var(--ink);outline-offset:1px;z-index:1}.cell.selected:after{content:"";position:absolute;top:50%;left:50%;width:6px;height:6px;background:#fff;box-shadow:0 0 0 1.5px #102332;border-radius:50%;transform:translate(-50%,-50%)}
+#heat .focusIndex{color:var(--ink);font-weight:750}.legend{display:flex;gap:9px;align-items:center;font-size:12px;color:var(--muted);margin-top:11px}.ramp{height:9px;border-radius:3px;flex:1}
+#readout{margin-top:10px;font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}#readout span{color:var(--teal);font-weight:650}#headDescription{min-height:40px}
+.mini{padding:5px 9px;border:1px solid #bbcad1;border-radius:6px;color:var(--teal);font-size:13px;background:white;font-weight:560}
+.mini:hover,.mini[aria-pressed=true]{background:var(--soft);border-color:#80bab1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:17px}.stats div{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+dt{color:var(--muted);font-weight:520;font-size:12px}dd{font-size:22px;font-weight:620;letter-spacing:-.025em}dd small{font-size:12px;font-weight:500}
+hr{border:none;border-top:1px solid var(--line);margin:19px 0}.row{display:flex;gap:12px;align-items:center}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.kicker{display:flex;align-items:center;gap:10px;margin-bottom:7px}.dot{width:8px;height:8px;background:#219c89;border-radius:50%}
+.mapPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:15px}
+canvas,img{display:block;width:100%;height:auto}.mapPair canvas{border-radius:5px;cursor:crosshair;touch-action:manipulation}figure>figcaption{margin-top:7px;line-height:1.35}.mapPair figure{min-width:0}
+.headpick{white-space:nowrap;display:inline-flex;align-items:center;gap:5px}.headpick button{border-radius:6px;padding:2px 10px;border:1px solid var(--line);font-weight:600;font-size:16px}
+#selectedHead{font-size:25px}#legendLine{margin-top:5px;font-size:13px;color:var(--muted)}.tableWrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap}td,th{border-bottom:1px solid #e9eef1;padding:7px 5px}th{font-size:11px;color:var(--muted);font-weight:580;letter-spacing:0}table th:first-child,table td:first-child{text-align:left}
+tr.picked{background:#e7f5f2}tr.pickable{cursor:pointer}tr.pickable:hover{background:#edf1f7}td button{padding:0;font:600 13px monospace;color:var(--teal)}
+.bars{display:flex;gap:7px;align-items:center}.bars span{width:55px;text-align:right}.bars .track{height:10px;background:#f0f3f6;border-radius:2px;flex:1;min-width:80px;position:relative}.track b{display:block;position:absolute;left:0;top:0;height:10px;border-radius:2px;background:var(--teal)}.track i{position:absolute;top:-2px;height:14px;width:1px;background:#667783}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.gallery img,.gallery canvas{border-radius:6px}
+.primer{margin:0 0 18px;max-width:1050px}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin:4px 0 16px}
+.controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:16px}.controls label{color:var(--muted)}.controls select{display:block;margin-top:5px}
+#featurePanel .gallery{gap:17px}#featurePanel .stats{grid-template-columns:repeat(5,1fr)}.gallery h3{margin-bottom:9px;font-size:15px}
+#response{width:100%;display:block;margin-top:10px;overflow:visible}.methodGrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.methodGrid .card{overflow-x:auto}.methodGrid p{font-size:14px;margin-top:9px}.methodGrid h3{color:var(--teal)}.methodGrid table{margin-top:12px}
+footer{color:var(--muted);font-size:12px;padding:23px 0 34px}footer>.container{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#alert{background:#fee2ca;padding:10px;text-align:center}.formula{font:13px monospace;color:var(--muted)}
+@media(max-width:1000px){.columns{grid-template-columns:1fr}.container{max-width:780px}.methodGrid{grid-template-columns:1fr}.navInner{gap:20px}.gallery{gap:9px}#featurePanel .stats{grid-template-columns:repeat(3,1fr)}#heat .cell{height:22px}}
+@media(max-width:600px){.container{width:94vw}body{font-size:14px}header{padding:20px 0}#intro{font-size:14px}.card{padding:16px 13px}.navInner{gap:17px}nav b{display:none}#heat{gap:2px;grid-template-columns:25px repeat(18,minmax(0,1fr))}#heat>span{font-size:9px}#heat .cell{height:16px}.stats,#featurePanel .stats{grid-template-columns:repeat(2,1fr)}.stats dd{font-size:19px}#featurePanel .gallery{grid-template-columns:1fr 1fr;gap:12px}#featurePanel figure:first-child{grid-column:1/-1;max-width:270px;margin:auto}.gallery h3{font-size:13px}.stamp span{font-size:11px}.bars .track{min-width:22px}.bars span{width:44px}.bars{gap:4px}td,th{padding:6px 3px;font-size:11px}th{white-space:normal}td button{font-size:11px}table{white-space:normal}#featurePanel td:nth-child(2){white-space:nowrap}.mapPair{gap:9px}h2{font-size:22px}.controls{gap:8px}}
+@media print{body{background:white;font-size:11px}header{padding:16px 0}nav,#alert,button.mini,.headpick,footer{display:none}.card{padding:12px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.patches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:7px}
+.patches img{border-radius:5px;image-rendering:pixelated}
+.patches figcaption{font:12px ui-monospace,monospace}
+@media(max-width:610px){.patches{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#sourceCell{cursor:crosshair}#routeMaps canvas{border-radius:3px}#offsets table td:first-child{white-space:normal}
+#offsets tr.picked td{background:var(--soft);font-weight:600;color:#086d68}
+@media (max-width:670px){#routeMaps{grid-template-columns:1fr 1fr}#routeMaps figure:first-child{grid-column:1/-1;max-width:74%;margin:auto}#offsets .controls{gap:8px}#offsets .controls select{font-size:12px;max-width:190px}#offsets table{font-size:12px}#offsets th{white-space:normal}.navInner{gap:13px}.navInner button{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="alert" hidden>Preview with partial sample counts</div>
+<header><div class="container">
+<div class="cap">Steppe research &nbsp; / &nbsp; RGBA base pretraining</div>
+<div class="headerRow"><h1>Inside Steppe–AyVAE</h1><div class="stamp"><span>Hour 20</span><span>Step 95,608</span><span>502.3M · EMA</span></div></div>
+<p id="intro"></p>
+</div></header>
+<nav><div class="container navInner" aria-label="Diagnostics">
+<button data-tab="attention">Attention <b>432 heads</b></button><button data-tab="offsets">2×2 routing</button><button data-tab="blocks">Residual blocks <b>26</b></button>
+<button data-tab="features">Feature maps <b>9 units</b></button><button data-tab="methods">Methods</button></div></nav>
+<main class="container">
+<section id="attention" class="columns">
+<div class="card">
+<div class="spread"><h2>Head measurements</h2><select aria-label="Head measurement" id="metric"></select></div>
+<p class="sub" id="headDescription"></p>
+<div id="heat" aria-label="Select a head by block and number"></div>
+<div id="readout"></div>
+<div class="legend"><span id="scaleLow"></span><div id="ramp" class="ramp"></div><span id="scaleHigh"></span></div>
+<p id="legendLine"></p>
+<div class="chips">
+<button class="mini" data-pick="B08.H14">Strongest 2×2 pattern</button><button class="mini" data-pick="B24.H11">Closest to uniform</button>
+<button class="mini" data-pick="B03.H16">Most similar pair</button>
+<button class="mini" data-pick="B19.H13">Opacity boundaries</button>
+<button class="mini" data-pick="B12.H05">Edge direction</button>
+<button class="mini" data-pick="B05.H05">Local contrast</button><button class="mini" id="biggest">Largest loss increase</button><button class="mini" id="smallest">Largest loss decrease</button>
+</div>
+<div id="jointCard" hidden><hr><h3>Removing multiple heads together</h3><p class="sub top">Groups are fixed before evaluating the second 128-image half. Loss changes are relative to the intact model. PSNR comes from the Axis panel and alpha error from 96 Prism pairs.</p>
+<div class="tableWrap"><table><thead><tr><th>Group</th><th>Heads</th><th>Δ loss</th><th>Δ dB</th><th>Δ alpha MAE</th></tr></thead><tbody id="groupRows"></tbody></table></div><p class="sub" id="groupNote"></p></div>
+</div>
+<div class="stack">
+<div class="card">
+<div class="kicker"><span class="dot"></span><span class="cap">Selected component</span></div>
+<div class="spread"><h2 id="selectedHead"></h2><div class="headpick"><button aria-label="Previous head" id="prevHead">‹</button><button aria-label="Next head" id="nextHead">›</button></div></div>
+<dl id="headStats" class="stats"></dl>
+<p class="note" id="removal"></p><p class="sub" id="repeat" hidden></p>
+<p class="sub" id="peer"></p><p class="sub" id="routing"></p><p class="sub" id="opacity"></p>
+</div>
+<div class="card">
+<div class="spread"><h3>Attention within an 8 × 8 window</h3><select id="example" aria-label="Attention example"></select></div>
+<p class="sub" id="windowIntro"></p>
+<div class="mapPair">
+<figure><canvas width="448" height="448" id="query" tabindex="0" aria-label="Query location, use arrow keys to move"></canvas><figcaption id="queryCap"></figcaption></figure>
+<figure><canvas width="448" height="448" id="keys" aria-label="Attention probability per key"></canvas><figcaption id="keyCap"></figcaption></figure>
+</div>
+<div class="legend"><span>0%</span><div class="ramp" id="keyScale"></div><span id="topAttention"></span></div>
+<p class="sub" id="phaseReadout"></p>
+</div></div>
+<div class="card" id="mapCard" style="grid-column:1/-1" hidden>
+<div class="columns" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr))">
+<div><p class="cap">Head activity and local structure</p><h2 id="mapTitle"></h2>
+<p class="sub" id="mapExplain"></p><p class="note" id="mapTest"></p>
+<p class="sub">The three views use the same input as the 8 × 8 example above. When the mixed mean is selected, this card shows Axis 0298.</p></div>
+<div class="gallery">
+<figure><img id="headInput" alt="Source image"><figcaption id="headInputCaption"></figcaption></figure>
+<figure><canvas width="512" height="512" id="responseMap"></canvas><figcaption id="mapName"></figcaption></figure>
+<figure><canvas width="512" height="512" id="targetMap"></canvas><figcaption id="targetName"></figcaption></figure>
+</div></div>
+</div>
+</section>
+<section id="offsets" class="stack" hidden>
+<div class="card">
+<div class="spread"><h2>One position in each of 16 source cells</h2>
+<div class="controls"><label>Learned head<select id="routeHead"></select></label>
+<label>Compare with<select id="rule"></select></label></div></div>
+<p class="sub">Pixel shuffle gives each source cell four output positions. Each thick square below encloses one such cell. Choose a query on the left to see which positions it reads from in an 8 × 8 attention window.</p>
+<div class="gallery" id="routeMaps">
+<figure><h3>Matching positions</h3><canvas width="448" height="448" id="sourceCell" tabindex="0" aria-label="Choose a query within the sixteen source cells, or press an arrow key"></canvas><figcaption id="routeQuery"></figcaption></figure>
+<figure><h3 id="observedName"></h3><canvas width="448" height="448" id="actualMap" aria-label="Observed mean attention"></canvas><figcaption id="routeMeasured"></figcaption></figure>
+<figure><h3 id="ruleName"></h3><canvas width="448" height="448" id="ruleMap" aria-label="Alternative weights"></canvas><figcaption id="ruleInfo"></figcaption></figure>
+</div>
+<div class="legend"><span>0%</span><div class="ramp" id="routeRamp"></div><span id="routeMax"></span></div>
+<p class="sub">The two heatmaps share a scale. The observed map averages 3,072 complete windows from the 96 mixed validation images. The selected query readout uses the rounded display data. The table uses unrounded weights for every query.</p>
+</div>
+<div class="columns"><div class="card"><h3>Where does the attention go?</h3>
+<p class="sub top">These five groups of keys partition the whole window. The seven heads were selected for assigning over 90% to positions with matching row and column parity.</p>
+<div class="tableWrap"><table><thead><tr><th>Position relative to query</th><th>Uniform</th><th>Seven heads</th><th id="routeColumn"></th></tr></thead><tbody id="positionRows"></tbody></table></div>
+<p class="note" id="across"></p>
+</div><div class="card"><h3>What a new layer might help with</h3>
+<p class="sub">A standard 3 × 3 convolution only sees the center and its immediate neighbors. The next matching position is two tokens away. A dilation of two reaches matching positions in neighboring cells. Almost half the attention in the seven heads reaches beyond even those cells.</p>
+<p class="sub">I would first try a +0.75 starting bias on one head in selected middle blocks, favoring even row and column offsets. The existing table stays trainable. Another would replace one head with fixed pooling over matching slots. Both need training comparisons at equal cost.</p>
+<p class="sub">This pattern spans two output tokens, or 16 decoded pixels. The 8-pixel stripe that appears when the first block is skipped is a separate observation.</p>
+</div></div>
+<div class="card"><h3>Changing all seven heads at once</h3><p class="sub top" id="offsetIntro"></p>
+<div class="tableWrap"><table><thead><tr><th>Operation</th><th>Δ velocity MSE</th><th>Paired 95% interval</th><th>Benefit retained</th></tr></thead><tbody id="offsetRows"></tbody></table></div>
+<p class="sub">Benefit retained is one minus the loss increase divided by the cost of removing the seven heads. Negative values mean the operation did worse than removal. These are replacements at fixed weights. Speed and final quality after training can differ.</p>
+</div>
+<div class="card">
+<div class="columns">
+<div><h3>A head start using the existing bias table</h3>
+<p class="sub top">Add a small number to the logits whenever both the row and column offsets are even. At initialization this favors the right positions while still allowing mixing across all four. The 15 × 15 relative bias table remains trainable.</p>
+<label for="bonus">Matching logit bonus &nbsp; <output id="bonusValue"></output></label>
+<input type="range" min="0" max="4" value="0.75" step="0.05" id="bonus" style="width:100%;margin:14px 0;accent-color:#086d68">
+<div style="height:18px;display:flex;border-radius:4px;overflow:hidden;background:#dde5eb"><div id="priorBar" style="background:#0b8179"></div></div>
+<p class="sub" id="priorResult"></p>
+<p class="sub">The slider describes a bias alone. Content also matters. This is the softmax share for matching offsets when all query–key products are equal. It does not predict a training gain.</p>
+</div>
+<div><h3>What the model learned</h3>
+<p class="sub" id="biasExplanation"></p>
+<p class="sub" id="biasHoldout"></p>
+<div class="tableWrap" id="priorTable" hidden><table><thead><tr><th>Replacement bias</th><th>Bias match</th><th>Δ MSE</th><th>Retained</th></tr></thead><tbody id="priorRows"></tbody></table></div>
+<p id="priorConclusion" class="sub"></p>
+</div></div></div>
+<div class="card" id="factorCard" hidden><h3>Do the heads just label the four slots?</h3>
+<p class="sub top">Each output can be split into its image-wide mean, one correction for each of four slots shared across the image, one correction per cell shared across its four slots, and the remaining interaction. We change the output before the head projection and rerun all later layers. “Fixed” uses a slot correction estimated from 96 separate images.</p>
+<div class="tableWrap"><table><thead><tr><th>Output used</th><th>Δ velocity MSE</th><th>Paired 95% interval</th><th>Benefit retained</th></tr></thead><tbody id="factorRows"></tbody></table></div><p class="sub" id="factorShares"></p></div>
+</section>
+<section id="blocks" hidden>
+<div class="columns">
+<div class="stack"><div class="card"><h2>Skip one block</h2><p class="sub top" id="blockIntro"></p>
+<div class="tableWrap"><table><thead><tr><th>Block</th><th>Δ loss</th><th>Δ PSNR · dB</th><th>Δ mask MAE</th><th>Update / input</th></tr></thead><tbody id="blockRows"></tbody></table></div>
+<p class="sub">The colored bars show signed changes. Loss bars use a logarithmic scale. PSNR bars use a linear scale, with gains to the right of zero. Mask MAE is the relative change on 96 Prism inputs. A positive value means higher error.</p>
+</div>
+<div class="card" id="periodCard" hidden>
+<div class="spread"><h3>Repeating errors</h3>
+<div class="controls"><label>Period<select id="period" aria-label="Error period"><option value="4">4 px</option><option value="8" selected>8 px</option><option value="16">16 px</option></select></label>
+<label>Scale<select id="range" aria-label="Color scale"><option value="15">±15 levels</option><option value="3">±3 levels</option><option value="0.5">±0.5 levels</option></select></label></div></div>
+<div class="mapPair">
+<figure><canvas width="320" height="320" style="cursor:default" id="intactTile" aria-label="Intact signed error"></canvas><figcaption id="normalRms"></figcaption></figure>
+<figure><canvas width="320" height="320" style="cursor:default" id="skipTile" aria-label="Signed error after skipping the block"></canvas><figcaption id="skipRms"></figcaption></figure>
+</div>
+<div class="legend"><span id="tileMin"></span><div class="ramp" id="tileScale"></div><span id="tileMax"></span></div>
+<p class="sub" id="gridNote"></p>
+<p class="sub">Each map is one tile of signed error averaged across RGB and all 30 Axis crops. Positions use the original image coordinates. We subtract the pattern that repeats at half the selected period. The RMS figures keep the three colors separate.</p>
+</div></div>
+<div class="stack">
+<div class="card"><div class="cap">Ablation</div><h2 id="blockTitle"></h2><dl id="blockStats" class="stats"></dl>
+<div id="branches"></div><p class="note" id="blockNote"></p><p class="sub" id="maskNote"></p></div>
+<div class="card" id="decodeCard">
+<div class="spread"><h3>Decoded Axis detail</h3><select id="blockSample" aria-label="Decoded example"></select></div>
+<div class="gallery">
+<figure><img id="intact" alt="Intact reconstruction"><figcaption>Intact</figcaption></figure>
+<figure><img id="removed" alt="Reconstruction after intervention"><figcaption id="blockCaption"></figcaption></figure>
+<figure><img id="truth" alt="High-resolution reference"><figcaption>Target</figcaption></figure>
+</div>
+<p id="decodeInfo" class="sub"></p>
+</div>
+<div class="card"><h3>Near-uniform attention</h3><div id="groups"></div></div><div class="card" id="phaseCard"><h3>Seven heads follow the 2×2 grid</h3><div id="phaseDetails"></div></div>
+</div></div>
+</section>
+<section id="features" hidden>
+<div class="stack" id="featurePanel">
+<div class="card">
+<div class="spread top"><h2>What a single channel tracks</h2>
+<div class="controls">
+<label>Local measurement<select id="feature"></select></label>
+<label>Axis example<select id="photo"></select></label>
+<label>Model call<select id="step"><option value="0">1 · σ 1.000</option><option value="1">2 · σ 0.789</option><option value="2">3 · σ 0.556</option><option value="3">4 · σ 0.294</option></select></label>
+</div></div>
+<div class="gallery">
+<figure><h3>Input · 512 × 512</h3><img id="sourceImage" alt="Low-resolution Axis input"><figcaption id="sourceDesc"></figcaption></figure>
+<figure><h3 id="unitTitle"></h3><canvas id="activity" width="512" height="512" aria-label="Channel response"></canvas><figcaption id="activationCaption"></figcaption></figure>
+<figure><h3 id="fieldTitle"></h3><canvas id="descriptor" width="512" height="512" aria-label="Local image measurement"></canvas><figcaption id="descriptorCaption"></figcaption></figure>
+</div>
+<div class="legend"><span id="fLow"></span><div id="featureScale" class="ramp"></div><span id="fHigh"></span></div>
+<p class="sub" id="featureExplain"></p>
+<dl class="stats" id="featureStats"></dl>
+</div>
+<div class="card" id="examplesCard">
+<h3 id="patchHeading">Patches with extreme responses</h3><p class="sub top">The 48 × 48 input regions with the highest and lowest mean activation on call 1. Each group uses six different images from the validation set. Patches are ranked by the original response, before any sign reversal. Axis image numbers appear below.</p>
+<div class="columns" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,485px),1fr))"><div><div class="cap">Highest response</div><div id="highPatches" class="patches"></div></div>
+<div><div class="cap">Lowest response</div><div id="lowPatches" class="patches"></div></div></div>
+</div>
+<div class="columns">
+<div class="card"><h3>Controlled stripe patterns</h3><p id="tuningText" class="sub"></p>
+<svg id="response" viewBox="0 0 585 250" role="img" aria-label="Mean activation by gradient angle and stripe period"></svg>
+<p class="muted" id="tuningLabel"></p></div>
+<div class="card"><h3>Independent confirmation</h3><p class="sub top">Mean correlation within each image, tested on 128 unseen images. The channel and sign for each measurement were selected on a separate set of 128.</p>
+<div class="tableWrap"><table><thead><tr><th>Measurement</th><th>Unit</th><th>Test r</th><th>Shifted</th><th>New noise</th></tr></thead><tbody id="featureRows"></tbody></table></div>
+<p class="sub" id="effect"></p><p class="sub" id="age"></p></div></div>
+</div></section>
+<section id="methods" hidden><div class="methodGrid" id="methodGrid"></div></section>
+</main>
+<footer><div class="container"><span>ayvae_pretrain_v1 &nbsp;·&nbsp; 14.740B target tokens &nbsp;·&nbsp; 16–17 Dec 2026 UTC</span><span>All component IDs are one-based. Axis IDs are zero-based.</span></div></footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const fixed=(value,n=3)=>value==null?'—':Number(value).toFixed(n).replace('-','−');
+const signed=(value,n=3)=>value==null?'—':(value!==0&&Math.abs(value)<.5*10**(-n))?'≈ 0':(value>0?'+':'')+fixed(value,n);
+const pct=(x,n=1)=>fixed(x*100,n)+'%';
+const label=(s)=>s.startsWith('S')?'Source block '+s.slice(1):'Transformer block '+Number(s.slice(1,3));
+const row=(name,value)=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>';
+const option=(select,value,text)=>{select.add(new Option(text,value))};
+const palette=['#253158','#2d5494','#287ca5','#1aa7a7','#5dc5a5','#bade9c','#fee797'];
+const diverge=['#263f80','#3b72a9','#78b3ce','#d0e6e5','#f4f2df','#efcd95','#e99a58','#ce5d36','#9e302d'];
+const gradient=colors=>'linear-gradient(90deg,'+colors.join(',')+')';
+function color(v,colors=palette){
+ const x=Math.max(0,Math.min(1,v))*(colors.length-1), i=Math.min(colors.length-2,Math.floor(x)),t=x-i;
+ const rgb=[1,3,5].map(k=>Math.round((1-t)*parseInt(colors[i].slice(k,k+2),16)+t*parseInt(colors[i+1].slice(k,k+2),16)));
+ return 'rgb('+rgb.join(',')+')';
+}
+const headData=D.heads,summary=D.summary, tests=summary.head_counts;
+$('alert').hidden=!D.preview;
+$('intro').textContent='All '+tests.all_affected+' tested heads changed the prediction on every image. Removing one head raised loss for '+tests.simultaneous_positive+' heads and lowered it for '+tests.simultaneous_negative+' at simultaneous 95% confidence. The remaining '+(432-tests.simultaneous_positive-tests.simultaneous_negative)+' effects are uncertain.';
+let head=139, block=2, unit=6, query=27;
+function navigate(tab){
+ if(!['attention','offsets','blocks','features','methods'].includes(tab))tab='attention';
+ document.querySelectorAll('main>section').forEach(x=>x.hidden=x.id!==tab);
+ document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.setAttribute('aria-pressed',b.dataset.tab===tab)});
+ if(tab==='attention') drawNeighborhood();
+ if(tab==='offsets') routingExample();
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.tab});
+window.addEventListener('hashchange',()=>navigate(location.hash.substring(1)));
+const driver={
+ entropy:['Attention entropy','Each row is a transformer block. Each column is a head. A normalized entropy of 1 means equal weights on all valid keys.',.60,1,3],
+ effective_keys:['Effective keys','The exponential of row entropy, averaged over queries in full windows with 64 keys.',12,64,1],
+ top:['Top key weight','Mean weight on each query’s strongest key. A high value can reflect useful specialization.',0,.28,3],
+ sink:['Key concentration','The strongest incoming key share after averaging queries within each window. A persistent sink would approach 1.',0,.17,3],
+ self:['Self weight','Mean probability assigned to the query token itself. Equal weighting assigns 1/64.',0,.17,3],
+ same_phase:['2×2 phase match','Fraction of probability on keys matching both row and column parity. A uniform head assigns 25% to the 16 matching positions.',0,1,3],
+ distance:['Distance in tokens','Mean distance between query and key, weighted by attention. One target token spans eight output pixels.',2,5.5,2],
+ window_js:['Variation across windows','Jensen–Shannon divergence in nats between attention distributions at matching query positions across windows.',0,1.1,3],
+ rank:['Output rank','Effective rank of the 64-dimensional, spatially centered output. Low values can signal specialization or redundancy.',1,23,2],
+ output_cka:['Closest head by CKA','Largest linear centered kernel alignment with any other head in this block. A perfect duplicate scores 1.',0,1,3],
+ projected_rms:['Gated output RMS','RMS after the head’s projection and conditioning gate, excluding spatial means. The scale is logarithmic.',.008,1.2,4,'log'],
+ delta:['Loss increase on removal','Change in whole-image RGBA velocity MSE. Warm colors mark higher loss with the head removed. A neutral cell is close to zero.',-.002,.002,6,'signed'],
+ token_delta:['Token-weighted loss','Change in velocity MSE with each target token given equal weight. Larger images receive more weight here.',-.002,.002,6,'signed'],
+ rgb_delta:['RGB loss increase','Change in velocity MSE on 32 color channels when each head is silenced.',-.002,.002,6,'signed'],
+ alpha_delta:['Alpha loss increase','Change in velocity MSE on the 16 opacity channels when this head is silenced. Three of the four datasets use opaque images.',-.001,.001,6,'signed'],
+ change_rms:['Prediction change','RMS change in the velocity prediction on removing a single head, at identical noise, time and conditioning. The scale is logarithmic.',.001,.12,5,'log'],
+ win_rate:['Fraction hurt by removal','Fraction of images with higher velocity loss when this head is silenced. Each image counts once.',0,1,3],
+ axis_entropy:['Axis entropy','Same entropy measurement on 32 Axis images across all four sampling steps, using clean opaque inputs and null HFF.',.60,1,3],
+ h01_entropy:['Hour 1 entropy','Hour 1 EMA, with matching validation examples, windows, noise and conditioning.',.60,1,3],
+ h12_entropy:['Hour 12 entropy','Hour 12 EMA on the same validation examples. Switch to Attention entropy for hour 20.',.60,1,3],
+ h20_raw_entropy:['Hour 20 raw entropy','The unaveraged hour 20 training weights evaluated on identical examples and window locations.',.60,1,3]
+};
+Object.keys(driver).forEach(k=>option($('metric'),k,driver[k][0]));
+if(D.spatial['298']){
+ driver.map_r=['Spatial correlation','Correlation with a held-out property of the image. Each head’s property and signal were selected on separate images. The sign gives the response direction.',-.8,.8,3,'bipolar'];
+ option($('metric'),'map_r','Spatial correlation');
+}
+const cells=[];
+function span(text){const node=document.createElement('span');node.textContent=text;$('heat').append(node);return node}
+const corner=span('B/H');const colTitles=Array.from({length:18},(_,i)=>span(i+1)),rowTitles=[];
+headData.forEach((h,i)=>{
+ if(i%18===0) rowTitles.push(span('B'+h.name.slice(1,3)));
+ const b=document.createElement('button');b.className='cell';b.onclick=()=>showHead(i);
+ b.onpointerenter=()=>readout(i);b.onpointerleave=()=>readout(head);b.onfocus=()=>readout(i);b.onblur=()=>readout(head);
+ b.onkeydown=e=>{const jump={ArrowDown:18,ArrowUp:-18,ArrowRight:1,ArrowLeft:-1}[e.key];if(jump!=null){e.preventDefault();showHead(Math.max(0,Math.min(431,i+jump)));cells[head].focus()}};
+ $('heat').append(b);cells.push(b);
+});
+function readout(i){
+ const k=$('metric').value, h=headData[i];
+ $('readout').innerHTML='<strong>'+h.name.replace('.',' · ')+'</strong><span>'+driver[k][0]+' &nbsp; '+fixed(h[k],driver[k][4])+'</span>';
+}
+function fillGrid(){
+ const k=$('metric').value, [label,description,low,high,digits,kind]=driver[k];
+ $('headDescription').textContent=description;
+ const colors=kind==='signed'||kind==='bipolar'?diverge:palette;
+ const transform=x=>kind==='log'?Math.log(Math.max(1e-12,x)):kind==='signed'?Math.asinh(x/.00004):x;
+ const bottom=transform(low),top=transform(high);
+ cells.forEach((c,i)=>{
+  const r=headData[i],v=r[k],a=(transform(v)-bottom)/(top-bottom);
+  c.style.background=v==null?'#ebeef1':color(a,colors);
+  c.title=r.name+' · '+label+' '+fixed(v,digits);c.setAttribute('aria-label',c.title);
+ });
+ $('scaleLow').textContent='≤ '+fixed(low,Math.min(digits,3));$('scaleHigh').textContent='≥ '+fixed(high,Math.min(digits,3));$('ramp').style.background=gradient(colors);
+ $('legendLine').textContent='Select any cell or use the arrow keys. '+(kind==='signed'?'The color scale expands small differences around zero.':'The endpoints saturate at the displayed values.');
+ readout(head);
+}
+function showHead(i){
+ head=(i+432)%432;
+ const r=headData[head], id=r.name;
+ cells.forEach((button,j)=>{button.classList.toggle('selected',head===j);button.tabIndex=head===j?0:-1;button.setAttribute('aria-pressed',j===head)});
+ colTitles.forEach((title,j)=>title.classList.toggle('focusIndex',head%18===j));
+ rowTitles.forEach((title,j)=>title.classList.toggle('focusIndex',Math.floor(head/18)===j));
+ $('selectedHead').textContent='Block '+Number(id.slice(1,3))+' · Head '+Number(id.slice(5)) ;
+ $('headStats').innerHTML=row('Entropy',fixed(r.entropy,4))+row('Effective keys',fixed(r.effective_keys,1)+' <small>/ 64</small>')+row('Peak incoming',pct(r.sink))+row('Output rank',fixed(r.rank,1))+row('Prediction Δ RMS',fixed(r.change_rms,5))+row('Images hurt',pct(r.win_rate));
+ const verdict=r.sim_low>0?'The simultaneous interval supports a loss increase.':r.sim_high<0?'The simultaneous interval supports a loss decrease.':'The simultaneous interval includes zero.';
+ $('removal').innerHTML='Removal changed loss by <b>'+signed(r.delta,6)+'</b> on '+summary.full.samples+' images. The simultaneous 95% interval runs from '+signed(r.sim_low,6)+' to '+signed(r.sim_high,6)+'. '+verdict;
+ $('repeat').hidden=false;
+ if(r.first_delta==null)$('repeat').textContent='Weighting images by target token count gives '+signed(r.token_delta,6)+' (simultaneous 95% interval '+signed(r.token_sim_low,6)+' to '+signed(r.token_sim_high,6)+').'+(r.raw_delta!=null?' Raw weights gave '+signed(r.raw_delta,6)+' on a separate 128-image set.':'');
+ if(r.first_delta!=null)$('repeat').textContent='The two independent 128-image halves gave '+signed(r.first_delta,6)+' and '+signed(r.second_delta,6)+'. Weighting by token count gives '+signed(r.token_delta,6)+' over all images (simultaneous interval '+signed(r.token_sim_low,6)+' to '+signed(r.token_sim_high,6)+').'+(r.raw_delta!=null?' Raw weights gave '+signed(r.raw_delta,6)+' on the second half.':'')+(r.mean_delta!=null?' Keeping only this head’s spatial mean changed loss by '+signed(r.mean_delta,6)+' there.':'');
+ $('peer').innerHTML='Closest output match <button class="mini" id="peerLink">'+r.output_cka_with+'</button> &nbsp; CKA '+fixed(r.output_cka)+'. Mean self-weight '+pct(r.self)+'.';
+ $('peerLink').onclick=()=>showHead(headData.findIndex(item=>item.name===r.output_cka_with));
+ const opacity=D.opacity.find(item=>item.name===r.name);
+ $('opacity').hidden=!opacity;
+ if(opacity)$('opacity').textContent='On 96 matched Prism pairs, the alpha prediction changed by '+fixed(opacity.native_alpha_rms,5)+' RMS. With opaque alpha and the same RGB it changed by '+fixed(opacity.opaque_alpha_rms,5)+'.';
+ const mask=D.alpha.find(item=>item.name===r.name);
+ if(opacity&&mask)$('opacity').textContent+=' After all four sampling calls, absolute mask error changed by '+signed(mask.mae_delta,6)+' from '+fixed(D.alpha[0].mae,6)+'.';
+ const test=D.alphaTest.find(t=>t.name===r.name&&t.weights==='ema'&&t.mode==='default');
+ if(opacity&&test)$('opacity').textContent+=' On 64 different Prism test images, the same edit changed mask error by '+signed(test.mae_delta,6)+' (95% interval '+signed(test.mae_low,6)+' to '+signed(test.mae_high,6)+').';
+ if(opacity&&D.alphaSpread.length&&(r.name==='B19.H13'||r.name==='B20.H06')){
+  const joint=D.alphaTest.find(t=>t.name==='B19.H13+B20.H06'&&t.mode==='default'&&t.weights==='ema');
+  const spread=D.alphaSpread[2];
+  $('opacity').textContent+=' Removing both B19.H13 and B20.H06 reduced decoded mask MAE by '+pct(-joint.mae_delta/(joint.mae-joint.mae_delta))+' on the new set. Across two seeds, '+pct(spread.fraction)+' of the squared-error improvement corresponds to lower variation between draws. The original alpha velocity loss became worse.';
+ }
+ const route=D.routing.find(item=>item.name===r.name);
+ $('routing').hidden=!route;
+ if(route)$('routing').textContent='On the separate 64-image test, exact local averaging changed loss by '+signed(route.uniform_delta,6)+', compared with '+signed(route.zero_delta,6)+' for removal.';
+ readout(head);drawNeighborhood();
+}
+$('prevHead').onclick=()=>showHead(head-1);$('nextHead').onclick=()=>showHead(head+1);
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>showHead(headData.findIndex(r=>r.name===b.dataset.pick)));
+$('biggest').onclick=()=>showHead(headData.reduce((j,x,i)=>x.delta>headData[j].delta?i:j,0));
+$('smallest').onclick=()=>showHead(headData.reduce((j,x,i)=>x.delta<headData[j].delta?i:j,0));
+$('metric').onchange=fillGrid;
+if(D.joint.length){
+ $('jointCard').hidden=false;
+ const names={flat22:'Near-uniform',bottom8:'Lowest eight',negative:'Negative mean',top8:'Highest eight'};
+ $('groupRows').innerHTML=D.joint.map(t=>'<tr><td>'+names[t.group]+'</td><td>'+t.count+'</td><td>'+signed(t.delta,6)+'</td><td>'+signed(t.psnr_delta,3)+'</td><td>'+signed(t.mae_delta,6)+'</td></tr>').join('');
+ $('groupNote').textContent='Near-uniform heads have entropy above 0.99. Other groups use the change in loss from removing individual heads on the first 128 images. Groups can overlap.';
+}
+const banks={};
+for(const [key,item] of Object.entries(D.attention)){option($('example'),key,item.label);banks[key]=atob(item.data)}
+$('example').value='mean';$('example').onchange=drawNeighborhood;
+let sequence=0;
+function drawNeighborhood(){
+ const serial=++sequence, selected=$('example').value;
+ const r=headData[head];$('phaseReadout').innerHTML='<b>'+pct(r.same_phase)+'</b> of attention goes to keys with the same row and column parity as the query across mixed inputs. Uniform weighting gives 25%. This head scored '+pct(r.h01_same_phase)+' at hour 1 and '+pct(r.h12_same_phase)+' at hour 12.';
+ if(D.spatial['298']){
+  $('mapCard').hidden=false;
+  const id=selected==='mean'?'298':selected;
+  const photo=D.photos.find(p=>p.id===Number(id));
+  const field=fields[r.map_feature][0];
+  $('headInput').src=photo.photo;$('headInputCaption').textContent=photo.label;
+  $('mapTitle').textContent=r.name+' · '+field;
+  $('mapExplain').textContent='Of ten measurements, this was the strongest spatial association for this head on the discovery set. The signal is '+(r.map_signal==='concentration'?'one minus normalized attention entropy.':'the size of the head output after subtracting its spatial mean.')+' The search used 128 clean inputs at σ = 1. The maps display raw spatial patterns and are scaled separately.';
+  $('mapTest').textContent='Held-out r = '+signed(r.map_r)+' on 128 other images. The simultaneous 95% interval is '+signed(r.map_low)+' to '+signed(r.map_high)+'. A half-frame shift gives '+signed(r.map_shifted)+'. '+(r.map_confirmed?'The direction replicated.':'The direction is uncertain.');
+  paint('responseMap',D.spatial[id][head],false);paint('targetMap',photo.fields[r.map_feature],false);
+  $('mapName').textContent=(r.map_discovery<0?'Inverted ':'')+r.map_signal;
+  $('targetName').textContent=field;
+ }
+ const sample=D.attention[selected],buf=banks[selected],offset=(head*64+query)*64;
+ let values=Array.from({length:64},(_,j)=>(buf.charCodeAt(offset+j)/255)**3);
+ const sum=values.reduce((a,b)=>a+b,0);values=values.map(x=>x/sum);
+ const peak=Math.max(...values),best=values.indexOf(peak);
+ const left=$('query').getContext('2d'), right=$('keys').getContext('2d');
+ const n=56;
+ function drawQuery(img=null){
+  if(serial!==sequence)return;
+  left.fillStyle='#e9eff3';left.fillRect(0,0,448,448);
+  if(img){left.imageSmoothingEnabled=false;left.drawImage(img,0,0,448,448)}
+  for(let i=0;i<64;i++){
+   const x=(i%8)*n,y=Math.floor(i/8)*n;
+   left.strokeStyle=img?'rgba(255,255,255,.38)':'white';left.lineWidth=2;left.strokeRect(x,y,n,n);
+   if(i===query){
+    left.fillStyle='rgba(204,78,27,.6)';left.fillRect(x,y,n,n);left.strokeStyle='#fff';left.lineWidth=6;left.strokeRect(x+3,y+3,n-6,n-6);
+    left.strokeStyle='#c34516';left.lineWidth=3;left.strokeRect(x+5,y+5,n-10,n-10);
+   }
+  }
+ }
+ drawQuery();
+ if(sample.patches){const im=new Image();im.onload=()=>drawQuery(im);im.src=sample.patches[Math.floor(head/18)%2]}
+ for(let i=0;i<64;i++){
+  const x=(i%8)*n,y=Math.floor(i/8)*n;
+  right.fillStyle=color(values[i]/peak);right.fillRect(x,y,n,n);
+  right.strokeStyle='rgba(255,255,255,.25)';right.lineWidth=1;right.strokeRect(x,y,n,n);
+ }
+ $('keyScale').style.background=gradient(palette);$('topAttention').textContent=pct(peak,2);
+ const coordinate=i=>'row '+(Math.floor(i/8)+1)+', column '+(i%8+1);
+ $('queryCap').textContent='Query at '+coordinate(query);
+ $('keyCap').textContent='Peak at '+coordinate(best)+' · '+pct(peak,2);
+ $('windowIntro').textContent='Choose a query on the left. '+(sample.patches?'This is one actual Axis input window at σ = 1.':'The right grid averages the same query over 3,072 interior windows.')+' Colors scale to the strongest key.';
+ $('keys').onpointermove=e=>{
+  const box=$('keys').getBoundingClientRect();
+  const j=Math.min(7,Math.floor(8*(e.clientX-box.left)/box.width))+8*Math.min(7,Math.floor(8*(e.clientY-box.top)/box.height));
+  if(j>=0&&j<64)$('keyCap').textContent='Key at '+coordinate(j)+' · '+pct(values[j],2);
+ };
+ $('keys').onpointerleave=()=>$('keyCap').textContent='Peak at '+coordinate(best)+' · '+pct(peak,2);
+}
+$('query').onclick=e=>{
+ const box=e.currentTarget.getBoundingClientRect();
+ query=Math.min(7,Math.floor(8*(e.clientX-box.left)/box.width))+8*Math.min(7,Math.floor(8*(e.clientY-box.top)/box.height));drawNeighborhood();
+};
+$('query').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8}[e.key];if(d){e.preventDefault();query=(query+64+d)%64;drawNeighborhood()}};
+function buttonRows(body,items,render,choose){
+ $(body).innerHTML='';
+ items.forEach((row,i)=>{
+  const line=document.createElement('tr');line.className='pickable';line.innerHTML=render(row,i);
+  line.onclick=()=>choose(i);
+  $(body).append(line);
+ });
+}
+function selectedRow(body,index){
+ Array.from($(body).children).forEach((node,j)=>node.classList.toggle('picked',index===j));
+}
+function blockSetup(){
+ const delta=D.decoded.map(d=>d.psnr_delta),minimum=Math.min(0,...delta),maximum=Math.max(.01,...delta);
+ const peak=Math.max(...D.blocks.map(x=>x.percent));
+ $('blockIntro').textContent='Select a row to inspect a single skip. The reference loss is '+fixed(summary.full.baseline.mean,5)+' on mixed RGBA. '+(D.decoded.length?'The intact 30-image Axis mean is '+fixed(D.decoded[0].psnr,2)+' dB.':'');
+ buttonRows('blockRows',D.blocks,(r,i)=>{
+  const decoding=D.decoded.find(d=>d.name===r.name);const opacity=D.masks.find(d=>d.name===r.name);
+  const width=100*Math.log1p(Math.max(0,r.percent))/Math.log1p(peak);
+  let display='—';
+  if(decoding){
+   const psnr=decoding.psnr_delta,z=100*(0-minimum)/(maximum-minimum),x=100*(psnr-minimum)/(maximum-minimum);
+   display='<div class="bars"><div class="track"><b style="left:'+Math.min(z,x)+'%;width:'+Math.abs(z-x)+'%;background:'+(psnr<0?'#b55936':'#3d65a9')+'"></b><i style="left:'+z+'%"></i></div><span>'+signed(psnr,3)+'</span></div>';
+  }
+  return '<td><button>'+r.name+'</button></td><td><div class="bars"><div class="track"><b style="width:'+width+'%"></b></div><span>'+fixed(r.percent,2)+'%</span></div></td><td>'+display+'</td><td style="color:'+(opacity&&opacity.mae_percent<0?'#3d65a9':'#a74b22')+'">'+(opacity?signed(opacity.mae_percent,1)+'%':'—')+'</td><td>'+fixed(r.relative_update,2)+'×</td>';
+ },showBlock);
+ D.panels.forEach((p,i)=>option($('blockSample'),i,p.label));
+ $('blockSample').onchange=()=>showBlock(block);$('decodeCard').hidden=!D.panels.length;
+ if(summary.routing){
+  const groups=summary.routing.groups;
+  let content='<p class="sub">Replace learned weights with a uniform average over valid keys. Compare that with zeroing the same head outputs, keeping the projection bias.</p><table><thead><tr><th>All heads</th><th>Uniform Δ loss</th><th>Zero Δ loss</th></tr></thead><tbody>';
+  for(const [target,label] of [['B23.H*','B23'],['B24.H*','B24'],['B23.H*+B24.H*','Both']]){
+   content+='<tr><td>'+label+'</td><td>'+signed(groups['uniform/'+target].delta,6)+'</td><td>'+signed(groups['zero/'+target].delta,6)+'</td></tr>';
+  }
+  $('groups').innerHTML=content+'</tbody></table><p class="sub">All three comparisons use the separate 64-image routing set.</p>';
+  if(D.late.length){
+   const late=Object.fromEntries(D.late.map(t=>[t.name,t]));
+   $('groups').innerHTML+='<p class="sub">The 17 B24 heads above 0.99 entropy moved an average of '+pct(summary.late.variation.mean)+' of their probability mass away from the uniform distribution. On 96 fresh images, forcing a uniform average changed loss by '+signed(late.uniform.delta,6)+'. A first-order approximation to softmax gave '+signed(late.linear.delta,6)+'. Reassigning these attention patterns between heads gave '+signed(late.swap.delta,6)+'.</p>';
+  }
+ } else $('groups').parentElement.hidden=true;
+ if(summary.phase){
+   const settings={same:'Average matching phases',opposite:'Average opposite phases',uniform:'Average all valid keys',restrict:'Learned, matching only'};
+   const group=summary.phase.joint;
+   const values=Object.keys(settings).map(k=>{
+    const sample=D.decoded.find(r=>r.name.startsWith(k+'/B05.H17+'));
+    return '<tr><td>'+settings[k]+'</td><td>'+signed(group[k].delta,6)+'</td><td>'+(sample?signed(sample.psnr_delta,3):'—')+'</td></tr>';
+   }).join('');
+   const src=summary.phase.source_mass;
+   $('phaseDetails').innerHTML='<p class="sub">These heads assign over 90% of their attention to matching row and column parity. Changing all seven tests whether the specific offsets matter.</p><div class="tableWrap"><table><thead><tr><th>Joint change</th><th>Δ loss</th><th>Δ PSNR</th></tr></thead><tbody>'+values+'</tbody></table></div><p class="sub">On 64 Axis inputs, the average matching mass was '+pct(src.intact.actual.mean)+'. It became '+pct(src.spatial_mean.actual.mean)+' after averaging each 2×2 cell in the source-encoder output. Loss uses 64 separate mixed images and PSNR uses the 30-image Axis panel.</p>';
+ }else $('phaseCard').hidden=true;
+ showBlock(block);
+}
+function drawPeriod(){
+ const r=D.blocks[block], g=D.grid.find(e=>e.name===r.name);
+ $('periodCard').hidden=!g;
+ if(!g)return;
+ const side=Number($('period').value),limit=Number($('range').value);
+ const prefix='period'+side;
+ const paired=[['intactTile','normalRms',D.grid[0],'Intact'],['skipTile','skipRms',g,'Skip '+r.name]];
+ for(const [display,caption,data,name] of paired){
+  const canvas=$(display),ctx=canvas.getContext('2d'),width=canvas.width/side;
+  data[prefix+'_tile'].forEach((v,i)=>{
+   ctx.fillStyle=color(.5+.5*v/limit,diverge);
+   ctx.fillRect(i%side*width,Math.floor(i/side)*width,width,width);
+  });
+  $(caption).textContent=name+' · shared RMS '+fixed(data[prefix+'_coherent'],3);
+ }
+ $('tileScale').style.background=gradient(diverge);
+ $('tileMin').textContent='Too dark  −'+limit;
+ $('tileMax').textContent='+'+limit+'  Too bright';
+ $('gridNote').textContent='On individual crops, mean RMS at period '+side+' px changed from '+fixed(D.grid[0][prefix+'_rms'],3)+' to '+fixed(g[prefix+'_rms'],3)+' in 8-bit RGB levels.'+(r.name==='B01'&&side===8?' The pattern learned from the other 29 images accounts for '+pct(g.aligned_mse_reduction/(g.crop_mse-D.grid[0].crop_mse))+' of the extra crop MSE.':'');
+}
+$('period').onchange=drawPeriod;
+$('range').onchange=drawPeriod;
+function showBlock(i){
+ block=i;const r=D.blocks[i],score=D.decoded.find(d=>d.name===r.name);
+ selectedRow('blockRows',i);$('blockTitle').textContent=label(r.name);
+ $('blockStats').innerHTML=row('Loss increase',signed(r.delta,5))+row('Relative change',signed(r.percent,2)+'%')+row('Images hurt',pct(r.win_rate))+row('RGB Δ MSE',signed(r.rgb_delta,5))+row('Alpha Δ MSE',signed(r.alpha_delta,5))+row('Velocity Δ RMS',fixed(r.change_rms,4));
+ $('branches').innerHTML=r.name[0]==='S'?'<p class="sub">This convolutional block runs on the lower-resolution source before pixel shuffle.</p>':'<hr><h3>Remove one branch</h3><p class="sub">Attention '+signed(r.attention_delta,6)+' Δ MSE &nbsp;·&nbsp; MLP '+signed(r.mlp_delta,6)+' Δ MSE</p><p class="sub">Residual branches interact through normalization and downstream layers. Individual effects do not add up to the whole-block effect.</p>';
+ $('blockNote').textContent='The 95% image bootstrap interval for the block’s loss change is '+signed(r.low,5)+' to '+signed(r.high,5)+'. Median image change '+signed(r.median,5)+'.';
+ const byBranch=D.branches.filter(b=>b.name.startsWith(r.name+'.'));
+ if(r.name==='B23'&&byBranch.length)byBranch.unshift(D.decoded.find(b=>b.name==='B23.A'));
+ if(byBranch.length){
+  $('branches').innerHTML+='<p class="sub">On the Axis panel, removing only the attention branch changed PSNR by '+signed(byBranch[0].psnr_delta,3)+' dB. Removing only the MLP branch changed it by '+signed(byBranch[1].psnr_delta,3)+' dB.</p>';
+ }
+ drawPeriod();
+ const mask=D.masks.find(item=>item.name===r.name);
+ if(mask){
+  $('maskNote').textContent='On 96 native Prism pairs, decoded alpha MAE changed by '+signed(mask.mae_delta,6)+' from '+fixed(D.masks[0].mae,6)+'. Near transparency boundaries it changed by '+signed(mask.edge_mae_delta,5)+'. Each edit applies to all four model calls.';
+ }
+ if(!D.panels.length || !score)return;
+ const photo=D.panels[Number($('blockSample').value)];
+ $('intact').src=photo.crops.intact;$('removed').src=photo.crops[r.name];$('truth').src=photo.truth;
+ $('blockCaption').textContent='Skip '+r.name;
+ $('decodeInfo').textContent='Across all 30 full images, PSNR changed by '+signed(score.psnr_delta,3)+' dB (95% interval '+signed(score.psnr_low,3)+' to '+signed(score.psnr_high,3)+'). '+score.psnr_worse+' of 30 images lost PSNR. Crops are shown as JPEG previews.';
+ if(score.crop_lpips!=null){
+   $('decodeInfo').textContent+=' On the 30 fixed details, LPIPS changed by '+signed(score.crop_lpips_delta,4)+' (95% interval '+signed(score.crop_lpips_low,4)+' to '+signed(score.crop_lpips_high,4)+'). Higher LPIPS means larger perceptual distance from the reference crop.';
+ }
+}
+const fields=[
+ ['Brightness','Darker','Brighter','Mean luminance in the cell.'],
+ ['Red versus blue','More blue','More red','Mean red minus blue in the cell.'],
+ ['Contrast','Lower contrast','Higher contrast','Log-scaled standard deviation of luminance.'],
+ ['Edge strength','Weaker edges','Stronger edges','Log-scaled RMS luminance gradient.'],
+ ['Fine detail','Less fine detail','More fine detail','High-frequency DCT energy at spatial periods up to four input pixels, expressed as log RMS.'],
+ ['Fine-detail share','Lower share','Higher share','Fraction of nonconstant DCT energy in the fine band, with stabilization in flat regions.'],
+ ['Horizontal / vertical','Horizontal edges','Vertical edges','Horizontal minus vertical gradient energy divided by total energy. A vertical edge changes brightness along the horizontal direction.'],
+ ['Diagonal direction','Backslash edges','Slash edges','Normalized cross-product of the horizontal and vertical luminance gradients.'],
+ ['Edge alignment','Mixed directions','Aligned edges','Coherence of the local gradient structure tensor.'],
+ ['Periodicity','Diffuse spectrum','Narrow spectral peak','Energy of the strongest frequency beyond 2.5 cycles per cell relative to all energy in the tapered spectrum.']
+];
+
+function paint(id,data,invert){
+ const grid=$(id).getContext('2d'),pixels=atob(data);
+ for(let i=0;i<pixels.length;i++){
+  const t=pixels.charCodeAt(i)/255;
+  grid.fillStyle=color(invert?1-t:t,diverge);grid.fillRect((i%32)*16,Math.floor(i/32)*16,16,16);
+ }
+}
+function showTuning(r){
+ const t=D.tuning;
+ if(!t.angles){$('response').parentElement.hidden=true;return}
+ const data=t.responses[unit],chart=$('response');
+ const min=Math.min(...data.flat()),max=Math.max(...data.flat());
+ const colors=['#116d68','#3853a0','#a7481b','#82539d'];
+ const selected=Array.from(new Set([2,5,7,t.periods.indexOf(r.stripe_period)]));
+ const x=i=>57+473*i/(t.angles.length-1), y=value=>185-154*(value-min)/Math.max(1e-8,max-min);
+ let svg='';
+ for(let k=0;k<4;k++){
+  const a=min+k*(max-min)/3;
+  svg+='<line x1="57" x2="530" y1="'+y(a)+'" y2="'+y(a)+'" stroke="#dde5ea"/><text x="48" y="'+(y(a)+4)+'" text-anchor="end" font-size="11">'+fixed(a,2)+'</text>';
+ }
+ for(let i=0;i<t.angles.length;i++){
+  svg+='<text x="'+x(i)+'" y="202" text-anchor="middle" font-size="11">'+t.angles[i]+'°</text>';
+  const a=t.angles[i]*Math.PI/180;
+  for(let s=-1;s<=1;s++){
+   const xx=x(i)+s*4*Math.cos(a),yy=220+s*4*Math.sin(a);
+   svg+='<line x1="'+(xx+7*Math.sin(a))+'" y1="'+(yy-7*Math.cos(a))+'" x2="'+(xx-7*Math.sin(a))+'" y2="'+(yy+7*Math.cos(a))+'" stroke="#677788" stroke-width="1.8"/>';
+  }
+ }
+ selected.forEach((period,k)=>{
+  const points=data[period].map((a,i)=>x(i)+','+y(a)).join(' ');
+  svg+='<polyline fill="none" stroke="'+colors[k]+'" stroke-width="2.6" stroke-linejoin="round" points="'+points+'"/>';
+  svg+='<line x1="'+(65+k*119)+'" x2="'+(86+k*119)+'" y1="11" y2="11" stroke="'+colors[k]+'" stroke-width="3"/><text x="'+(91+k*119)+'" y="15" font-size="12">'+t.periods[period]+' px</text>';
+  data[period].forEach((value,i)=>svg+='<circle cx="'+x(i)+'" cy="'+y(value)+'" r="3.4" fill="'+colors[k]+'"><title>'+t.periods[period]+' px · '+t.angles[i]+'° · '+fixed(value,4)+'</title></circle>');
+ });
+ chart.innerHTML=svg;
+ $('tuningText').textContent='Raw mean channel activation on sinusoidal inputs. Each curve holds the stripe period fixed and varies the gradient angle. Each point averages four phases with matched noise slots.';
+ $('tuningLabel').textContent='Of the 12 tested periods, '+r.stripe_period+' px had the largest directional range. Its peak was at '+r.peak_angle+'°, with the minimum at '+r.trough_angle+'°. Angles describe the direction across the stripes, measured clockwise from the horizontal.';
+}
+function showFeature(i){
+ if(!D.features.length)return;
+ unit=i;$('feature').value=i;selectedRow('featureRows',i);
+ const r=D.features[i], image=D.photos[+$('photo').value],step=+$('step').value,details=fields[i];
+ $('sourceImage').src=image.photo;$('sourceDesc').textContent=image.label+' · null HFF';
+ $('unitTitle').textContent='B'+r.layer+' · MLP channel '+r.unit;
+ $('fieldTitle').textContent=details[0];
+ const inv=r.discovery<0;
+ paint('activity',image.activity[step][i],inv);paint('descriptor',image.fields[i],false);
+ $('activationCaption').textContent=inv?'Sign reversed for comparison. Higher activation is blue.':'Higher activation is red.';
+ $('descriptorCaption').textContent=details[3];$('fLow').textContent=details[1];$('fHigh').textContent=details[2];
+ $('featureScale').style.background=gradient(diverge);
+ $('featureExplain').textContent='Each square covers 16 × 16 input pixels. Both maps show local values scaled independently between the 3rd and 97th percentiles. '+(i>=4?'The reported correlations control for brightness, color, contrast, gradient energy, position and window phase. The pictures show the original spatial patterns.':'The reported correlations use centered spatial values.')+' The measurements below refer to call 1 on the held-out images.';
+ $('featureStats').innerHTML=row('Held-out r',signed(r.r))+row('95% interval', '<span style="font-size:16px">'+fixed(r.low,2)+' to '+fixed(r.high,2)+'</span>')+row('Matched sign',r.correct_sign+' <small>/ 128</small>')+row('Shifted map r',signed(r.shifted))+row('Repeat with new noise',signed(r.alternate));
+ $('effect').textContent=(r.rotation_r!=null?'On another 64 images, rotating by 90° changed the channel and direction measurement together (r = '+signed(r.rotation_r)+'). ':'')+(i===4 || i===5?'The change after blurring tracked the change in fine detail at r = '+signed(r.blur_r)+'. ':'')+(r.effect_rms!=null?'Replacing this unit with its spatial mean changed first-call RGB velocity by '+fixed(r.effect_rms,5)+' RMS. This measures sensitivity and does not prove the unit alone generates the texture.':'');
+ $('age').textContent=r.h20_raw_r==null?'':'For this same channel, held-out r was '+signed(r.h01_ema_r)+' at hour 1, '+signed(r.h12_ema_r)+' at hour 12 and '+signed(r.r)+' at hour 20 (EMA). The raw hour-20 weights gave '+signed(r.h20_raw_r)+'. Selection used the hour-20 EMA discovery set.';
+ const extremes=D.patches[r.name];
+ $('examplesCard').hidden=!extremes;
+ if(extremes){
+  $('patchHeading').textContent='Patches with extreme responses · '+r.name;
+  for(const side of ['low','high']){
+   $(side+'Patches').innerHTML=extremes[side].map(p=>{
+    const id=String(p.axis).padStart(4,'0');
+    const detail='Axis '+id+' at ('+p.x+', '+p.y+'), mean activation '+fixed(p.activation,4);
+    return '<figure title="'+detail+'"><img src="'+p.preview+'" alt="'+detail+'"><figcaption>'+id+'</figcaption></figure>';
+   }).join('');
+  }
+ }
+ showTuning(r);
+}
+function featureSetup(){
+ D.features.forEach((r,i)=>option($('feature'),i,fields[i][0]));
+ D.photos.forEach((p,i)=>option($('photo'),i,p.label));
+ $('photo').value=Math.max(0,D.photos.findIndex(p=>p.id===120));
+ buttonRows('featureRows',D.features,(r,i)=>'<td><button>'+fields[i][0]+'</button></td><td>'+r.name.replace('.N',' · ')+'</td><td>'+fixed(r.r)+'</td><td>'+fixed(r.shifted)+'</td><td>'+fixed(r.alternate)+'</td>',showFeature);
+ $('feature').onchange=$('photo').onchange=$('step').onchange=()=>showFeature(+$('feature').value);
+ showFeature(unit);
+}
+function methods(){
+ const item=(heading,text)=>'<article class="card"><h3>'+heading+'</h3>'+text+'</article>';
+ const a=summary.attention;
+ const names={h01:'Hour 1 EMA',h12:'Hour 12 EMA',mixed:'Hour 20 EMA',h24:'Hour 24 EMA',h20_raw:'Hour 20 raw',axis:'Hour 20 EMA · Axis'};
+ const rows=Object.entries(names).map(([k,title])=>{
+  const m=a[k];if(!m)return '';
+  return '<tr><td>'+title+'</td><td>'+fixed(m.entropy[1])+'</td><td>'+m['entropy_above_0.99']+'</td><td>'+m.same_phase_above_90+'</td><td>'+fixed(m.output_cka.peak.output_cka)+'</td></tr>'
+ }).join('');
+ const f=summary.full;
+ $('methodGrid').innerHTML=
+ item('Weights and held-out inputs','<p>The 48-channel BF16 model has 32 RGB and 16 opacity channels, two convolutional source blocks and 24 transformer blocks with 18 heads each. Block and head numbers start at one. The 20-hour snapshot contains raw weights and an exponential moving average (EMA).</p><p>The mixed bank spans 4KLSDB, PrismLayersPro, ReLAION and curated Danbooru. The velocity tests use the saved source corruptions, teacher residual scales, logit-normal times and HFF dropout. Each intervention sees the same noise, source and conditioning as its intact reference.</p>')+
+ item('Attention measurements','<p>Each of 96 validation images has two opposite noise-time draws. Each call samples 16 complete 8 × 8 windows per block and four boundary windows, reported separately. Attention uses the trained query and key norms, relative bias and the shifted-window mask. The reconstructed weights times values are checked against the actual fused output.</p><p>Entropy is divided by the log of the valid key count. A value above 0.99 is a descriptive flag for near-uniformity. The explorer compresses its spatial displays to eight bits. All numerical summaries use the uncompressed observations.</p>')+
+ item('Overlap and output diversity','<p>Linear centered kernel alignment (CKA) compares head outputs after centering spatial samples within each example. Effective rank is the squared trace of the covariance divided by its squared Frobenius norm. Both measure diversity in the 64-dimensional values before the output projection.</p><table><thead><tr><th>Probe</th><th>Median H</th><th>H &gt; .99</th><th>Phase &gt; 90%</th><th>Max CKA</th></tr></thead><tbody>'+rows+'</tbody></table><p>Phase is the fraction of attention matching the query’s even or odd row and column. Axis uses 32 clean inputs and all four sampler calls. Its noise and image distribution differ from the mixed bank.</p>')+
+ item('Causal removal test','<p>Zeroing one 64-channel head before the dense projection preserves its bias and all other heads. Skipping a full block replaces its output with its input. The unmodified suffix then runs from that point. Exact replay and no-change controls guard against numerical artifacts.</p><p>The score is the increase in per-image velocity mean squared error (MSE). Positive changes mean removal hurt the objective. The intact mean is '+fixed(f.baseline.mean,5)+' across '+f.samples+' full images, with '+f.hff_active+' using the supplied high-frequency feature (HFF). The linear velocity reference scored '+fixed(f.linear,5)+'. Single-component effects cannot establish safe pruning.</p>')+
+ item('Uncertainty and robustness','<p>Intervals use 10,000 paired, source-stratified image resamples for mixed data. The head comparison uses the 95th percentile of the maximum absolute standardized bootstrap deviation across all 432 heads. Per-block and feature intervals are pointwise. A separate 64-image test compares head removal, equal attention over valid keys, replacing the output by its spatial mean and shifting window outputs.</p><p>These tests measure image and draw sensitivity at fixed weights. They do not include training-run uncertainty. The 30 deliberately difficult Axis cases use the same starting noise and teacher decoder throughout, with four corrected Euler calls, shift 1.25, correction 0.55, seed zero and null HFF. PSNR measures full-frame pixel fidelity. AlexNet LPIPS measures perceptual distance on the fixed 256 × 256 crops after 8-bit rounding, before JPEG preview encoding.</p>')+
+ item('What the channels mean','<p>The search compared 110,592 individual post-GELU MLP channels to ten local measurements at the first call, with pure noise in the target and only the source image as visual information. For each measurement the winning channel was fixed on 128 discovery images before testing on 128 different images. Nine channels won because one matched both fine-detail measurements.</p><p>Each image contributes one Pearson correlation over the inner 30 × 30 cells of the 32 × 32 map. For texture and direction, both maps are residualized on the same covariates. Controls shift the map by half the frame or repeat with independent noise. The head analysis uses these same ten descriptors. For each head the search tested how concentrated its attention was and the RMS of its centered output. Each match is a spatial association. A single channel may respond to several properties.</p>');
+}
+const slots=D.heads.filter(r=>r.same_phase>.9);
+const options={same:'Matching slots',other_cells:'Matching, exclude self',empirical_same:'Mean weights, matching only',opposite:'Opposite slots',uniform:'All 64 positions',siblings:'This cell only',self:'Self only'};
+const slotNames=['top left','top right','bottom left','bottom right'];
+const slot=i=>(Math.floor(i/8)%2)*2+i%2;
+const cell=i=>Math.floor(i/16)*4+Math.floor((i%8)/2);
+let anchor=18;
+function routingExample(){
+ const selected=$('routeHead').value,r=slots.find(t=>t.name===selected),method=$('rule').value;
+ const offset=(D.heads.indexOf(r)*64+anchor)*64;
+ const same=i=>slot(i)===slot(anchor);
+ const sibling=i=>cell(i)===cell(anchor);
+ const normalize=a=>{const sum=a.reduce((x,y)=>x+y,0);return a.map(v=>v/sum)};
+ const actual=normalize(Array.from({length:64},(_,i)=>(banks.mean.charCodeAt(offset+i)/255)**3));
+ const comparison=normalize(actual.map((v,i)=>Number(({same:same(i),other_cells:same(i)&&anchor!==i,empirical_same:same(i)?v:0,opposite:(slot(i)^slot(anchor))===3,uniform:1,siblings:sibling(i),self:i===anchor})[method])));
+ const peak=Math.max(...actual,...comparison);
+ for(const [id,series] of [['sourceCell',null],['actualMap',actual],['ruleMap',comparison]]){
+   const ctx=$(id).getContext('2d');
+   for(let i=0;i<64;i++){
+    const x=(i%8)*56,y=Math.floor(i/8)*56;
+    ctx.fillStyle=series?color(series[i]/peak):(i===anchor?'#d7632f':same(i)?'#13857f':sibling(i)?'#c8dae7':'#e8eff2');
+    ctx.fillRect(x,y,56,56);ctx.strokeStyle='rgba(255,255,255,.46)';ctx.lineWidth=1;ctx.strokeRect(x,y,56,56);
+   }
+   for(let i=0;i<16;i++){
+    const x=i%4*112,y=Math.floor(i/4)*112;
+    ctx.lineWidth=3;ctx.strokeStyle=series?'#ffffffcf':'#65828d';ctx.strokeRect(x+1.5,y+1.5,109,109);
+   }
+   const x=anchor%8*56,y=Math.floor(anchor/8)*56;
+   ctx.lineWidth=6;ctx.strokeStyle='white';ctx.strokeRect(x+4,y+4,48,48);ctx.lineWidth=3;ctx.strokeStyle='#c44f1f';ctx.strokeRect(x+5,y+5,46,46);
+ }
+ $('routeQuery').textContent='Orange query · '+slotNames[slot(anchor)]+' of source cell '+(cell(anchor)+1)+'. Teal marks that slot in other cells.';
+ $('routeMeasured').textContent=pct(actual.filter((v,i)=>same(i)&&i!==anchor).reduce((v,w)=>v+w,0))+' on the same slot of other cells. Self receives '+pct(actual[anchor])+'.';
+ $('ruleInfo').textContent=comparison.filter(v=>v>0).length+' keys receive weight. Self receives '+pct(comparison[anchor])+'.';
+ $('routeRamp').style.background=gradient(palette);$('routeMax').textContent=pct(peak,2);
+ $('observedName').textContent=r.name+' · observed';$('ruleName').textContent=options[method];
+ $('routeColumn').textContent=r.name;
+ const groups=[
+ ['Query itself',t=>t.self,1/64],
+ ['Same slot, adjacent cells',t=>t.same_adjacent,5.25/64],
+ ['Same slot, farther cells',t=>t.same_distant,9.75/64],
+ ['Other three slots in this cell',t=>t.other_slots,3/64],
+ ['Other slots in other cells',t=>1-t.same_phase-t.other_slots,45/64]];
+ const mean=fn=>slots.reduce((v,row)=>v+fn(row),0)/slots.length;
+ $('positionRows').innerHTML=groups.map(([label,field,reference])=>'<tr><td>'+label+'</td><td>'+pct(reference,2)+'</td><td>'+pct(mean(field),2)+'</td><td>'+pct(field(r),2)+'</td></tr>').join('');
+ $('across').textContent='Across all queries, '+pct(r.same_phase-r.self,2)+' goes to matching slots in other cells for '+r.name+'. The seven-head average is '+pct(mean(t=>t.same_phase-t.self),2)+'. Uniform attention would send 23.44% there.';
+ document.querySelectorAll('#offsetRows tr').forEach(row=>row.classList.toggle('picked',row.dataset.rule===method));
+}
+function priorSetup(){
+ const present=D.relative.length===7;
+ const labels={remove_bias:'Zero',soft_075:'Same +0.75',soft_150:'Same +1.50',soft_300:'Same +3.00',separable:'Each even axis +1.25',opposite_150:'Opposite +1.50',subtract_150:'Trained minus 1.50 on matches'};
+ const selected=summary.attention.mixed.strongest.same_phase;
+ $('biasExplanation').textContent='With complete windows the seven heads send '+pct(selected)+' of attention to the matching slot. Averaged over a separate set of clean Axis images with boundaries included, the positional logits alone send '+pct(summary.phase.source_mass.intact.bias.mean)+' and the query–key term alone sends '+pct(summary.phase.source_mass.intact.content.mean)+'. These are separate softmax calculations.';
+ if(present){
+  $('biasHoldout').textContent='We changed only the seven bias tables. The 64 test images and all other parameters stayed fixed. Later layers still respond to edited inputs. The original position-only match for full windows is '+pct(summary.relative.original_bias_mass)+'.';
+  $('priorTable').hidden=false;
+  $('priorRows').innerHTML=D.relative.map(r=>'<tr data-rule="'+r.name+'"><td>'+labels[r.name]+'</td><td>'+pct(r.bias_mass)+'</td><td>'+signed(r.delta,6)+'</td><td>'+pct(r.retained)+'</td></tr>').join('');
+  $('priorConclusion').textContent='Matching the trained bias with a +1.50 bonus provided no clear gain over zero bias. Subtracting 1.50 from the trained matching entries preserved 97% of the seven heads’ benefit. This makes a gentle, trainable preference worth testing.';
+ }
+ const update=()=>{
+  const b=Number($('bonus').value),p=Math.exp(b)/(Math.exp(b)+3);
+  $('bonusValue').textContent='+'+fixed(b,2);
+  $('priorBar').style.width=pct(p);
+  $('priorResult').textContent='Matching keys '+pct(p)+' · other keys '+pct(1-p)+'. A uniform head starts at 25%.';
+  const levels={0:'remove_bias',0.75:'soft_075',1.5:'soft_150',3:'soft_300'};
+  document.querySelectorAll('#priorRows tr').forEach(el=>el.classList.toggle('picked',levels[b]===el.dataset.rule));
+ };
+ $('bonus').oninput=update;update();
+}
+function routingSetup(){
+ priorSetup();
+ for(const t of slots)option($('routeHead'),t.name,t.name);
+ $('routeHead').value='B08.H14';
+ for(const [key,text] of Object.entries(options))option($('rule'),key,text);
+ $('routeHead').onchange=routingExample;$('rule').onchange=routingExample;
+ $('sourceCell').onclick=e=>{
+  const box=$('sourceCell').getBoundingClientRect();
+  anchor=8*Math.min(7,Math.floor(8*(e.clientY-box.top)/box.height))+Math.min(7,Math.floor(8*(e.clientX-box.left)/box.width));routingExample();
+ };
+ $('sourceCell').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8}[e.key];if(d){e.preventDefault();anchor=(anchor+64+d)%64;routingExample()}};
+ const complete=D.offsets.length>0;
+ const edits=complete?Object.fromEntries(D.offsets.map(r=>[r.name,r])):summary.phase.joint;
+ const meta=complete?summary.offsets:summary.phase;
+ $('offsetIntro').textContent=(complete?'64 fresh mixed test images. ':'64 mixed validation images. ')+'Each edit applies to the same seven heads, retaining the rest of the checkpoint. Lower is better. Intact loss is '+fixed(meta.baseline.mean,6)+'.';
+ function table(names){
+  return Object.entries(names).filter(([key])=>edits[key]).map(([key,title])=>{
+   const r=edits[key];
+   return '<tr data-rule="'+key+'"><td>'+title+'</td><td>'+signed(r.delta,6)+'</td><td>'+signed(r.low,6)+' to '+signed(r.high,6)+'</td><td>'+pct(1-r.delta/edits.zero.delta)+'</td></tr>'
+  }).join('');
+ }
+ $('offsetRows').innerHTML=table({zero:'Remove seven heads',restrict:'Learned weights, matching only',empirical:'Fixed mean weights',empirical_same:'Fixed mean weights, matching only',same:'Equal weights, matching only',other_cells:'Equal matching, exclude self',opposite:'Equal weights, opposite slots',uniform:'Equal weights, all valid',self:'Self only',siblings:'Average this cell',box3:'3 × 3 dense average',box5:'5 × 5 dense average',spaced3:'3 × 3 average, dilation 2',spaced5:'5 × 5 average, dilation 2'});
+ if(complete){
+   $('factorCard').hidden=false;
+   $('factorRows').innerHTML=table({mean:'Image mean only',mean_phase:'Mean + slot',mean_cell:'Mean + cell',additive:'Mean + slot + cell',drop_phase:'Remove slot term',drop_cell:'Remove cell term',fixed_phase:'Mean + fixed slot',replace_phase:'Replace slot term by fixed slot'});
+   const p=meta.factor_shares;
+   $('factorShares').textContent='After centering, the slot term accounts for '+pct(p.phase.mean)+' of output variance, the cell term '+pct(p.cell.mean)+' and their interaction '+pct(p.interaction.mean)+'. Shares are averaged across head–image pairs. Variance and loss measure different properties.';
+ }
+ routingExample();
+}
+fillGrid();showHead(head);blockSetup();featureSetup();methods();routingSetup();navigate(location.hash.substring(1)||'attention');
+</script>
+</body>
+</html>
