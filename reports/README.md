@@ -17,8 +17,10 @@ work), **reference** (still valid knowledge, not the current line), **superseded
 | [AyVAE compact students](ayvae/compact.md) | 2026-12-18 | current | Five-hour pruned one-step runs, 80/20 shared targets, full Axis curves and measured latency. |
 | [Compact DMD](ayvae/dmd.md) | 2026-12-18 | current | Paired control and three DMD strengths per one-step student. |
 | [FLUX.2 to Ay RGB pilot](ayvae/flux_translator.md) | 2026-12-18 | current | Four sizes, direct compact training and the 2026-12-19 multiresolution production candidate. |
-| [Qwen Image 2.1 to Ay RGBA](ayvae/qwen_translator.md) | 2026-12-19 | current | 102M two-hour transfer, Axis 1k, layer transparency and sampling noise comparisons. |
+| [Qwen Image 2.1 to Ay RGBA](ayvae/qwen_translator.md) | 2026-12-19 | current | 102M two-hour transfer, Axis 1k, layer transparency, noise, paired High/Medium latency and ten-minute RF self-distillation. |
 | [Ming Image 0.2 to Ay RGBA](ayvae/ming_translator.md) | 2026-12-19 | current | 102M two-hour transfer, Axis 1k and held-out layer fidelity across 16 settings. |
+| [Eight compact RGB translators](ayvae/rgb_translators.md) | 2026-12-19 | current | Two-stage transfer, native references and seven Axis sampler configurations per source. |
+| [Translator release pairs](ayvae/translator_release.md) | 2026-12-20 | current | 11 VAE bases and one-step students, 44 High and Medium comparisons with native references, R2 keys. |
 | [pretrain](ayvae/pretrain.md) | 2026-12-18 | current | Completed 502M RGBA pretrain, validation against the scaling fit, and eight Axis 1k samplers with raw and EMA weights. |
 | [Internals at hour 20](ayvae/internals.md) | 2026-12-17 | reference | Head and block removals, 2×2 attention, texture responses and opacity in the 502M RGBA model. |
 | [scaling](ayvae/scaling.md) | 2026-12-16 | reference | Eight one-hour mixed RGBA trials, Axis 1k and measured seven-GPU throughput for a 48-hour base pretrain. |

@@ -85,7 +85,16 @@ class SpatialSelfAttention2D(nn.Module):
             projection(normalized).flatten(2).transpose(1, 2).unsqueeze(1)  # [B, 1, H*W, C]
             for projection in (self.q, self.k, self.v)
         )
-        hidden = functional.scaled_dot_product_attention(query, key, value)
+        if query.shape[-2] > 32768:
+            hidden = torch.cat(
+                [
+                    functional.scaled_dot_product_attention(part, key, value)
+                    for part in query.split(4096, dim=-2)
+                ],
+                dim=-2,
+            )
+        else:
+            hidden = functional.scaled_dot_product_attention(query, key, value)
         hidden = hidden.squeeze(1).transpose(1, 2).reshape(batch_size, channels, height, width)
         return features + self.proj_out(hidden)
 

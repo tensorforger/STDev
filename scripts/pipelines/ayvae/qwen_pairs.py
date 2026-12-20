@@ -18,7 +18,7 @@ from stdev.pipelines.ayvae.pretrain.config import AXIS, TEACHER, write_json
 from stdev.pipelines.ayvae.rgb_source import SOURCES, encode_rgb, load_rgb, pair_root
 from stdev.pipelines.ayvae.rgba_source import encode_source, load_source
 from stdev.pipelines.ayvae.translator import ROOT as FLUX
-from stdev.pipelines.ayvae.translator_crops import render
+from stdev.pipelines.ayvae.translator_crops import prepare_rgba
 from stdev.vaes.steppe_rgba_vae import SteppeRGBAVAE
 
 
@@ -61,31 +61,6 @@ def plan(root: Path) -> None:
     write_json(root / "plan.json", dict(records=rows))
 
 
-def prepare(path: str, h: int, w: int, seed: int) -> np.ndarray:
-    """Produce straight RGBA uint8 [H,W,4], resampling color premultiplied by alpha."""
-    if Path(path).parts[-3] != "prism":
-        return cv2.cvtColor(render(path, h, w, seed), cv2.COLOR_RGB2RGBA)
-    image = cv2.imread(path, cv2.IMREAD_UNCHANGED)
-    if image is None or image.shape[2] != 4 or image.dtype != np.uint8:
-        raise ValueError(path)
-    rng = random.Random(seed)
-    if rng.random() < 0.5:
-        image = cv2.flip(image, 1)
-    image = cv2.cvtColor(image, cv2.COLOR_BGRA2RGBA).astype(np.float32) / 255
-    image[:, :, :3] *= image[:, :, 3:]
-    height, width = image.shape[:2]
-    scale = min(h / height, w / width) * rng.uniform(0.72, 1.0)
-    ch, cw = max(1, round(height * scale)), max(1, round(width * scale))
-    image = cv2.resize(
-        image, (cw, ch), interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR
-    )
-    image[:, :, :3] /= np.maximum(image[:, :, 3:], 1e-6)
-    canvas = np.zeros((h, w, 4), np.uint8)
-    y, x = rng.randrange(h - ch + 1), rng.randrange(w - cw + 1)
-    canvas[y : y + ch, x : x + cw] = (image.clip(0, 1) * 255).round().astype(np.uint8)
-    return canvas
-
-
 @torch.inference_mode()
 def encode(root: Path, ming: bool, name: str | None) -> None:
 
@@ -120,7 +95,7 @@ def encode(root: Path, ming: bool, name: str | None) -> None:
             transparent = 0
             for start in range(0, len(files), size):
                 tasks = [
-                    pool.submit(prepare, files[i], h, w, idx * 100000 + i * 8 + rank)
+                    pool.submit(prepare_rgba, files[i], h, w, idx * 100000 + i * 8 + rank)
                     for i in range(start, min(len(files), start + size))
                 ]
                 images = np.stack([f.result() for f in tasks])

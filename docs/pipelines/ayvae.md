@@ -810,3 +810,126 @@ Run in a detached terminal with exit notification. The launcher uses 45 + 75 min
 Reserve 76 GiB of free scratch and 26 GiB of free disk for the sequence after installing weights and staging inputs. Scratch backs a symlink under the pair cache for each source. Free space is checked before preparing pairs and before both stages. Each stage saves raw and EMA safetensors with calibration embedded. The launcher uploads both and the full recovery file to the checkpoints bucket, checks remote sizes and clears local recovery and smoke snapshots. It runs native and seven translated Axis variants immediately after the second stage and retains scores, crops and encoded Axis inputs. Training pairs are evicted after successful evaluation and uploads. Regenerate the pairs to resume a completed run.
 
 Job logs and success receipts are under `outputs/training/ayvae_<source>_v1/logs` and the corresponding `_square/logs`. To continue after interruption, correct the issue and repeat the launcher command in the same workspace. It skips successful commands and resumes incomplete timed training from the latest local recovery file if present. A control stop ends the series. Remove the stop file before continuing. For a temporary break use the active stage's `control/pause`.
+
+### Qwen Image 2.1 paired speed and quality checks
+
+From the Qwen workspace with the final EMA and the encoded Axis and validation slices, run each of these eight jobs on a separate GPU. For the second wave append `--fresh` to each command, including native. Use `--paired-speed` in both waves. The paired flag uses the BF16 channels-last translator and saves to a separate analysis directory. The fresh flag sets channels-last convolution weights on the native baseline and uses a new Gaussian draw per image, with a generator seeded at 917 after timing. Zero alpha noise still predicts all 16 opacity channels.
+
+```bash
+source scripts/pipelines/ayvae/compact_run/env
+qwen_wave() {
+  local gpu=0 args pid
+  local -a pids=() flags=()
+  for args in "$@"; do
+    read -r -a flags <<<"$args"
+    CUDA_VISIBLE_DEVICES=$gpu .venv/bin/python -I "$P/qwen_axis.py" --paired-speed "${flags[@]}" &
+    pids+=($!)
+    gpu=$((gpu+1))
+  done
+  local failed=0
+  for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+  return "$failed"
+}
+qwen_wave '--native' '--calls 1' '--medium --calls 1' '--medium --calls 2' \
+  '--medium --calls 3' '--medium --calls 4' \
+  '--medium --calls 2 --noise 0.5 --zero-alpha-noise' \
+  '--medium --calls 4 --noise 0.5 --zero-alpha-noise'
+options=('--native --fresh')
+for pair in '1 0.5' '1 1' '2 0.5' '2 0.75' '2 1' '4 0.75' '4 1'; do
+  options+=("--fresh --medium --calls ${pair% *} --noise ${pair#* } --zero-alpha-noise")
+done
+qwen_wave "${options[@]}"
+CUDA_VISIBLE_DEVICES=0 .venv/bin/python -I scripts/analysis/ayvae_scaling/qwen_speed.py
+.venv/bin/python -I scripts/analysis/ayvae_scaling/qwen_gallery.py --paired-speed
+```
+
+The isolated speed check expects the retained `27_0.holdout.npy` from the square shard. Use the first 16 examples of `27_0.npy` if the full cache is still present. The gallery uses both completed waves. Results are in `outputs/analysis/ayvae_qwen_v1_speed`.
+
+### Qwen four-step to one-step self-distillation
+
+Start with the Qwen EMA, source files and paired-speed evaluation above. The generator uses the retained validation slices and re-encodes the first 2,048 square training examples. It stores four-call standardized residual targets and source codes in roughly 4.25 GiB under the Qwen pair cache. The smoke and timed run write separate exports, leaving the teacher untouched. The short experiment uses a fixed endpoint loss and saves at completion.
+
+```bash
+source scripts/pipelines/ayvae/compact_run/env
+rf=(.venv/bin/python -I -u -m torch.distributed.run --standalone --nproc-per-node=8 "$P/qwen_rf.py")
+"${rf[@]}" --generate
+"${rf[@]}" --seconds 4
+"${rf[@]}" --seconds 600
+cases=()
+for option in '--medium --noise 1' '--medium --noise 0.75' '--medium --noise 0.5' '--medium --noise 0' '--medium --noise 1 --raw' '--medium --noise 0.5 --raw' '--noise 1' '--noise 0.5'; do
+  cases+=("--rf4 --fresh --calls 1 --zero-alpha-noise $option")
+done
+qwen_wave "${cases[@]}"
+.venv/bin/python -I scripts/analysis/ayvae_scaling/qwen_gallery.py --rf4
+```
+
+Use the `qwen_wave` function above. The student lives under `ayvae_qwen_v1_rf4`. Restore its weights with the translator loader and explicitly pass `calls=1` to `sample`. Use null HFF, guidance 1 and zero initial noise in the 16 alpha channels. The gallery writes `rf4.html` beside the paired speed results.
+
+### Compact four-step and one-step release pairs
+
+The [RF training entry point](../../scripts/pipelines/ayvae/qwen_rf.py) accepts a source and a monotonic deadline. Run each job in a background terminal on eight GPUs. Start with the Qwen RF pair above, all compact base exports, the original image sources and plans, the preserved validation slices for Qwen and Ming, the encoded Axis inputs and the source VAEs. The release pass used the 102M FLUX.2 production base, named `production`. Its four-source RF inputs come from the Qwen plan. RGB sources composite layers before encoding. Only Qwen and Ming predict alpha. The all-opaque code is precomputed once for RGB Medium decoding.
+
+```bash
+set -e
+source scripts/pipelines/ayvae/compact_run/env
+for name in ming wan21 h3image sdxl flux1 sd15 sd35 kvae30 dinac3 production; do
+  run="ayvae_${name}_v1_rf4"
+  pairs="data/cache/pairs/ayvae_${name}_v1/rf4"
+  if [[ "$name" == production ]]; then
+    run=ayvae_flux_v1_production_rf4
+    pairs=data/cache/pairs/ayvae_flux_v1/rf4
+  fi
+  logs="outputs/training/$run/logs"
+  mkdir -p "$logs"
+  df -h . /dev/shm
+  deadline=$(.venv/bin/python -I -c 'import time; print(time.monotonic()+594)')
+  .venv/bin/python -I -u -m torch.distributed.run --standalone --nproc-per-node=8 \
+    "$P/qwen_rf.py" --source "$name" --deadline "$deadline" >"$logs/train.log" 2>&1
+  pids=()
+  for file in final.safetensors raw.safetensors; do
+    .venv/bin/python -I scripts/storage/upload_checkpoint.py "outputs/training/$run/$file" \
+      --bucket checkpoints --key "$run/$file" >"$logs/$file.log" 2>&1 &
+    pids+=($!)
+  done
+  for pid in "${pids[@]}"; do wait "$pid"; done
+  rm -f "$pairs"/{0..7}.npy
+  touch "$logs/complete"
+done
+.venv/bin/python -I -u "$P/translator_release.py"
+.venv/bin/python -I scripts/analysis/ayvae_scaling/translator_gallery.py --release
+```
+
+The six-second reserve allows for exports and teardown. Upload time is additional. Only the current source's RF shards are needed. Each source has 2,048 training and 128 held-out examples. Completed runs refuse to overwrite the final export. Remove completed names from the loop when resuming. The [release evaluator](../../scripts/pipelines/ayvae/translator_release.py) checks both raw and EMA on R2, then schedules 44 Axis jobs on eight workers. It reuses completed scores. Use a fresh results directory for a new weight set. The gallery also requires the earlier native crops and the ground-truth crops from the Ming gallery.
+
+The R2 object list is in `outputs/analysis/ayvae_release/checkpoints.json`. Select the EMA entries for release. Use the original source wrapper and packing for both checkpoints. For the latent sampling call, supply `calls=4` for the base and `calls=1` for the RF student. The sampler defaults to four. Both use null HFF and guidance 1. The comparison uses new unit-scale Gaussian RGB noise and zero alpha noise. The student is specialized to this endpoint.
+
+### Restoring the 2026-12-20 translator candidates
+
+For inference skip the training caches. Start at the repository root with [machine setup](../setup.md), including R2 credentials. Use the [checkpoint manifest](../../reports/ayvae/translator_checkpoints.csv) to restore only the desired files. The following example selects both Qwen EMA models. Remove the source filter to restore all 22 EMA files. This places each file directly under its training run, where the evaluator looks for it. The generic download CLI puts it one directory deeper under `checkpoints/`. The local SHA-256 values were computed from the evaluated exports. This check also catches an incorrect existing file of equal size.
+
+```bash
+.venv/bin/python -I scripts/pipelines/vae/export.py --restore
+.venv/bin/python -I scripts/pipelines/vae/export.py --restore --joint-run vae_wit_v1
+.venv/bin/python -I - <<'PY'
+import csv
+import hashlib
+from pathlib import Path
+from stdev.paths import TRAINING_RUNS_DIRECTORY
+from stdev.storage.checkpoints import download_checkpoint
+
+manifest = Path("reports/ayvae/translator_checkpoints.csv")
+for row in csv.DictReader(manifest.open()):
+    if row["weights"] != "ema" or row["source"] != "qwen":
+        continue
+    run, file = row["r2"].removeprefix("s3://checkpoints/").split("/")
+    path = download_checkpoint(run, file, TRAINING_RUNS_DIRECTORY / run / file)
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != row["sha256"]:
+            raise ValueError(f"Check local file and R2 object for {path}")
+    print(row["calls"], path)
+PY
+```
+
+Use the [evaluation implementation](../../scripts/pipelines/ayvae/qwen_axis.py) for the exact decode path. Source codes must match the wrappers' normalization. Remove the singleton time dimension. Pack stride-8 sources by 2×2 pixel unshuffle **except FLUX.2**, which takes its normalized 32-channel stride-8 tensor directly. The FLUX.2 translator packs internally and fits the ridge on the original grid. H3 Image, Qwen 2.1 and dinac3 already use stride 16. The manifest calls FLUX.2 `flux2` while the evaluator uses `--release production`. Each translator export embeds the ridge kernel, bias, residual standard deviation, center and scale. No separate calibration download is needed.
+
+To reproduce full evaluations on another machine, rebuild the Axis caches and the RGBA validation pairs with the source preparation commands above. Preserve or restage the original image files for exact training replication. The output gallery also expects prior native and reference crops. Training pair arrays, local TensorBoard logs, comparison PNGs and scratch-backed symlinks are outside the checkpoint backup. Use the [archived scores](../../reports/ayvae/translator_metrics.csv) for comparisons without rerunning models.

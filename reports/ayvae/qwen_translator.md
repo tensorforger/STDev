@@ -55,3 +55,59 @@ The same configurations also decode 64 held-out 1024² Prism layers. Alpha MAE i
 For faithful RGBA reconstruction use four-step EMA with both noise scales zero. Relative to native, this lowers patch FID and overall alpha MAE but gives up .91 dB RGB PSNR, .13 dB composite PSNR and increases edge MAE. Overall MAE includes broad uniform areas. The corresponding mean opacity error on 64 opaque validation images is .000002 versus .000501 for native. For stronger texture, use RGB noise only. At unit RGB noise, setting the 16 alpha noise channels to zero reduces edge MAE by 23% and gains .65 composite dB at a patch FID cost of .0020. A useful compromise is four calls at .5 RGB noise, zero alpha noise. These recommendations are based on the measured tradeoffs.
 
 Local final EMA, raw and recovery files are in `outputs/training/ayvae_qwen_v1/` with the recovery file in its RAM-backed checkpoints directory. Size-verified copies on R2 are in bucket `checkpoints` under prefixes `ayvae_qwen_v1/` and `ayvae_qwen_v1_square/`, each containing `final.safetensors`, `raw.safetensors` and `checkpoints/latest.pt`. The [gallery generator](../../scripts/analysis/ayvae_scaling/qwen_gallery.py) writes `outputs/analysis/ayvae_qwen_v1/index.html` with 16 transparent PNG comparisons on selectable backgrounds and 30 Axis crops. Per-image validation rows and Axis summaries are in the corresponding subdirectories.
+
+## 2026-12-19 · Speed and patch FID on Qwen Image 2.1
+
+**Two calls, Medium decoder and RGB noise scale .5** are a useful starting point. On Axis v1 1k this gives 1.6131 patch FID against 2.4413 native, with median batch-one latency of 78.4 ms against 221.2 ms. One call with Medium and zero noise reaches 43.2 ms and 2.1008. These are inference configurations of the existing final EMA. Neither requires distillation. Native retains better whole-image FID, RGB PSNR, alpha edge MAE and composite PSNR than every tested translated configuration. The lower mean alpha error on the translator includes the large uniform regions. Use native for edge-sensitive compositing when quality matters more than latency.
+
+[Reproduction](../../docs/pipelines/ayvae.md#qwen-image-21-paired-speed-and-quality-checks) · [Timing](../../scripts/analysis/ayvae_scaling/qwen_speed.py) · [Evaluation](../../scripts/pipelines/ayvae/qwen_axis.py)
+
+Two waves of eight independent GPUs used the evaluation protocol above with BF16 channels-last translation, null HFF and zero alpha noise. Unmarked rows use Ay High or native Qwen. Medium uses the WiT joint decoder. The numeric suffix after the call count is RGB noise scale. The first wave reused eight Gaussian draws with seed 0. Fresh rows use a draw per image with seed 917 and channels-last native convolution weights for the corresponding reference. That layout slowed native, so the isolated test kept the default native layout. Axis and 64 held-out transparent layers were re-evaluated for every row. No generated latents were evaluated.
+
+All latencies cover normalized GPU-resident codes through 1024² straight RGBA, including the translator and decoder, excluding encoder, loading and transfers. The paired columns are medians of 20 synchronized alternating calls per path after five warmups on the same RTX 5090. Isolated medians and p95 come from one GPU running configurations in randomized order on identical inputs, eight warmups then 32 calls per configuration. The measured set comprises 16 Axis images and 16 held-out examples including eight transparent layers. Timings include noise generation. Use isolated results for speed comparisons because concurrent timings varied across GPUs.
+
+| Path | Patch FID ↓ | FID ↓ | PSNR ↑ | Alpha MAE ↓ | Edge MAE ↓ | Composite dB ↑ | Paired native ms | Paired path ms | Isolated ms | p95 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| multi_ema_1_0 | 1.7923 | 0.9626 | 34.688 | 0.001338 | 0.025771 | 41.866 | 215.0 | 198.2 | 207.1 | 207.4 |
+| multi_ema_1_0.5_a0_medium_fresh | 2.0999 | 1.1682 | 34.527 | 0.001433 | 0.027731 | 41.382 | 232.8 | 41.4 | — | — |
+| multi_ema_1_0_medium | 2.1008 | 1.1699 | 34.520 | 0.001444 | 0.027814 | 41.330 | 218.9 | 43.2 | 43.2 | 43.3 |
+| multi_ema_1_1_a0_medium_fresh | 2.1025 | 1.1672 | 34.521 | 0.001421 | 0.027631 | 41.466 | 236.5 | 43.1 | — | — |
+| multi_ema_2_0.5_a0_medium | 1.6089 | 1.0711 | 34.481 | 0.001569 | 0.026319 | 41.711 | 216.9 | 77.5 | — | — |
+| multi_ema_2_0.5_a0_medium_fresh | 1.6131 | 1.0655 | 34.481 | 0.001569 | 0.026339 | 41.704 | 231.6 | 74.7 | 78.4 | 78.6 |
+| multi_ema_2_0.75_a0_medium_fresh | 1.3229 | 1.0780 | 34.254 | 0.001570 | 0.026398 | 41.572 | 234.6 | 77.8 | 78.4 | 78.6 |
+| multi_ema_2_0_medium | 1.9607 | 1.0672 | 34.680 | 0.001568 | 0.026304 | 41.810 | 214.7 | 74.7 | 78.3 | 78.5 |
+| multi_ema_2_1_a0_medium_fresh | 1.0786 | 1.1004 | 33.964 | 0.001570 | 0.026535 | 41.384 | 236.1 | 78.6 | 78.4 | 78.6 |
+| multi_ema_3_0_medium | 1.8987 | 1.0278 | 34.709 | 0.001290 | 0.024773 | 42.176 | 217.0 | 112.1 | 113.6 | 113.7 |
+| multi_ema_4_0.5_a0_medium | 1.4104 | 1.0343 | 34.394 | 0.001279 | 0.024793 | 42.034 | 214.1 | 141.0 | 148.9 | 149.2 |
+| multi_ema_4_0.75_a0_medium_fresh | 1.0856 | 1.0687 | 34.042 | 0.001288 | 0.024967 | 41.775 | 234.2 | 147.8 | — | — |
+| multi_ema_4_0_medium | 1.9100 | 1.0180 | 34.714 | 0.001274 | 0.024716 | 42.239 | 218.6 | 148.6 | 148.9 | 149.1 |
+| multi_ema_4_1_a0_medium_fresh | 0.9134 | 1.1532 | 33.603 | 0.001302 | 0.025216 | 41.433 | 231.6 | 141.8 | 148.8 | 149.1 |
+| native | 2.4413 | 0.5956 | 35.837 | 0.005069 | 0.019103 | 43.032 | 219.5 | 219.6 | 221.2 | 221.5 |
+| native_fresh | 2.4409 | 0.5948 | 35.837 | 0.005069 | 0.019103 | 43.032 | 238.4 | 238.9 | — | — |
+
+## 2026-12-19 · Ten-minute RF self-distillation
+
+[Reproduction](../../docs/pipelines/ayvae.md#qwen-four-step-to-one-step-self-distillation) · [Trainer](../../scripts/pipelines/ayvae/qwen_rf.py)
+
+The four-call EMA generated 2,048 training targets (542 Prism layers) and 128 held-out targets in 86 seconds on eight RTX 5090s. Each target pairs a standardized residual endpoint with a fixed RGB Gaussian start of standard deviation 1, zero initial alpha noise and null HFF. Source codes matched all retained validation slices exactly. The same EMA initialized the one-step student. All weights trained at sigma 1 with velocity MSE, global batch 16, AdamW, gradient clipping at 1, 75 updates of warmup to .0001, cosine decay after 25% of time to .000005 and EMA .98.
+
+Training took 600.1 s including validation for 1,956 updates and 15.28 mean passes. Held-out EMA endpoint MSE from minute 0 through minute 10 at two-minute intervals was .09808, .01762, .01544, .01443, .01363, .01333. Generation, the smoke test, exports and full Axis evaluation were separate.
+
+Axis v1 1k 1024², null HFF, corrected sampling and fresh Gaussian protocol above. The translator and student use the same seed and zero initial alpha noise. Layer scores use the 64 Prism holdouts. Median batch-one ms include decoding in parallel jobs, with each timing measured locally on the GPU running that configuration.
+
+| Path | RGB noise | Patch FID ↓ | FID ↓ | PSNR ↑ | Alpha MAE ↓ | Edge MAE ↓ | Composite dB ↑ | ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Native | — | 2.4413 | 0.5956 | 35.837 | 0.005069 | 0.019103 | 43.032 | 219.6 |
+| Original EMA 1× Medium | 0.5 | 2.0999 | 1.1682 | 34.527 | 0.001433 | 0.027731 | 41.382 | 41.4 |
+| Original EMA 1× Medium | 1 | 2.1025 | 1.1672 | 34.521 | 0.001421 | 0.027631 | 41.466 | 43.1 |
+| Original EMA 4× Medium | 1 | 0.9134 | 1.1532 | 33.603 | 0.001302 | 0.025216 | 41.433 | 141.8 |
+| RF EMA 1× High | 0.5 | 1.2848 | 0.9592 | 34.478 | 0.001186 | 0.024686 | 42.062 | 200.3 |
+| RF EMA 1× Medium | 0.5 | 1.4870 | 1.1485 | 34.288 | 0.001381 | 0.026964 | 41.508 | 44.0 |
+| RF EMA 1× Medium | 0.75 | 1.1533 | 1.1638 | 33.958 | 0.001388 | 0.027062 | 41.320 | 41.9 |
+| RF EMA 1× Medium | 0 | 1.9845 | 1.1504 | 34.590 | 0.001378 | 0.026912 | 41.665 | 41.6 |
+| RF EMA 1× High | 1 | 0.7650 | 1.0633 | 33.685 | 0.001193 | 0.024977 | 41.542 | 214.2 |
+| RF EMA 1× Medium | 1 | 0.9723 | 1.2232 | 33.540 | 0.001400 | 0.027238 | 41.055 | 43.6 |
+| RF RAW 1× Medium | 0.5 | 1.4876 | 1.1504 | 34.287 | 0.001379 | 0.026987 | 41.512 | 44.9 |
+| RF RAW 1× Medium | 1 | 0.9717 | 1.2249 | 33.537 | 0.001399 | 0.027258 | 41.056 | 43.6 |
+
+At unit noise, the one-step EMA recovers 95% of the original one-to-four-step patch FID improvement, with worse whole-image FID and PSNR than the original one-step setting. At .5 noise the one-step EMA improves patch FID, whole FID and layer edge error with a .24 dB RGB PSNR cost relative to the matched original. Use .5 for balance and 1 for the strongest texture effect. Native still wins on whole FID, PSNR and edge MAE. R2 size checks passed for `checkpoints/ayvae_qwen_v1_rf4/{final,raw}.safetensors`. The comparison gallery is `rf4.html` in the speed directory.

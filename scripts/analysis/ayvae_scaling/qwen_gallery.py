@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import statistics
 
 import cv2
 
@@ -13,7 +14,12 @@ from stdev.pipelines.ayvae.pretrain.selection import FOCUS
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--ming", action="store_true")
-    ming = parser.parse_args().ming
+    parser.add_argument("--paired-speed", action="store_true")
+    parser.add_argument("--rf4", action="store_true")
+    args = parser.parse_args()
+    if args.rf4:
+        args.paired_speed = True
+    ming = args.ming
     root = ANALYSIS_OUTPUTS_DIRECTORY / ("ayvae_ming_v1" if ming else "ayvae_qwen_v1")
     labels = {
         "truth": "Target",
@@ -33,6 +39,24 @@ def main() -> None:
                 labels[key] = f"EMA · {calls} steps · all {scale}"
             if (root / (key + "_a0") / "scores.json").exists():
                 labels[key + "_a0"] = f"EMA · {calls} steps · RGB {scale}, α 0"
+    if args.paired_speed:
+        assert not ming
+        root = root.with_name(root.name + "_speed")
+        labels = {"truth": "Target", "native": "Qwen native"}
+        if (root / "native_fresh" / "scores.json").exists():
+            labels["native_fresh"] = "Native · channels last"
+        for file in sorted(root.glob("multi_ema_*/scores.json")):
+            key = file.parent.name
+            _, _, calls, scale, *options = key.split("_")
+            effort = "Medium" if "medium" in options else "High"
+            suffix = " · fresh" if "fresh" in options else ""
+            labels[key] = f"{effort} · {calls}× · RGB {scale}{suffix}"
+        if args.rf4:
+            for file in sorted(root.glob("rf4_*/scores.json")):
+                key = file.parent.name
+                _, weights, _, scale, *options = key.split("_")
+                effort = "Medium" if "medium" in options else "High"
+                labels[key] = f"RF {weights.upper()} · {effort} · RGB {scale}"
     (root / "truth").mkdir(exist_ok=True)
     page = """<!doctype html><meta charset="utf-8"><title>Qwen 2.1 → Ay RGBA</title>
     <style>body{margin:2em auto;width:95%;max-width:1360px;background:#13171e;color:#e8edf2;font:16px system-ui}
@@ -41,12 +65,31 @@ def main() -> None:
     .axis img{max-width:256px}a{color:#a5dafa}</style><h1>Qwen Image 2.1 → AyVAE RGBA</h1>
     <p>RGB metrics on Axis v1 1k. Alpha error and black/white composite PSNR on 64 held-out Prism layers. Target HFF requires reference pixels. Click any image for the PNG.</p>
     <table><tr><th>Model</th><th>Patch FID ↓</th><th>FID ↓</th><th>PSNR ↑</th><th>Alpha MAE ↓</th><th>Edge MAE ↓</th><th>Composite dB ↑</th></tr>"""
+    if args.paired_speed:
+        page = page.replace(
+            "Target HFF requires reference pixels.",
+            "Null HFF, zero alpha noise. Median latency in ms for 1024² RGBA, batch one. Each row includes its paired native timing. Fresh rows draw new noise for each image and use a channels-last native baseline.",
+        ).replace("<th>Patch FID", "<th>Native ms</th><th>Path ms</th><th>Patch FID")
+    isolated = root / "isolated.json"
+    solo = json.loads(isolated.read_text()) if args.paired_speed and isolated.exists() else {}
+    if solo:
+        page = page.replace("<th>Path ms</th>", "<th>Path ms</th><th>Isolated ms</th>")
     for name, label in labels.items():
         if name == "truth":
             continue
         scores = json.loads((root / name / "scores.json").read_text())
         layers = json.loads((root / name / "holdout.json").read_text())["summary"]["layers"]
-        page += f"""<tr><td>{label}</td><td>{scores["patch_fid"]:.4f}</td><td>{scores["fid"]:.4f}</td><td>{scores["psnr"]:.3f}</td><td>{layers["alpha_mae"]:.5f}</td><td>{layers["edge_mae"]:.5f}</td><td>{layers["composite_psnr"]:.2f}</td></tr>"""
+        times = ""
+        if args.paired_speed:
+            timings = json.loads((root / name / "speed.json").read_text())
+            times = "".join(
+                f"<td>{statistics.median(timings[k]):.1f}</td>" for k in ("native", "candidate")
+            )
+        if solo:
+            times += (
+                f"<td>{statistics.median(solo[name]):.1f}</td>" if name in solo else "<td>—</td>"
+            )
+        page += f"""<tr><td>{label}</td>{times}<td>{scores["patch_fid"]:.4f}</td><td>{scores["fid"]:.4f}</td><td>{scores["psnr"]:.3f}</td><td>{layers["alpha_mae"]:.5f}</td><td>{layers["edge_mae"]:.5f}</td><td>{layers["composite_psnr"]:.2f}</td></tr>"""
     page += (
         '</table><header><p><a href="#layers">Layers</a> · <a href="#axis">Axis</a>　 Background '
     )
@@ -61,6 +104,16 @@ def main() -> None:
     defaults = ["truth", "native", "multi_ema_2_0", "multi_ema_2_1"]
     if "multi_ema_4_0.5_a0" in labels:
         defaults = ["truth", "native", "multi_ema_4_0", "multi_ema_4_0.5_a0"]
+    if args.paired_speed:
+        defaults = ["truth", "native", "multi_ema_1_0_medium", "multi_ema_2_0.5_a0_medium_fresh"]
+    if args.rf4:
+        defaults = [
+            "truth",
+            "multi_ema_1_1_a0_medium_fresh",
+            "rf4_ema_1_1_a0_medium_fresh",
+            "multi_ema_4_1_a0_medium_fresh",
+        ]
+        page = page.replace("AyVAE RGBA</h1>", "AyVAE RGBA · four to one</h1>")
     for key in defaults:
         page += (
             "<select>"
@@ -103,7 +156,7 @@ def main() -> None:
         page = page.replace("Qwen 2.1", "Ming Image 0.2").replace(
             "Qwen Image 2.1", "Ming Image 0.2"
         )
-    (root / "index.html").write_text(page)
+    (root / ("rf4.html" if args.rf4 else "index.html")).write_text(page)
 
 
 if __name__ == "__main__":

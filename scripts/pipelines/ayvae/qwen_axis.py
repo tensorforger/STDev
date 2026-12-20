@@ -10,11 +10,16 @@ import torch
 
 from stdev.benchmark.image_quality import ImageBenchmarkSet, build_fid_evaluator, evaluate_quality
 from stdev.hff.immerkaer import estimate_immerkaer
-from stdev.paths import ANALYSIS_OUTPUTS_DIRECTORY, BENCHMARK_CACHE_DIRECTORY, MODELS_DIRECTORY
+from stdev.paths import (
+    ANALYSIS_OUTPUTS_DIRECTORY,
+    BENCHMARK_CACHE_DIRECTORY,
+    EXPORTS_DIRECTORY,
+    MODELS_DIRECTORY,
+)
 from stdev.pipelines.ayvae.pretrain.config import AXIS, TEACHER, write_json
 from stdev.pipelines.ayvae.pretrain.selection import FOCUS
 from stdev.pipelines.ayvae.rgb_source import SOURCES, decode_rgb, load_rgb, pair_root
-from stdev.pipelines.ayvae.translator import MING_ROOT, QWEN_ROOT, align, restore, run, sample
+from stdev.pipelines.ayvae.translator import MING_ROOT, QWEN_ROOT, ROOT, align, restore, run, sample
 from stdev.vaes.steppe_rgba_vae import SteppeRGBAVAE
 
 
@@ -65,7 +70,21 @@ def main() -> None:
     )
     parser.add_argument("--ming", action="store_true")
     parser.add_argument("--rgb", choices=SOURCES)
+    parser.add_argument("--medium", action="store_true")
+    parser.add_argument("--paired-speed", action="store_true")
+    parser.add_argument(
+        "--fresh",
+        action="store_true",
+        help="Use fresh Gaussian samples and pair against channels-last native Qwen.",
+    )
+    parser.add_argument("--rf4", action="store_true")
+    parser.add_argument("--release", choices=(*SOURCES, "qwen", "ming", "production"))
     args = parser.parse_args()
+    if args.fresh:
+        assert args.paired_speed
+    if args.paired_speed or (args.medium and not args.release):
+        assert not (args.ming or args.rgb or args.target_hff)
+        assert not (args.native and args.medium)
     root = pair_root(args.rgb) if args.rgb else MING_ROOT if args.ming else QWEN_ROOT
     name = (args.rgb or ("ming" if args.ming else "qwen")) + ("_square" if args.square else "")
     label = (
@@ -74,9 +93,45 @@ def main() -> None:
         else f"{'square' if args.square else 'multi'}_{'raw' if args.raw else 'ema'}_{args.calls}_{args.noise:g}"
         + ("_hff" if args.target_hff else "")
     )
+    if args.rf4:
+        assert (
+            args.paired_speed
+            and args.fresh
+            and args.calls == 1
+            and not args.native
+            and not args.square
+        )
+        name = "qwen_rf4"
+        label = label.replace("multi_", "rf4_")
     if args.zero_alpha_noise:
         label += "_a0"
-    output = ANALYSIS_OUTPUTS_DIRECTORY / root.name / label
+    if args.medium:
+        label += "_medium"
+    if args.fresh:
+        label += "_fresh"
+    output = (
+        ANALYSIS_OUTPUTS_DIRECTORY / (root.name + ("_speed" if args.paired_speed else "")) / label
+    )
+    if args.release:
+        assert args.calls in (1, 4) and not any(
+            (args.raw, args.native, args.square, args.rf4, args.target_hff, args.paired_speed)
+        )
+        args.noise = 1.0
+        args.fresh = True
+        args.zero_alpha_noise = True
+        args.rgb = args.release if args.release not in ("qwen", "ming") else None
+        root = (
+            ROOT
+            if args.release == "production"
+            else pair_root(args.rgb)
+            if args.rgb
+            else MING_ROOT
+            if args.release == "ming"
+            else QWEN_ROOT
+        )
+        name = args.release + ("_rf4" if args.calls == 1 else "")
+        label = ("rf1" if args.calls == 1 else "base4") + ("_medium" if args.medium else "_high")
+        output = ANALYSIS_OUTPUTS_DIRECTORY / "ayvae_release" / args.release / label
     output.mkdir(parents=True, exist_ok=True)
     cv2.setNumThreads(1)
     torch.hub.set_dir(str(MODELS_DIRECTORY / "torch" / "hub"))
@@ -87,8 +142,16 @@ def main() -> None:
     else:
         model, stats = restore(run(name) / ("raw.safetensors" if args.raw else "final.safetensors"))
         assert model.rgba == (not args.rgb)
-        codec = SteppeRGBAVAE(TEACHER)
-        if args.rgb:
+        if args.paired_speed or args.release:
+            model.to(dtype=torch.bfloat16, memory_format=torch.channels_last)
+        codec = SteppeRGBAVAE(
+            EXPORTS_DIRECTORY / "steppe_rgba_vae_wit_v1_bf16.safetensors"
+            if args.medium
+            else TEACHER
+        )
+        if args.rgb and args.medium:
+            alpha = codec.model.encode_alpha(torch.ones(1, 1, 1024, 1024, device="cuda"))[:, :, 0]
+        elif args.rgb:
             codec = codec.model.rgb
     noise = args.noise * torch.randn(
         (8, 32 if args.rgb else 48, 128, 128),
@@ -99,6 +162,9 @@ def main() -> None:
     if args.zero_alpha_noise:
         noise[:, 32:] = 0
 
+    generator = torch.Generator(device="cuda").manual_seed(917)
+    timing = False
+
     def decode(source: torch.Tensor, slots: list[int], target: torch.Tensor | None) -> torch.Tensor:
         """Packed [B,C,64,64], optional RGB(A) reference [B,C,1024,1024] to straight unit RGB(A)."""
         if args.native:
@@ -107,19 +173,64 @@ def main() -> None:
         base = align(source, stats)
         zeros = torch.zeros(len(source), device="cuda")
         hff = estimate_immerkaer(target) if args.target_hff else zeros
+        if timing or args.fresh:
+            initial = (
+                torch.randn(base.shape, device=base.device, dtype=base.dtype, generator=generator)
+                * args.noise
+                if args.noise
+                else torch.zeros_like(base)
+            )
+            if args.zero_alpha_noise:
+                initial[:, 32:] = 0
+        else:
+            initial = noise[slots]
         residual = sample(
             model,
             source,
             base,
-            noise[slots],
+            initial,
             hff,
             torch.full_like(zeros, args.target_hff, dtype=torch.bool),
             zeros + 1,
             calls=args.calls,
         )
         raw = (base + stats["std"] * residual) * stats["scale"] + stats["center"]
+        if args.rgb and args.medium:
+            raw = torch.cat([raw, alpha.expand(len(raw), -1, -1, -1)], 1)
+            return torch.cat([codec.decode_raw(part[:, :, None])[:, :3] for part in raw.split(2)])
         decoder = codec.decode if args.rgb else codec.decode_raw
         return torch.cat([decoder(part[:, :, None]) for part in raw.split(2)])
+
+    if args.paired_speed:
+        from stdev.pipelines.ayvae.rgba_source import load_source
+
+        native = codec if args.native else load_source(False)
+        if args.fresh:
+            torch.nn.utils.convert_conv2d_weight_memory_format(native.model, torch.channels_last)
+        inputs = torch.tensor(
+            np.load(root / "axis0.npy", mmap_mode="r")[:25], device="cuda"
+        ).float()
+        times = {"native": [], "candidate": []}
+        timing = True
+        for i, source in enumerate(inputs.split(1)):
+            for key in list(times) if i % 2 else list(reversed(times)):
+                torch.cuda.synchronize()
+                start = time.perf_counter()
+                result = (
+                    native.decode(source[:, :, None])
+                    if key == "native"
+                    else decode(source, [0], None)
+                )
+                torch.cuda.synchronize()
+                elapsed = 1000 * (time.perf_counter() - start)
+                assert result.shape == (1, 4, 1024, 1024) and result.isfinite().all()
+                if i >= 5:
+                    times[key].append(elapsed)
+        timing = False
+        generator.manual_seed(917)
+        del native, inputs, result
+        write_json(output / "speed.json", times)
+        print(label, {key: float(np.median(values)) for key, values in times.items()}, flush=True)
 
     if args.inspection:
         dest = output.parent / "comparison" / label
