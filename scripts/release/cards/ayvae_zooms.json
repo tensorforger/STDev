@@ -1,0 +1,3097 @@
+[
+  {
+    "repository": "AyVAE-2D",
+    "name": "embroidered_turban",
+    "caption": "RGB image   960×1280   →   AyVAE-2D   ·   One encoding, three decoders   ·   Original size",
+    "images": [
+      "embroidered_turban_original.png",
+      "embroidered_turban_low.png",
+      "embroidered_turban_medium.png",
+      "embroidered_turban_high.png"
+    ],
+    "labels": [
+      "ORIGINAL",
+      "LOW",
+      "MEDIUM",
+      "HIGH"
+    ],
+    "zooms": [
+      [
+        759,
+        363,
+        106
+      ],
+      [
+        451,
+        515,
+        84
+      ],
+      [
+        432,
+        943,
+        92
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/embroidered_turban.json"
+  },
+  {
+    "repository": "AyVAE-2D",
+    "name": "glass_bee",
+    "caption": "RGBA image   1088×1280   →   AyVAE-2D   ·   One encoding, three decoders   ·   Original size",
+    "images": [
+      "glass_bee_original.png",
+      "glass_bee_low.png",
+      "glass_bee_medium.png",
+      "glass_bee_high.png"
+    ],
+    "labels": [
+      "ORIGINAL",
+      "LOW",
+      "MEDIUM",
+      "HIGH"
+    ],
+    "zooms": [
+      [
+        237,
+        335,
+        116
+      ],
+      [
+        656,
+        479,
+        90
+      ],
+      [
+        409,
+        916,
+        99
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/glass_bee.json"
+  },
+  {
+    "photo": {
+      "source": "Night_&_Neon Photo/night&neon_068.jpg",
+      "width": 1024,
+      "height": 1280,
+      "factor": 1,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "AyVAE-2D",
+    "name": "halogen",
+    "caption": "AyVAE-2D  ·  1024×1280  ·  Original size  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "halogen_original.png",
+      "halogen_low.png",
+      "halogen_medium.png",
+      "halogen_high.png"
+    ],
+    "labels": [
+      "ORIGINAL",
+      "LOW",
+      "MEDIUM",
+      "HIGH"
+    ],
+    "zooms": [
+      [
+        398,
+        366,
+        111
+      ],
+      [
+        524,
+        578,
+        111
+      ],
+      [
+        518,
+        862,
+        107
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/halogen.json"
+  },
+  {
+    "repository": "Steppe-AyVAE-2D",
+    "name": "fox",
+    "caption": "RGBA image   1024×1344   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   2048×2688",
+    "images": [
+      "fox_source.png",
+      "fox_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        448,
+        389,
+        126
+      ],
+      [
+        510,
+        572,
+        130
+      ],
+      [
+        877,
+        869,
+        148
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/fox.json"
+  },
+  {
+    "repository": "Steppe-AyVAE-2D",
+    "name": "record_collector",
+    "caption": "RGB image   416×576   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   832×1152",
+    "images": [
+      "record_collector_source.png",
+      "record_collector_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        197,
+        87,
+        117
+      ],
+      [
+        118,
+        228,
+        96
+      ],
+      [
+        222,
+        427,
+        103
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/record_collector.json"
+  },
+  {
+    "repository": "Steppe-AyVAE-2D",
+    "name": "embroidery",
+    "caption": "RGB image   416×576   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   1664×2304",
+    "images": [
+      "embroidery_source.png",
+      "embroidery_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        287,
+        134,
+        103
+      ],
+      [
+        136,
+        275,
+        97
+      ],
+      [
+        249,
+        524,
+        123
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/embroidery.json"
+  },
+  {
+    "repository": "Steppe-AyVAE-2D",
+    "name": "dragon",
+    "caption": "RGBA image   512×672   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   2048×2688",
+    "images": [
+      "dragon_source.png",
+      "dragon_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        194,
+        209,
+        94
+      ],
+      [
+        398,
+        350,
+        112
+      ],
+      [
+        312,
+        521,
+        103
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/dragon.json"
+  },
+  {
+    "repository": "Steppe-AyVAE-2D",
+    "name": "tempura",
+    "caption": "RGB image   480×640   →   AyVAE   ·   Steppe 20M 1-step   ·   2× → 2×   →   1920×2560",
+    "images": [
+      "tempura_source.png",
+      "tempura_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        295,
+        245,
+        98
+      ],
+      [
+        425,
+        312,
+        85
+      ],
+      [
+        162,
+        500,
+        91
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/tempura.json"
+  },
+  {
+    "repository": "Steppe-AyVAE-2D",
+    "name": "clockwork_crab",
+    "caption": "RGBA image   1088×1280   →   AyVAE   ·   Steppe 100M 1-step   ·   2×   →   2176×2560",
+    "images": [
+      "clockwork_crab_source.png",
+      "clockwork_crab_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        654,
+        386,
+        119
+      ],
+      [
+        559,
+        583,
+        117
+      ],
+      [
+        526,
+        912,
+        143
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/clockwork_crab.json"
+  },
+  {
+    "repository": "Steppe-AyVAE-2D",
+    "name": "raven",
+    "caption": "RGB image   832×1152   →   AyVAE   ·   Steppe 500M base   ·   2×   →   1664×2304",
+    "images": [
+      "raven_source.png",
+      "raven_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        441,
+        327,
+        141
+      ],
+      [
+        228,
+        478,
+        158
+      ],
+      [
+        489,
+        623,
+        168
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/raven.json"
+  },
+  {
+    "repository": "Steppe-AyVAE-2D",
+    "name": "hff_globe",
+    "caption": "AyVAE   ·   500M 1-step   ·   416×576 → 1664×2304   ·   4×   /   Second pass    ·    A and B use guidance 1",
+    "images": [
+      "hff_globe_source.png",
+      "hff_globe_soft.png",
+      "hff_globe_detail.png",
+      "hff_globe_guided.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "A   HFF 0.25",
+      "B   HFF 0.90",
+      "C   HFF 0.90 · G 1.6"
+    ],
+    "zooms": [
+      [
+        224,
+        255,
+        65
+      ],
+      [
+        310,
+        350,
+        68
+      ],
+      [
+        123,
+        510,
+        71
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/hff_globe.json"
+  },
+  {
+    "repository": "Steppe-AyVAE-2D",
+    "name": "upscalers_coral",
+    "caption": "AyVAE   ·   464×608 → 928×1216   ·   2×   /   One step and six-step base    ·    High decoder    ·    HFF off",
+    "images": [
+      "upscalers_coral_source.png",
+      "upscalers_coral_20m.png",
+      "upscalers_coral_100m.png",
+      "upscalers_coral_500m.png",
+      "upscalers_coral_base.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "20M",
+      "100M",
+      "500M",
+      "500M BASE"
+    ],
+    "zooms": [
+      [
+        274,
+        156,
+        56
+      ],
+      [
+        142,
+        266,
+        72
+      ],
+      [
+        255,
+        390,
+        56
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/upscalers_coral.json"
+  },
+  {
+    "photo": {
+      "source": "Human_Photo/human_075.jpg",
+      "width": 640,
+      "height": 800,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "Steppe-AyVAE-2D",
+    "name": "lipstick",
+    "caption": "AyVAE  ·  Steppe 500M 1-step  ·  640×800 → 1280×1600  ·  2×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "lipstick_source.png",
+      "lipstick_steppe.png",
+      "lipstick_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        264,
+        69,
+        105
+      ],
+      [
+        396,
+        250,
+        95
+      ],
+      [
+        390,
+        497,
+        136
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/lipstick.json"
+  },
+  {
+    "photo": {
+      "source": "Cinematic_Photo/cinematic_049.jpg",
+      "width": 656,
+      "height": 880,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.65
+      ]
+    },
+    "repository": "Steppe-AyVAE-2D",
+    "name": "skipper",
+    "caption": "AyVAE  ·  Steppe 500M 1-step  ·  656×880 → 1312×1760  ·  2×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "skipper_source.png",
+      "skipper_steppe.png",
+      "skipper_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        373,
+        324,
+        113
+      ],
+      [
+        317,
+        492,
+        113
+      ],
+      [
+        222,
+        680,
+        113
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/skipper.json"
+  },
+  {
+    "photo": {
+      "source": "Animals_Photo/animals_035.jpg",
+      "width": 512,
+      "height": 640,
+      "factor": 4,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "Steppe-AyVAE-2D",
+    "name": "mane",
+    "caption": "AyVAE  ·  Steppe 500M 1-step  ·  512×640 → 2048×2560  ·  4×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "mane_source.png",
+      "mane_steppe.png",
+      "mane_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        266,
+        173,
+        81
+      ],
+      [
+        181,
+        233,
+        86
+      ],
+      [
+        282,
+        372,
+        89
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/mane.json"
+  },
+  {
+    "photo": {
+      "source": "Architecture_&_Interiors Photo/architecture&interiors_042.jpg",
+      "width": 640,
+      "height": 864,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.75
+      ]
+    },
+    "repository": "Steppe-AyVAE-2D",
+    "name": "relief",
+    "caption": "AyVAE  ·  Steppe 500M 1-step  ·  640×864 → 1280×1728  ·  2×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "relief_source.png",
+      "relief_steppe.png",
+      "relief_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        457,
+        78,
+        106
+      ],
+      [
+        105,
+        286,
+        133
+      ],
+      [
+        347,
+        569,
+        129
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/relief.json"
+  },
+  {
+    "photo": {
+      "source": "Vehicles_Photo/vehicles_042.jpg",
+      "width": 544,
+      "height": 768,
+      "factor": 4,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "Steppe-AyVAE-2D",
+    "name": "dust",
+    "caption": "AyVAE  ·  Steppe 500M 1-step  ·  544×768 → 2176×3072  ·  4×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "dust_source.png",
+      "dust_steppe.png",
+      "dust_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        117,
+        172,
+        78
+      ],
+      [
+        281,
+        221,
+        92
+      ],
+      [
+        350,
+        506,
+        105
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/dust.json"
+  },
+  {
+    "photo": {
+      "source": "Night_&_Neon Photo/night&neon_163.jpg",
+      "width": 672,
+      "height": 896,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "Steppe-AyVAE-2D",
+    "name": "puddle",
+    "caption": "AyVAE  ·  Steppe 500M 1-step  ·  672×896 → 1344×1792  ·  2×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "puddle_source.png",
+      "puddle_steppe.png",
+      "puddle_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        434,
+        83,
+        115
+      ],
+      [
+        317,
+        365,
+        128
+      ],
+      [
+        204,
+        506,
+        105
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/puddle.json"
+  },
+  {
+    "repository": "Steppe-Flux.2-to-AyVAE-2D",
+    "name": "snow_leopard",
+    "caption": "MOSS-Image SFT   960×1280   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3840×5120",
+    "images": [
+      "snow_leopard_source.png",
+      "snow_leopard_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        338,
+        482,
+        112
+      ],
+      [
+        555,
+        708,
+        149
+      ],
+      [
+        229,
+        944,
+        169
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/snow_leopard.json"
+  },
+  {
+    "repository": "Steppe-Flux.2-to-AyVAE-2D",
+    "name": "aviator",
+    "caption": "FLUX.2 Klein 4B   896×1216   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3584×4864",
+    "images": [
+      "aviator_source.png",
+      "aviator_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        518,
+        274,
+        132
+      ],
+      [
+        352,
+        525,
+        145
+      ],
+      [
+        618,
+        903,
+        175
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/aviator.json"
+  },
+  {
+    "repository": "Steppe-Flux.2-to-AyVAE-2D",
+    "name": "badger",
+    "caption": "FLUX.3 Image Klein   736×960   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   2944×3840",
+    "images": [
+      "badger_source.png",
+      "badger_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        293,
+        189,
+        124
+      ],
+      [
+        430,
+        300,
+        125
+      ],
+      [
+        291,
+        626,
+        135
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/badger.json"
+  },
+  {
+    "repository": "Steppe-Flux.2-to-AyVAE-2D",
+    "name": "saxophone",
+    "caption": "FLUX.2 Klein 9B   832×1152   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1664×2304",
+    "images": [
+      "saxophone_source.png",
+      "saxophone_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        416,
+        280,
+        112
+      ],
+      [
+        332,
+        432,
+        128
+      ],
+      [
+        170,
+        690,
+        128
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/saxophone.json"
+  },
+  {
+    "repository": "Steppe-Flux.2-to-AyVAE-2D",
+    "name": "tailor",
+    "caption": "FLUX.3 Image Klein   704×928   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1408×1856",
+    "images": [
+      "tailor_source.png",
+      "tailor_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        272,
+        156,
+        132
+      ],
+      [
+        431,
+        309,
+        142
+      ],
+      [
+        231,
+        473,
+        118
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/tailor.json"
+  },
+  {
+    "repository": "Steppe-Flux.2-to-AyVAE-2D",
+    "name": "bike_shop",
+    "caption": "MOSS-Image SFT   896×1216   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1792×2432",
+    "images": [
+      "bike_shop_source.png",
+      "bike_shop_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        377,
+        322,
+        118
+      ],
+      [
+        315,
+        751,
+        119
+      ],
+      [
+        486,
+        1094,
+        163
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/bike_shop.json"
+  },
+  {
+    "repository": "Steppe-Flux.2-to-AyVAE-2D",
+    "name": "sicilian_label",
+    "caption": "FLUX.3 Image Klein   704×928   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1408×1856",
+    "images": [
+      "sicilian_label_source.png",
+      "sicilian_label_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        208,
+        174,
+        124
+      ],
+      [
+        425,
+        381,
+        139
+      ],
+      [
+        414,
+        708,
+        130
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/sicilian_label.json"
+  },
+  {
+    "repository": "Steppe-Flux.2-to-AyVAE-2D",
+    "name": "speedster",
+    "caption": "FLUX.2 Klein 9B   896×1152   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3584×4608",
+    "images": [
+      "speedster_source.png",
+      "speedster_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        627,
+        136,
+        188
+      ],
+      [
+        424,
+        530,
+        151
+      ],
+      [
+        441,
+        640,
+        133
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/speedster.json"
+  },
+  {
+    "repository": "Steppe-Flux.2-to-AyVAE-2D",
+    "name": "mouse",
+    "caption": "FLUX.2 Klein 4B   832×1152   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "mouse_native.png",
+      "mouse_one_step.png",
+      "mouse_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        388,
+        407,
+        101
+      ],
+      [
+        448,
+        520,
+        122
+      ],
+      [
+        399,
+        665,
+        132
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/mouse.json"
+  },
+  {
+    "photo": {
+      "source": "Vehicles_Photo/vehicles_049.jpg",
+      "width": 640,
+      "height": 880,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "Steppe-Flux.2-to-AyVAE-2D",
+    "name": "chrome",
+    "caption": "FLUX.2 → AyVAE  ·  Steppe 500M 1-step  ·  640×880 → 1280×1760  ·  2×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "chrome_source.png",
+      "chrome_steppe.png",
+      "chrome_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        393,
+        113,
+        116
+      ],
+      [
+        325,
+        357,
+        120
+      ],
+      [
+        159,
+        715,
+        98
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/chrome.json"
+  },
+  {
+    "photo": {
+      "source": "Human_Photo/human_060.jpg",
+      "width": 672,
+      "height": 912,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.44
+      ]
+    },
+    "repository": "Steppe-Flux.2-to-AyVAE-2D",
+    "name": "snap",
+    "caption": "FLUX.2  ·  2×  ·  672×912 → 1344×1824  ·  1.x and 2.0  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "snap_source.png",
+      "snap_v1.png",
+      "snap_v2.png",
+      "snap_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 1.x",
+      "STEPPE 2.0",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        329,
+        306,
+        96
+      ],
+      [
+        181,
+        578,
+        109
+      ],
+      [
+        354,
+        748,
+        131
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/snap.json"
+  },
+  {
+    "repository": "Steppe-Flux.1-to-AyVAE-2D",
+    "name": "ginkgo",
+    "caption": "FLUX.1 Schnell   896×1216   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1792×2432",
+    "images": [
+      "ginkgo_source.png",
+      "ginkgo_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        362,
+        141,
+        162
+      ],
+      [
+        550,
+        469,
+        135
+      ],
+      [
+        642,
+        876,
+        142
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/ginkgo.json"
+  },
+  {
+    "repository": "Steppe-Flux.1-to-AyVAE-2D",
+    "name": "hiker",
+    "caption": "Z-Image Turbo   896×1216   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3584×4864",
+    "images": [
+      "hiker_source.png",
+      "hiker_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        464,
+        286,
+        128
+      ],
+      [
+        531,
+        433,
+        102
+      ],
+      [
+        396,
+        694,
+        138
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/hiker.json"
+  },
+  {
+    "repository": "Steppe-Flux.1-to-AyVAE-2D",
+    "name": "octopus",
+    "caption": "FLUX.1 Schnell   896×1216   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3584×4864",
+    "images": [
+      "octopus_source.png",
+      "octopus_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        567,
+        419,
+        137
+      ],
+      [
+        436,
+        561,
+        146
+      ],
+      [
+        258,
+        739,
+        144
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/octopus.json"
+  },
+  {
+    "repository": "Steppe-Flux.1-to-AyVAE-2D",
+    "name": "cyclist",
+    "caption": "Z-Image Turbo   896×1216   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1792×2432",
+    "images": [
+      "cyclist_source.png",
+      "cyclist_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        460,
+        293,
+        124
+      ],
+      [
+        523,
+        483,
+        143
+      ],
+      [
+        642,
+        934,
+        133
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/cyclist.json"
+  },
+  {
+    "repository": "Steppe-Flux.1-to-AyVAE-2D",
+    "name": "croissants",
+    "caption": "FLUX.1 Schnell   832×1152   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1664×2304",
+    "images": [
+      "croissants_source.png",
+      "croissants_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        471,
+        428,
+        136
+      ],
+      [
+        188,
+        867,
+        137
+      ],
+      [
+        401,
+        938,
+        128
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/croissants.json"
+  },
+  {
+    "repository": "Steppe-Flux.1-to-AyVAE-2D",
+    "name": "explorer",
+    "caption": "FLUX.1 Schnell   832×1152   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "explorer_native.png",
+      "explorer_one_step.png",
+      "explorer_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        293,
+        222,
+        140
+      ],
+      [
+        320,
+        462,
+        123
+      ],
+      [
+        258,
+        870,
+        142
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/explorer.json"
+  },
+  {
+    "photo": {
+      "source": "Human_Photo/human_053.jpg",
+      "width": 672,
+      "height": 912,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "Steppe-Flux.1-to-AyVAE-2D",
+    "name": "bouquet",
+    "caption": "FLUX.1 → AyVAE  ·  Steppe 500M 1-step  ·  672×912 → 1344×1824  ·  2×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "bouquet_source.png",
+      "bouquet_steppe.png",
+      "bouquet_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        390,
+        348,
+        103
+      ],
+      [
+        405,
+        574,
+        120
+      ],
+      [
+        338,
+        796,
+        113
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/bouquet.json"
+  },
+  {
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "opera",
+    "caption": "Qwen-Image 2512   960×1280   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3840×5120",
+    "images": [
+      "opera_source.png",
+      "opera_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        423,
+        284,
+        174
+      ],
+      [
+        428,
+        584,
+        122
+      ],
+      [
+        324,
+        1107,
+        153
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/opera.json"
+  },
+  {
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "mohair",
+    "caption": "Krea 2 Turbo   960×1280   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3840×5120",
+    "images": [
+      "mohair_source.png",
+      "mohair_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        294,
+        304,
+        137
+      ],
+      [
+        453,
+        409,
+        144
+      ],
+      [
+        491,
+        838,
+        154
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/mohair.json"
+  },
+  {
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "seaside_train",
+    "caption": "Anima Base 1.0   960×1280   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3840×5120",
+    "images": [
+      "seaside_train_source.png",
+      "seaside_train_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        564,
+        581,
+        158
+      ],
+      [
+        831,
+        732,
+        155
+      ],
+      [
+        560,
+        1010,
+        148
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/seaside_train.json"
+  },
+  {
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "longjing",
+    "caption": "Qwen-Image 2512   864×1152   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1728×2304",
+    "images": [
+      "longjing_source.png",
+      "longjing_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        395,
+        402,
+        196
+      ],
+      [
+        584,
+        601,
+        167
+      ],
+      [
+        433,
+        816,
+        190
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/longjing.json"
+  },
+  {
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "harbor",
+    "caption": "Krea 2 Turbo   960×1280   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1920×2560",
+    "images": [
+      "harbor_source.png",
+      "harbor_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        569,
+        388,
+        183
+      ],
+      [
+        695,
+        738,
+        151
+      ],
+      [
+        336,
+        1041,
+        121
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/harbor.json"
+  },
+  {
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "falconer",
+    "caption": "Anima Base 1.0   960×1280   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1920×2560",
+    "images": [
+      "falconer_source.png",
+      "falconer_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        427,
+        471,
+        146
+      ],
+      [
+        651,
+        399,
+        147
+      ],
+      [
+        405,
+        945,
+        155
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/falconer.json"
+  },
+  {
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "pottery",
+    "caption": "Qwen-Image 2512   960×1280   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1920×2560",
+    "images": [
+      "pottery_source.png",
+      "pottery_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        494,
+        330,
+        131
+      ],
+      [
+        299,
+        617,
+        143
+      ],
+      [
+        326,
+        953,
+        124
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/pottery.json"
+  },
+  {
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "samurai",
+    "caption": "Qwen-Image VAE   896×1216   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1792×2432",
+    "images": [
+      "samurai_source.png",
+      "samurai_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        399,
+        327,
+        121
+      ],
+      [
+        613,
+        441,
+        133
+      ],
+      [
+        450,
+        706,
+        151
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/samurai.json"
+  },
+  {
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "lantern_rain",
+    "caption": "Anima Base 1.0   960×1280   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1920×2560",
+    "images": [
+      "lantern_rain_source.png",
+      "lantern_rain_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        523,
+        163,
+        165
+      ],
+      [
+        375,
+        324,
+        148
+      ],
+      [
+        550,
+        1051,
+        190
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/lantern_rain.json"
+  },
+  {
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "parrot_tulips",
+    "caption": "Krea 2 Turbo   960×1280   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "parrot_tulips_native.png",
+      "parrot_tulips_one_step.png",
+      "parrot_tulips_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        411,
+        554,
+        123
+      ],
+      [
+        649,
+        386,
+        113
+      ],
+      [
+        398,
+        904,
+        102
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/parrot_tulips.json"
+  },
+  {
+    "photo": {
+      "source": "Nature_&_Macro Texture/nature&macro_043.jpg",
+      "width": 576,
+      "height": 816,
+      "factor": 4,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "surf",
+    "caption": "Wan 2.1 → AyVAE  ·  Steppe 500M 1-step  ·  576×816 → 2304×3264  ·  4×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "surf_source.png",
+      "surf_steppe.png",
+      "surf_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        189,
+        156,
+        98
+      ],
+      [
+        417,
+        266,
+        108
+      ],
+      [
+        183,
+        392,
+        119
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/surf.json"
+  },
+  {
+    "photo": {
+      "source": "Animals_Photo/animals_038.jpg",
+      "width": 640,
+      "height": 800,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "Steppe-Wan2.1-to-AyVAE-2D",
+    "name": "herd",
+    "caption": "Wan 2.1  ·  2×  ·  640×800 → 1280×1600  ·  1.x and 2.0  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "herd_source.png",
+      "herd_v1.png",
+      "herd_v2.png",
+      "herd_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 1.x",
+      "STEPPE 2.0",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        387,
+        234,
+        118
+      ],
+      [
+        282,
+        381,
+        107
+      ],
+      [
+        448,
+        662,
+        114
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/herd.json"
+  },
+  {
+    "repository": "Steppe-Ming0.2-to-AyVAE-2D",
+    "name": "kingfisher",
+    "caption": "Ming-Image 0.2 Design   1024×1344   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   4096×5376",
+    "images": [
+      "kingfisher_source.png",
+      "kingfisher_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        490,
+        379,
+        111
+      ],
+      [
+        583,
+        607,
+        140
+      ],
+      [
+        443,
+        949,
+        161
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/kingfisher.json"
+  },
+  {
+    "repository": "Steppe-Ming0.2-to-AyVAE-2D",
+    "name": "peach_soda",
+    "caption": "Ming-Image 0.2 Design   1024×1344   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   2048×2688",
+    "images": [
+      "peach_soda_source.png",
+      "peach_soda_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        700,
+        231,
+        173
+      ],
+      [
+        601,
+        755,
+        155
+      ],
+      [
+        799,
+        873,
+        180
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/peach_soda.json"
+  },
+  {
+    "repository": "Steppe-Ming0.2-to-AyVAE-2D",
+    "name": "pocket_watch",
+    "caption": "Ming-Image 0.2 Design   1024×1344   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   2048×2688",
+    "images": [
+      "pocket_watch_source.png",
+      "pocket_watch_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        235,
+        337,
+        142
+      ],
+      [
+        645,
+        513,
+        131
+      ],
+      [
+        475,
+        700,
+        140
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/pocket_watch.json"
+  },
+  {
+    "repository": "Steppe-Ming0.2-to-AyVAE-2D",
+    "name": "galleon",
+    "caption": "Ming-Image 0.2 Design   1024×1344   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   2048×2688",
+    "images": [
+      "galleon_source.png",
+      "galleon_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        388,
+        305,
+        163
+      ],
+      [
+        705,
+        683,
+        135
+      ],
+      [
+        496,
+        908,
+        152
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/galleon.json"
+  },
+  {
+    "repository": "Steppe-Ming0.2-to-AyVAE-2D",
+    "name": "spring",
+    "caption": "Ming-Image 0.2 Design   1024×1344   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "spring_native.png",
+      "spring_one_step.png",
+      "spring_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        651,
+        390,
+        128
+      ],
+      [
+        468,
+        523,
+        118
+      ],
+      [
+        565,
+        855,
+        132
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/spring.json"
+  },
+  {
+    "photo": {
+      "source": "Vehicles_Photo/vehicles_037.jpg",
+      "width": 608,
+      "height": 832,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.53
+      ]
+    },
+    "repository": "Steppe-Ming0.2-to-AyVAE-2D",
+    "name": "scooter",
+    "caption": "Ming-Image 0.2 → AyVAE  ·  Steppe 500M 1-step  ·  608×832 → 1216×1664  ·  2×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "scooter_source.png",
+      "scooter_steppe.png",
+      "scooter_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        160,
+        65,
+        112
+      ],
+      [
+        334,
+        205,
+        103
+      ],
+      [
+        352,
+        641,
+        119
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/scooter.json"
+  },
+  {
+    "repository": "Steppe-Qwen-Image2.1-to-AyVAE-2D",
+    "name": "balloon",
+    "caption": "Qwen-Image 2.1   960×1280   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3840×5120",
+    "images": [
+      "balloon_source.png",
+      "balloon_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        621,
+        271,
+        169
+      ],
+      [
+        298,
+        815,
+        159
+      ],
+      [
+        479,
+        1142,
+        145
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/balloon.json"
+  },
+  {
+    "repository": "Steppe-Qwen-Image2.1-to-AyVAE-2D",
+    "name": "lion_dance",
+    "caption": "Qwen-Image 2.1   1024×1344   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   2048×2688",
+    "images": [
+      "lion_dance_source.png",
+      "lion_dance_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        577,
+        311,
+        148
+      ],
+      [
+        376,
+        445,
+        139
+      ],
+      [
+        565,
+        995,
+        165
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/lion_dance.json"
+  },
+  {
+    "repository": "Steppe-Qwen-Image2.1-to-AyVAE-2D",
+    "name": "jellyfish",
+    "caption": "Qwen-Image 2.1   960×1280   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1920×2560",
+    "images": [
+      "jellyfish_source.png",
+      "jellyfish_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        528,
+        148,
+        165
+      ],
+      [
+        356,
+        586,
+        144
+      ],
+      [
+        451,
+        892,
+        153
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/jellyfish.json"
+  },
+  {
+    "repository": "Steppe-Qwen-Image2.1-to-AyVAE-2D",
+    "name": "copper",
+    "caption": "Qwen-Image 2.1   960×1280   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "copper_native.png",
+      "copper_one_step.png",
+      "copper_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        455,
+        202,
+        166
+      ],
+      [
+        386,
+        597,
+        126
+      ],
+      [
+        395,
+        797,
+        138
+      ]
+    ],
+    "alpha": true,
+    "workflow": "examples/copper.json"
+  },
+  {
+    "repository": "Steppe-Qwen-Image2.1-to-AyVAE-2D",
+    "name": "citrus",
+    "caption": "Qwen-Image 2.1   960×1280   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "citrus_native.png",
+      "citrus_one_step.png",
+      "citrus_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        527,
+        235,
+        114
+      ],
+      [
+        369,
+        806,
+        119
+      ],
+      [
+        737,
+        889,
+        126
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/citrus.json"
+  },
+  {
+    "photo": {
+      "source": "Human_Photo/human_081.jpg",
+      "width": 672,
+      "height": 912,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "Steppe-Qwen-Image2.1-to-AyVAE-2D",
+    "name": "arcade",
+    "caption": "Qwen-Image 2.1 → AyVAE  ·  Steppe 500M 1-step  ·  672×912 → 1344×1824  ·  2×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "arcade_source.png",
+      "arcade_steppe.png",
+      "arcade_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        293,
+        326,
+        108
+      ],
+      [
+        487,
+        494,
+        122
+      ],
+      [
+        362,
+        783,
+        108
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/arcade.json"
+  },
+  {
+    "repository": "Steppe-H3-to-AyVAE-2D",
+    "name": "red_panda",
+    "caption": "MiniMax-H3-Image   1024×1344   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   4096×5376",
+    "images": [
+      "red_panda_source.png",
+      "red_panda_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        467,
+        555,
+        149
+      ],
+      [
+        724,
+        668,
+        164
+      ],
+      [
+        638,
+        1093,
+        162
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/red_panda.json"
+  },
+  {
+    "repository": "Steppe-H3-to-AyVAE-2D",
+    "name": "lunar",
+    "caption": "MiniMax-H3-Image   1024×1344   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   4096×5376",
+    "images": [
+      "lunar_source.png",
+      "lunar_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        648,
+        528,
+        168
+      ],
+      [
+        134,
+        624,
+        169
+      ],
+      [
+        653,
+        1023,
+        157
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/lunar.json"
+  },
+  {
+    "repository": "Steppe-H3-to-AyVAE-2D",
+    "name": "violinist",
+    "caption": "MiniMax-H3-Image   1152×1536   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   2304×3072",
+    "images": [
+      "violinist_source.png",
+      "violinist_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        550,
+        582,
+        167
+      ],
+      [
+        330,
+        536,
+        167
+      ],
+      [
+        394,
+        1106,
+        158
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/violinist.json"
+  },
+  {
+    "repository": "Steppe-H3-to-AyVAE-2D",
+    "name": "horse",
+    "caption": "MiniMax-H3-Image   1152×1536   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   2304×3072",
+    "images": [
+      "horse_source.png",
+      "horse_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        555,
+        698,
+        150
+      ],
+      [
+        482,
+        965,
+        139
+      ],
+      [
+        830,
+        568,
+        170
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/horse.json"
+  },
+  {
+    "repository": "Steppe-H3-to-AyVAE-2D",
+    "name": "porcelain",
+    "caption": "MiniMax-H3-Image   1024×1344   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "porcelain_native.png",
+      "porcelain_one_step.png",
+      "porcelain_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        356,
+        551,
+        136
+      ],
+      [
+        862,
+        777,
+        128
+      ],
+      [
+        405,
+        1123,
+        151
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/porcelain.json"
+  },
+  {
+    "photo": {
+      "source": "Animals_Photo/animals_084.jpg",
+      "width": 576,
+      "height": 752,
+      "factor": 4,
+      "centering": [
+        0.64,
+        0.5
+      ]
+    },
+    "repository": "Steppe-H3-to-AyVAE-2D",
+    "name": "jaguar",
+    "caption": "MiniMax-H3-Image → AyVAE  ·  Steppe 500M 1-step  ·  576×752 → 2304×3008  ·  4×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "jaguar_source.png",
+      "jaguar_steppe.png",
+      "jaguar_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        312,
+        245,
+        88
+      ],
+      [
+        104,
+        250,
+        109
+      ],
+      [
+        336,
+        584,
+        98
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/jaguar.json"
+  },
+  {
+    "photo": {
+      "source": "Robotics_Photo/robotics_081.jpg",
+      "width": 640,
+      "height": 800,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "Steppe-H3-to-AyVAE-2D",
+    "name": "visor",
+    "caption": "MiniMax-H3-Image  ·  2×  ·  640×800 → 1280×1600  ·  1.x and 2.0  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "visor_source.png",
+      "visor_v1.png",
+      "visor_v2.png",
+      "visor_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 1.x",
+      "STEPPE 2.0",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        326,
+        160,
+        119
+      ],
+      [
+        212,
+        452,
+        104
+      ],
+      [
+        328,
+        674,
+        138
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/visor.json"
+  },
+  {
+    "repository": "Steppe-SDXL-to-AyVAE-2D",
+    "name": "sunflowers",
+    "caption": "Animagine XL 4.0   896×1152   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1792×2304",
+    "images": [
+      "sunflowers_source.png",
+      "sunflowers_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        592,
+        390,
+        149
+      ],
+      [
+        357,
+        981,
+        154
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/sunflowers.json"
+  },
+  {
+    "repository": "Steppe-SDXL-to-AyVAE-2D",
+    "name": "racer",
+    "caption": "Animagine XL 4.0   832×1216   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1664×2432",
+    "images": [
+      "racer_source.png",
+      "racer_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        336,
+        175,
+        190
+      ],
+      [
+        594,
+        319,
+        142
+      ],
+      [
+        232,
+        909,
+        178
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/racer.json"
+  },
+  {
+    "repository": "Steppe-SDXL-to-AyVAE-2D",
+    "name": "knight",
+    "caption": "Animagine XL 4.0   832×1216   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "knight_native.png",
+      "knight_one_step.png",
+      "knight_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        424,
+        164,
+        108
+      ],
+      [
+        443,
+        323,
+        108
+      ],
+      [
+        250,
+        670,
+        138
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/knight.json"
+  },
+  {
+    "photo": {
+      "source": "Nature_&_Macro Texture/nature&macro_125.jpg",
+      "width": 576,
+      "height": 736,
+      "factor": 2,
+      "centering": [
+        0.49,
+        0.5
+      ]
+    },
+    "repository": "Steppe-SDXL-to-AyVAE-2D",
+    "name": "anthers",
+    "caption": "SDXL → AyVAE  ·  Steppe 500M 1-step  ·  576×736 → 1152×1472  ·  2×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "anthers_source.png",
+      "anthers_steppe.png",
+      "anthers_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        164,
+        165,
+        104
+      ],
+      [
+        271,
+        342,
+        112
+      ],
+      [
+        461,
+        407,
+        112
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/anthers.json"
+  },
+  {
+    "repository": "Steppe-SD1.5-to-AyVAE-2D",
+    "name": "highland",
+    "caption": "Stable Diffusion 1.5   512×640   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   2048×2560",
+    "images": [
+      "highland_source.png",
+      "highland_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        234,
+        116,
+        112
+      ],
+      [
+        180,
+        217,
+        83
+      ],
+      [
+        243,
+        326,
+        122
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/highland.json"
+  },
+  {
+    "repository": "Steppe-SD1.5-to-AyVAE-2D",
+    "name": "grizzly",
+    "caption": "Stable Diffusion 1.5   512×640   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   2048×2560",
+    "images": [
+      "grizzly_source.png",
+      "grizzly_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        260,
+        180,
+        90
+      ],
+      [
+        247,
+        387,
+        118
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/grizzly.json"
+  },
+  {
+    "repository": "Steppe-SD1.5-to-AyVAE-2D",
+    "name": "pagoda",
+    "caption": "Stable Diffusion 1.5   512×704   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1024×1408",
+    "images": [
+      "pagoda_source.png",
+      "pagoda_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        313,
+        222,
+        107
+      ],
+      [
+        341,
+        388,
+        117
+      ],
+      [
+        203,
+        548,
+        109
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/pagoda.json"
+  },
+  {
+    "repository": "Steppe-SD1.5-to-AyVAE-2D",
+    "name": "locket",
+    "caption": "Stable Diffusion 1.5   512×640   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "locket_native.png",
+      "locket_one_step.png",
+      "locket_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        212,
+        217,
+        96
+      ],
+      [
+        434,
+        241,
+        119
+      ],
+      [
+        323,
+        342,
+        132
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/locket.json"
+  },
+  {
+    "photo": {
+      "source": "Animals_Photo/animals_056.jpg",
+      "width": 576,
+      "height": 704,
+      "factor": 4,
+      "centering": [
+        0.43,
+        0.5
+      ]
+    },
+    "repository": "Steppe-SD1.5-to-AyVAE-2D",
+    "name": "viper",
+    "caption": "SD 1.5 → AyVAE  ·  Steppe 500M 1-step  ·  576×704 → 2304×2816  ·  4×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "viper_source.png",
+      "viper_steppe.png",
+      "viper_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        158,
+        240,
+        90
+      ],
+      [
+        335,
+        351,
+        106
+      ],
+      [
+        495,
+        473,
+        100
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/viper.json"
+  },
+  {
+    "repository": "Steppe-SD3.5-to-AyVAE-2D",
+    "name": "poppies",
+    "caption": "SD 3.5 Medium   832×1152   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3328×4608",
+    "images": [
+      "poppies_source.png",
+      "poppies_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        433,
+        219,
+        140
+      ],
+      [
+        104,
+        648,
+        153
+      ],
+      [
+        468,
+        835,
+        147
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/poppies.json"
+  },
+  {
+    "repository": "Steppe-SD3.5-to-AyVAE-2D",
+    "name": "camel",
+    "caption": "SD 3.5 Medium   832×1152   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1664×2304",
+    "images": [
+      "camel_source.png",
+      "camel_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        386,
+        361,
+        144
+      ],
+      [
+        446,
+        646,
+        136
+      ],
+      [
+        380,
+        835,
+        145
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/camel.json"
+  },
+  {
+    "repository": "Steppe-SD3.5-to-AyVAE-2D",
+    "name": "greenhouse",
+    "caption": "SD 3.5 Medium   832×1152   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "greenhouse_native.png",
+      "greenhouse_one_step.png",
+      "greenhouse_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        399,
+        216,
+        100
+      ],
+      [
+        401,
+        376,
+        110
+      ],
+      [
+        363,
+        598,
+        135
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/greenhouse.json"
+  },
+  {
+    "photo": {
+      "source": "Robotics_Photo/robotics_041.jpg",
+      "width": 576,
+      "height": 768,
+      "factor": 4,
+      "centering": [
+        0.5,
+        0.3
+      ]
+    },
+    "repository": "Steppe-SD3.5-to-AyVAE-2D",
+    "name": "robot",
+    "caption": "SD 3.5 → AyVAE  ·  Steppe 500M 1-step  ·  576×768 → 2304×3072  ·  4×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "robot_source.png",
+      "robot_steppe.png",
+      "robot_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        179,
+        176,
+        108
+      ],
+      [
+        283,
+        446,
+        111
+      ],
+      [
+        475,
+        589,
+        100
+      ]
+    ],
+    "alpha": false,
+    "workflow": "examples/robot.json"
+  },
+  {
+    "repository": "Steppe-KVAE3.0-to-AyVAE-2D",
+    "name": "honeybee",
+    "caption": "KVAE-2D-3.0   896×1216   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1792×2432",
+    "images": [
+      "honeybee_source.png",
+      "honeybee_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        385,
+        526,
+        157
+      ],
+      [
+        577,
+        575,
+        114
+      ],
+      [
+        300,
+        649,
+        117
+      ]
+    ],
+    "alpha": false
+  },
+  {
+    "repository": "Steppe-KVAE3.0-to-AyVAE-2D",
+    "name": "whale",
+    "caption": "KVAE-2D-3.0   832×1152   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3328×4608",
+    "images": [
+      "whale_source.png",
+      "whale_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        451,
+        420,
+        118
+      ],
+      [
+        618,
+        781,
+        158
+      ],
+      [
+        278,
+        921,
+        177
+      ]
+    ],
+    "alpha": false
+  },
+  {
+    "repository": "Steppe-KVAE3.0-to-AyVAE-2D",
+    "name": "letterpress",
+    "caption": "KVAE-2D-3.0   832×1152   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "letterpress_native.png",
+      "letterpress_one_step.png",
+      "letterpress_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        223,
+        189,
+        118
+      ],
+      [
+        515,
+        576,
+        140
+      ],
+      [
+        150,
+        1020,
+        124
+      ]
+    ],
+    "alpha": false
+  },
+  {
+    "photo": {
+      "source": "Nature_&_Macro Texture/nature&macro_121.jpg",
+      "width": 576,
+      "height": 800,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.5
+      ]
+    },
+    "repository": "Steppe-KVAE3.0-to-AyVAE-2D",
+    "name": "veins",
+    "caption": "KVAE-2D-3.0 → AyVAE  ·  Steppe 500M 1-step  ·  576×800 → 1152×1600  ·  2×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "veins_source.png",
+      "veins_steppe.png",
+      "veins_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        238,
+        140,
+        110
+      ],
+      [
+        351,
+        427,
+        107
+      ],
+      [
+        164,
+        662,
+        114
+      ]
+    ],
+    "alpha": false
+  },
+  {
+    "repository": "Steppe-dinac3-96-to-AyVAE-2D",
+    "name": "secretary_bird",
+    "caption": "dinac3_96   896×1216   →   AyVAE   ·   Steppe 500M 1-step   ·   2×   →   1792×2432",
+    "images": [
+      "secretary_bird_source.png",
+      "secretary_bird_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×"
+    ],
+    "zooms": [
+      [
+        407,
+        472,
+        124
+      ],
+      [
+        505,
+        775,
+        140
+      ]
+    ],
+    "alpha": false
+  },
+  {
+    "repository": "Steppe-dinac3-96-to-AyVAE-2D",
+    "name": "stilt_houses",
+    "caption": "dinac3_96   896×1216   →   AyVAE   ·   Steppe 500M 1-step   ·   2× → 2×   →   3584×4864",
+    "images": [
+      "stilt_houses_source.png",
+      "stilt_houses_steppe.png"
+    ],
+    "labels": [
+      "BICUBIC 4×",
+      "STEPPE 4×"
+    ],
+    "zooms": [
+      [
+        208,
+        409,
+        158
+      ],
+      [
+        544,
+        664,
+        143
+      ],
+      [
+        705,
+        954,
+        159
+      ]
+    ],
+    "alpha": false
+  },
+  {
+    "repository": "Steppe-dinac3-96-to-AyVAE-2D",
+    "name": "plumage",
+    "caption": "dinac3_96   896×1216   →   AyVAE-2D   ·   High decoder   ·   Original size",
+    "images": [
+      "plumage_native.png",
+      "plumage_one_step.png",
+      "plumage_four_steps.png"
+    ],
+    "labels": [
+      "NATIVE",
+      "1 STEP",
+      "4 STEPS"
+    ],
+    "zooms": [
+      [
+        231,
+        529,
+        103
+      ],
+      [
+        567,
+        515,
+        119
+      ],
+      [
+        702,
+        1035,
+        121
+      ]
+    ],
+    "alpha": false
+  },
+  {
+    "photo": {
+      "source": "Human_Photo/human_076.jpg",
+      "width": 640,
+      "height": 848,
+      "factor": 2,
+      "centering": [
+        0.5,
+        0.45
+      ]
+    },
+    "repository": "Steppe-dinac3-96-to-AyVAE-2D",
+    "name": "beard",
+    "caption": "dinac3_96 → AyVAE  ·  Steppe 500M 1-step  ·  640×848 → 1280×1696  ·  2×  /  Axis-V1 by refine-axis  ·  CC BY 4.0",
+    "images": [
+      "beard_source.png",
+      "beard_steppe.png",
+      "beard_photo.png"
+    ],
+    "labels": [
+      "BICUBIC 2×",
+      "STEPPE 2×",
+      "PHOTO"
+    ],
+    "zooms": [
+      [
+        376,
+        237,
+        117
+      ],
+      [
+        331,
+        430,
+        123
+      ],
+      [
+        305,
+        591,
+        113
+      ]
+    ],
+    "alpha": false
+  }
+]

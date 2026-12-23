@@ -9,6 +9,7 @@ work), **reference** (still valid knowledge, not the current line), **superseded
 
 | Report | Date | Status | Content |
 |---|---|---|---|
+| [Steppe 2.0 release benchmark](ayvae/release_benchmark.md) | 2026-12-21 | current | Axis 1k 2× quality and latency for 18 AyVAE paths, 34 paired 1.x and 2.0 paths and four extra H3 settings. Includes isolated timing for all 22 translators and a 16 MP VRAM check. |
 | [Fixed-grid fine-tune](ayvae/grid_finetune.md) | 2026-12-18 | current | 30 minutes on eight GPUs, paired low-step Axis v1 results and the tuned weights. |
 | [AyVAE noise distributions](ayvae/noise_sampling.md) | 2026-12-18 | current | Matched continuous, plateau, endpoint and grid fine-tunes with full Axis and velocity diagnostics. |
 | [AyVAE initial noise](ayvae/initial_noise.md) | 2026-12-18 | current | Eight full Axis samplers, paired edge errors and seed selection on 30 crops. |
