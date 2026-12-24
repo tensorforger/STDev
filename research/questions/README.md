@@ -32,3 +32,4 @@ Promote a question to a phase (`research/arNN_<topic>/`) when it needs more than
 | [Compact AyVAE DMD](q010_ayvae_dmd.md) | answered | Double weight led on patch FID for both sizes. Half weight led the refinements on whole-image FID. |
 | [Translator group timing](q011_translator_time.md) | answered | 10h52m projected. A 35-minute base could fit before full evaluation. |
 | [Direct 100M FLUX.2 translator](q012_direct_flux_100m.md) | answered | Two-call warm flow reached 0.7860 patch FID. Four calls gained little. Neither direct objective matched 502M. |
+| [Which Taiga component should be tuned?](q013_taiga_components.md) | answered | Translator-only recovered 96% and 77% of the joint patch FID gain on H3 and FLUX.2 at matched LR. At 2e−5 it led H3 and tied FLUX.2 on Axis, then led both on reserved photos. |

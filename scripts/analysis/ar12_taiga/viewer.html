@@ -1,0 +1,1726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiga · AR12 decoder trials</title>
+<style>
+:root{color-scheme:light;--paper:#f3f5f3;--ink:#182e2d;--quiet:#536965;--rule:#dde5e1;--muted:#eef3f1;--h3:#007b68;--flux:#5256bf;--amber:#ad560c;--stock:#b35416;--card:#fff;--green:#116e52}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}button,select,input{color:inherit;background:var(--card);font:inherit;cursor:pointer;border:1px solid #cbd8d3;border-radius:7px;padding:7px 11px}input{cursor:text;min-width:0}a{color:inherit}button:hover,select:hover,input:hover{border-color:#6e9389}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #76b6a4;outline-offset:2px}button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}.wrap{max-width:1510px;margin:auto;padding:0 clamp(14px,3.4vw,54px)}.mast{background:#103c36;color:#f2fffa}.bar,.spread,.legend,.controls,.brand,.line,.nav,.between{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar,.spread,.between{justify-content:space-between}.bar{min-height:70px;padding-block:10px}.brand{font-weight:700;font-size:24px;letter-spacing:-.9px;gap:10px}.phase{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;font-weight:650}.brand span{color:#bae4d5;padding-left:14px;border-left:1px solid #548277}.nav{gap:24px;font-size:13px}.nav a{text-decoration:none;color:#e2f5ee}.nav a:hover{text-decoration:underline}.stamp{color:#aacec2;font-size:12px}.intro{padding:30px 0 24px;align-items:flex-start;gap:20px}.intro p{max-width:830px;margin:9px 0 0;color:var(--quiet);font-size:15px}.meta{text-align:right;color:var(--quiet);font-size:13px}.meta b{color:var(--ink);font-size:23px;display:block;letter-spacing:-.7px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3.1vw,41px);letter-spacing:-1.6px;line-height:1.16}h2{font-size:21px;letter-spacing:-.55px}h3{font-size:17px;line-height:1.4;letter-spacing:-.28px}.chip{font-size:12px;line-height:1.55;border-radius:4px;padding:3px 8px;font-weight:600;background:#dceee7;color:#175c4c;white-space:nowrap}.tag{font-size:11px;padding:3px 6px;background:var(--muted);border-radius:4px;font-weight:650;display:inline-block;white-space:nowrap}.head{padding:12px 0}.controls{font-size:13px;gap:7px}.legend,.small,.note{font-size:12px;color:var(--quiet)}.legend{gap:18px;margin:0 0 14px}.legend span{display:inline-flex;align-items:center;gap:6px}.symbol{display:inline-block;width:10px;height:10px;border-radius:50%;background:#6b8380}.symbol.square{border-radius:1px;background:var(--stock)}.symbol.diamond{border-radius:1px;transform:rotate(45deg);background:#527970}.symbol.line{height:2px;width:19px;border-radius:0;background:#147e6d}.symbol.open{background:white;border:2px solid #70807c}.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:var(--card);border:1px solid var(--rule);border-radius:13px;overflow:hidden;box-shadow:0 2px 4px #153e3104}.pad{padding:18px 20px}.top{display:flex;align-items:center;gap:8px}.top:before{content:"";display:block;width:4px;background:var(--accent);border-radius:2px;height:20px}.top .small{margin-left:auto}.plot{width:100%}.plot svg{width:100%;display:block;overflow:visible}.grid{stroke:#e6ece9;stroke-width:1}.tick,.axis,.callout{font-size:11px;fill:#516662}.axis{font-size:11px;font-weight:600}.callout{font-weight:650;paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round}.point{cursor:crosshair;outline:none}.point:focus .halo,.point:hover .halo,.point.active .halo{opacity:1}.halo{opacity:0}.below{border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fbfcfb;padding:14px 17px;gap:10px}.stat{min-width:0}.stat>div{font-size:12px;color:var(--quiet)}.stat strong{display:block;line-height:1.4;font-size:20px;letter-spacing:-.65px;margin:3px 0;color:var(--accent)}.stat small{display:block;font-size:12px;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat button,.jump{background:none;border:0;padding:0;text-align:left;border-radius:2px;display:block;max-width:100%;color:inherit}.jump{font-weight:630}.stat button:hover small,.jump:hover{text-decoration:underline}.read{margin:14px 0 26px}.read summary{cursor:pointer;font-size:13px;font-weight:600;color:#355c52}.read p{max-width:1080px;color:var(--quiet);font-size:13px;margin:9px 0}.section{scroll-margin-top:12px;margin-bottom:26px}.progress .plot{min-height:190px}.progress .empty{min-height:188px;display:grid;place-content:center;text-align:center;color:var(--quiet);padding:30px}.progress .empty b{font-size:24px;color:var(--accent)}.progress .small{margin-top:4px}.question{border-top:1px solid var(--rule);padding:15px 0;display:grid;grid-template-columns:80px minmax(130px,190px) 1fr;gap:12px;align-items:start}.question:first-child{border-top:0}.question .tag{width:fit-content;text-transform:uppercase;letter-spacing:.5px}.question p{color:var(--quiet)}.question .open{background:#faf0de;color:#885116}.question .answered{background:#dceee7;color:#145745}.trials{display:flex;flex-direction:column}.trial{display:grid;grid-template-columns:105px 135px 1fr;gap:8px;align-items:start;border-bottom:1px solid var(--rule);padding:14px 19px}.trial:last-child{border-bottom:0}.trial p{color:var(--quiet)}.trial p strong{color:var(--ink)}.trial .tag{width:fit-content}.tablebox{overflow:auto;max-height:68vh}table{font-size:13px;width:100%;text-align:right;border-collapse:separate;border-spacing:0;white-space:nowrap}th{position:sticky;top:0;background:#ecf2ef;z-index:2}th,td{padding:11px 13px;border-bottom:1px solid #e6ece9}th button{font-size:12px;padding:0;border:0;border-radius:0;background:none;font-weight:670}th button:hover{text-decoration:underline}td.left,th.left{text-align:left}tbody tr:last-child td{border-bottom:0}tbody tr.active{background:#edf6ef}tbody tr:hover{background:#f1f6f5}td b{font-weight:670}.flow{color:var(--green);font-weight:700}.datahint{padding:12px 18px;font-size:12px;color:var(--quiet);border-top:1px solid var(--rule)}#detail{padding:13px 17px;margin-bottom:12px;border-left:4px solid var(--accent);display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center}#detail:empty{display:none}#detail b{display:block}#detail small{color:var(--quiet);overflow-wrap:anywhere}#detail button{margin-left:auto}#tip{position:fixed;pointer-events:none;display:none;background:#112f2df8;color:white;box-shadow:0 5px 20px #123b3b21;border-radius:8px;padding:12px 15px;z-index:8;font-size:13px;max-width:310px;line-height:1.65}#tip small{color:#c2ded6;display:block}.footer{border-top:1px solid var(--rule);color:var(--quiet);font-size:12px;padding:20px 0 35px}em{font-style:normal;color:var(--amber)}
+@media(max-width:1000px){.plots{grid-template-columns:1fr}.meta{text-align:left}.intro{padding:20px 0 10px}.stamp{display:none}.pad{padding:14px 16px}.section{margin-bottom:18px}.progress .plot{min-height:0}}
+@media(max-width:640px){.bar{gap:7px}.brand{font-size:22px}.nav{gap:13px;font-size:12px}.meta{display:none}.legend{gap:9px}.controls{font-size:12px}.pad{padding:12px}.stat strong{font-size:16px}.below{padding:12px;gap:5px}.stat small,.stat>div{font-size:11px}.trial,.question{grid-template-columns:auto 1fr}.trial p,.question p{grid-column:1/-1}.top .small{font-size:11px}.controls>*{max-width:100%}.intro p{font-size:14px}.head{gap:8px}h2{font-size:19px}h3{font-size:16px}.nav{width:100%;justify-content:space-between}.symbol{width:8px;height:8px}}
+@media print{body{background:white}.wrap{padding:0}.card,.section{break-inside:avoid}.nav,.controls,.read{display:none}.tablebox{overflow:visible;max-height:none}table{font-size:8px}td,th{padding:4px}.plots{grid-template-columns:repeat(2,minmax(0,1fr))}.mast{background:white;color:#15372e}.brand span{color:inherit}}
+#compare{margin-bottom:12px;padding:14px 17px}
+#compare summary{cursor:pointer;font-weight:650;color:var(--green)}
+#compare .controls{margin:10px 0;gap:10px;align-items:center}
+#compare select{max-width:100%}
+#compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#compare-grid figure{margin:0;min-width:0}
+#compare-grid figcaption{font-size:13px;font-weight:600;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewbox{aspect-ratio:1;overflow:hidden;background:var(--muted);border-radius:5px;touch-action:none;position:relative;cursor:crosshair}
+.viewbox img{position:absolute;width:var(--size,100%);height:var(--size,100%);max-width:none;left:var(--px,50%);top:var(--py,50%);transform:translate(calc(-1 * var(--px,50%)),calc(-1 * var(--py,50%)));user-select:none;pointer-events:none}
+.viewbox.error{isolation:isolate;filter:brightness(var(--amplify,1))}
+.viewbox.error img+img{mix-blend-mode:difference}
+#compare .small{margin:8px 0 0}
+@media(max-width:640px){#compare-grid{gap:5px}#compare{padding:12px 9px}#compare-grid figcaption{font-size:11px}}
+.symbol.improvement{background:#dbf2e6;border:1px dashed #529675;border-radius:1px;width:14px;height:11px}
+#nearby{margin:0 0 10px;align-items:center;display:flex;gap:12px;padding:11px 15px}
+#nearby[hidden]{display:none}
+#nearby label{color:var(--ink);font-weight:650;white-space:nowrap}
+#nearby select{min-width:0;flex:1;width:100%;text-overflow:ellipsis}
+#nearby button{flex:none}
+@media(max-width:625px){#nearby{flex-wrap:wrap;gap:6px}#nearby select{order:3;flex:1 1 100%}#nearby label{margin-right:auto;font-size:13px}}
+#detail small{font-variant-numeric:tabular-nums}
+#paired-count{overflow-wrap:anywhere;min-width:0}
+#checks .controls label{min-width:0;max-width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+#checks .controls select{max-width:100%}
+#detail div{min-width:0;overflow-wrap:anywhere}
+#detail a{color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+#training{padding:13px 17px;margin:0 0 12px}
+#training summary{font-weight:650;cursor:pointer;color:var(--green)}
+#training-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px;margin:16px 0 10px}
+#training-grid div{min-width:0}
+#training-grid b,#training-grid span{display:block;overflow-wrap:anywhere}
+#training-grid b{margin-bottom:4px}
+#training-grid code{display:block;overflow-wrap:anywhere;user-select:all;font-size:12px;padding:6px;background:var(--muted);border-radius:5px;margin-top:5px}
+#training-grid span,#training p{font-size:13px;color:var(--quiet)}
+#training p{margin:5px 0 0}
+#training button{font-size:12px;min-height:27px;padding:2px 7px;margin:2px 0}
+#training .path{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+.efforts{margin-top:16px;border-top:1px solid #e0e9e5;padding:0 19px 6px}
+.efforts .effort-head{display:flex;justify-content:space-between;gap:5px;padding:12px 0 7px}
+.effort{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 0;margin:0;border:0;border-radius:0;border-top:1px solid #eaf0ec;background:transparent;font-size:13px;font-weight:500;color:inherit;font-variant-numeric:tabular-nums}
+.effort b{color:var(--accent);font-size:13px}
+.effort strong{font-size:14px}
+.effort .delta{text-align:right}
+.effort small{display:block;color:var(--quiet);font-size:12px;margin-top:2px;line-height:1.5;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.effort.active,.effort:hover:not(:disabled){background:#f1f7f5}
+.effort:disabled{cursor:default;color:var(--quiet)}.effort:disabled span{grid-column:2/-1}
+@media(max-width:490px){.efforts{padding:0 10px 4px}.effort{grid-template-columns:55px minmax(0,1fr) auto;gap:6px}.effort strong,.effort b,.effort{font-size:11px}.effort small,.effort-head .small{font-size:11px}}
+
+#checks{padding:12px 18px;margin-top:12px}
+#checks summary,#effects summary{cursor:pointer;font-weight:650;color:var(--green)}
+#effects{padding:12px 18px;margin-top:12px}
+#effects .controls{margin:10px 0;align-items:center}
+#effects p.small{margin:8px 0 2px;max-width:108ch}
+.effect-row{display:grid;grid-template-columns:minmax(135px,2fr) repeat(3,minmax(76px,1fr));border-top:1px solid var(--rule);padding:9px 0;column-gap:7px;align-items:center;font-size:13px}
+.effect-row small{display:block;font-size:12px;color:var(--quiet);font-weight:400}
+.effect-row strong{font-weight:650}
+.effect-row>div:not(:first-child){text-align:right}
+.effect-row>div:last-child{align-self:start}
+.effect-row button{font:inherit;font-size:11px;padding:2px 5px;margin:4px 1px 0 0;min-height:21px;min-width:31px;color:var(--accent)}
+.effect-row button.active{background:var(--muted)}
+.effect-row .favorable{color:var(--green)}
+.effect-row .unfavorable{color:var(--amber)}
+@media(max-width:600px){#effects{padding:12px 10px}.effect-row{grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px;gap:6px}.effect-row>div:first-child{grid-column:1/-1}.effect-row small{font-size:11px}.effect-row button{font-size:10px;padding:1px 3px}}
+#checks .controls{margin:8px 0;align-items:center}
+#checks .controls label{font-size:13px;color:var(--quiet);max-width:100%}
+#checks select{max-width:100%}
+#checks .small{margin:8px 0 1px;max-width:105ch}
+#paired-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:25px;margin:15px 0}
+#paired-grid h3{font-size:15px;margin:0 0 6px;color:var(--accent)}
+.pair{display:grid;align-items:center;grid-template-columns:minmax(90px,1fr) minmax(40px,1.15fr) 122px 88px;gap:9px;border-top:1px solid var(--rule);padding:9px 0;font-size:13px}
+.pair div{min-width:0}
+.pair span{display:block;font-size:12px;color:var(--quiet);overflow-wrap:anywhere}
+.pair b{display:block;font-weight:620;overflow-wrap:anywhere}
+.pair .track{height:22px;position:relative;background:linear-gradient(to right,#f0f7f4 var(--zero),#fff9f4 var(--zero))}
+.track i{display:block;position:absolute;top:10px;left:var(--start);width:var(--width);height:2px;background:var(--accent)}
+.track:before,.track:after{position:absolute;content:"";display:block}
+.track:before{top:0;bottom:0;left:var(--zero);width:1px;background:var(--quiet)}
+.track:after{top:7px;height:8px;width:8px;left:var(--dot);margin-left:-4px;background:var(--accent);border-radius:50%}
+.pair.caption{color:var(--quiet);font-size:12px;border:0;padding:4px 0}
+@media(max-width:555px){#checks{padding:12px 10px}.pair{grid-template-columns:minmax(58px,1fr) minmax(30px,.7fr) 92px 71px;gap:4px;font-size:12px}.pair.caption,.pair span{font-size:11px}.pair .metric{display:block}}
+#tiles{padding:12px 18px;margin-top:12px}
+#tiles summary{color:var(--green);font-weight:650;cursor:pointer}
+#tiles .controls{margin:14px 0;align-items:center}
+#tiles .small{max-width:100ch;margin:8px 0 2px}
+#tile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:25px}
+#tile-grid h3{color:var(--accent);font-size:15px;margin:0 0 5px}
+.tile-run{border-top:1px solid var(--rule);padding:10px 0 6px}
+.tile-run button{font-size:13px;color:var(--accent);padding:3px 6px;margin-right:7px;font-weight:630;min-height:25px}
+.tile-run .name{font-size:12px;color:var(--quiet);margin-bottom:7px;line-height:1.6}
+.tile-line{display:grid;grid-template-columns:48px minmax(60px,1fr) 74px 67px 87px;gap:7px;font-size:13px;align-items:center;margin:4px 0;text-align:right}
+.tile-line .meter{height:11px;border-radius:2px;background:var(--muted)}
+.tile-line .meter div{height:100%;background:var(--accent);border-radius:2px;min-width:1px}
+.tile-line>div:first-child{text-align:left}
+.tile-run .caption{font-size:12px;color:var(--quiet)}
+.tile-run .caption div:nth-child(2){text-align:left}
+@media(max-width:520px){#tiles{padding:10px}.tile-line{grid-template-columns:35px minmax(30px,1fr) 51px 54px 68px;gap:3px;font-size:11px}.tile-run .caption{font-size:11px}.tile-run .caption div:nth-child(2){visibility:hidden}}
+
+#timing{padding:12px 18px;margin-top:12px}
+#timing summary{cursor:pointer;font-weight:650;color:var(--green)}
+#timing .controls{margin:12px 0;align-items:center}
+#timing .small{max-width:98ch;margin:10px 0 1px}
+#timing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:25px}
+#timing-grid h3{color:var(--accent);font-size:15px;margin:2px 0}
+#timing-grid .quiet{color:var(--quiet);font-size:12px;margin-bottom:8px}
+#timing-grid .duration{display:grid;grid-template-columns:minmax(106px,1.5fr) repeat(4,minmax(53px,1fr));align-items:center;font-size:13px;gap:4px;text-align:right;padding:6px 0;border-top:1px solid var(--rule)}
+#timing-grid .duration:first-of-type{border-top:0}
+#timing-grid .duration>:first-child{text-align:left}
+#timing-grid .duration.caption{font-size:12px;color:var(--quiet)}
+#timing-grid .duration button{color:var(--accent);font:inherit;padding:2px 6px;min-height:25px;width:fit-content}
+#timing-grid .duration strong{color:var(--accent)}
+#timing-grid .duration b{font-weight:600}
+@media(max-width:520px){
+  #timing{padding:12px 10px}
+  #timing-grid .duration{grid-template-columns:minmax(78px,1.35fr) repeat(4,minmax(42px,1fr));font-size:12px;gap:2px}
+  #timing-grid .duration.caption{font-size:11px}
+  #timing-grid .duration button{font-size:11px;padding:2px 4px}
+}
+
+#limits{padding:12px 18px;margin-top:12px}
+#limits summary{cursor:pointer;font-weight:650;color:var(--green)}
+#limits .controls{margin:12px 0;align-items:center;gap:8px}
+#limits input{max-width:100px;font:inherit}
+#limits .small{margin:5px 0 0;max-width:96ch}
+#frontier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:20px}
+#frontier-grid h3{font-size:15px;margin:4px 0 0;color:var(--accent)}
+#frontier-grid .sheet{max-height:290px;overflow:auto;scrollbar-width:thin;scrollbar-color:#bdcdc8 transparent;overscroll-behavior:contain}
+#frontier-grid .limits-summary{font-size:14px;margin:4px 0 10px;line-height:1.6}
+#frontier-grid .choice{display:grid;grid-template-columns:minmax(108px,1fr) 66px 71px 71px;gap:7px;font-size:13px;padding:7px;border:0;border-radius:0;background:transparent;text-align:right;min-height:30px;width:100%;align-items:center;color:var(--ink)}
+#frontier-grid .choice span:first-child{text-align:left;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#frontier-grid .choice.headline{background:var(--muted);color:var(--quiet);font-size:12px}
+#frontier-grid .choice+.choice{border-top:1px solid var(--muted)}
+#frontier-grid .choice.chosen{box-shadow:inset 3px 0 var(--accent);background:color-mix(in srgb,var(--accent) 8%,white);font-weight:650;color:var(--accent)}
+#frontier-grid button:hover{background:var(--muted)}
+#frontier-grid .limits-summary button{font-size:13px;color:var(--accent);padding:3px 6px;min-height:26px;display:block;max-width:100%;white-space:normal;text-align:left;margin:5px 0;}
+@media(max-width:520px){#limits{padding:11px 9px}#frontier-grid .choice{grid-template-columns:minmax(84px,1fr) 48px 49px 54px;font-size:11px;gap:2px;padding:6px 3px}#frontier-grid .choice.headline{font-size:10px}}
+.trial .run-link{color:var(--green);background:var(--muted);font-weight:650;font-size:13px;padding:4px 5px;text-align:left;min-height:30px;max-width:106px;white-space:normal}
+.trial .run-link:hover{border-color:var(--green)}
+.trial p strong{display:block;margin-bottom:2px}
+.trial .tag.training,.trial .tag.testing,.question .testing{background:#fcf1d9;color:#785018}
+.trial .tag.scored{background:#dceee7;color:#145745}
+#trial-count{color:var(--quiet);font-size:13px;padding:11px 4px}
+#trial-more{color:var(--green)}
+#trial-search{max-width:205px}
+#experiments .head .controls{min-width:0;gap:6px}
+@media(max-width:640px){#trial-search{max-width:156px}#trial-filter{max-width:146px}.trial .run-link{max-width:none}}
+#selection{margin-top:19px}
+#selection[hidden]{display:none}
+#selection h2{font-size:19px}
+#documents:not([hidden]){display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#documents button{font-size:12px;min-height:30px;padding:3px 10px;color:var(--green)}
+#documents span{color:var(--quiet);font-size:13px;margin-right:4px}
+#selection-note{max-width:110ch;margin-top:8px;color:var(--quiet);font-size:13px}
+#outcomes{margin-top:12px;font-size:13px}
+#outcomes summary{cursor:pointer;color:var(--green);font-weight:650}
+#outcomes p{color:var(--quiet);max-width:104ch;margin:9px 0}
+#outcome-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:10px;margin-top:10px}
+#outcome-list article{padding:11px 13px}
+#outcome-list h3{font-size:14px;margin-bottom:7px}
+.outcome-row{display:grid;grid-template-columns:1.18fr repeat(4,1fr);align-items:center;gap:4px;padding:6px 0;text-align:right;border-top:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+.outcome-row span:first-child,.outcome-row b:first-child{text-align:left}
+.outcome-row.caption{font-size:11px;color:var(--quiet);font-weight:600}
+#outcome-links{display:flex;gap:7px;flex-wrap:wrap}
+#outcome-links a{color:var(--green);font-weight:600;padding:6px 0;margin-right:10px}
+#outcome-group{max-width:100%}
+@media(max-width:510px){#outcome-list article{padding:10px 7px}.outcome-row,.outcome-row.caption{font-size:11px;gap:4px;line-height:1.25;overflow-wrap:anywhere}.outcome-row.caption{font-size:10px}}
+#use-models{margin-top:14px;font-size:13px;max-width:110ch;overflow-wrap:anywhere}
+#use-models summary{cursor:pointer;color:var(--green);font-weight:650}
+#use-models p{margin:9px 0}
+#use-models pre{padding:10px;background:var(--muted);border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+#model-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,455px),1fr));gap:18px}
+#model-grid article{padding:15px 18px 9px}
+#model-grid h3{margin-bottom:8px;color:var(--accent);font-size:16px}
+.selected-model{display:grid;grid-template-columns:minmax(92px,1.3fr) repeat(4,1fr);grid-gap:4px;text-align:right;align-items:center;padding:9px 5px;font-size:14px;width:100%;border:none;border-radius:0;border-top:1px solid var(--muted);background:transparent}
+.selected-model>:first-child{text-align:left}
+.selected-model b{color:var(--accent)}
+.selected-model small{font-size:12px;color:var(--quiet)}
+.selected-model.caption{color:var(--quiet);font-size:12px;border-top:none;padding-top:0}
+button.selected-model:hover,button.selected-model:focus-visible,button.selected-model.active{background:var(--muted)}
+@media(max-width:510px){#model-grid article{padding:13px 9px 6px}.selected-model{font-size:12px;padding:8px 1px;grid-template-columns:minmax(70px,1.35fr) repeat(4,1fr);grid-gap:2px}.selected-model small,.selected-model.caption{font-size:11px}}
+.plot svg{user-select:none;cursor:crosshair}
+.plot .point{cursor:pointer}
+.plot .brush{fill:var(--accent);fill-opacity:.12;stroke:var(--accent);stroke-dasharray:4 3;pointer-events:none}
+.pad .top .reset{font-size:12px;line-height:1.45;padding:3px 8px;color:var(--accent);font-weight:600;margin-left:auto}
+.legend .drag-note{font-weight:600}
+@media(hover:none){.legend .drag-note{display:none}}
+button.pair{color:inherit;background:white;width:100%;text-align:left;border-width:1px 0 0;border-radius:0}
+button.pair:hover,button.pair[aria-expanded=true]{background:#f5faf7}
+button.pair>div:first-child>b:before{content:"▸ ";color:var(--accent)}
+button.pair[aria-expanded=true]>div:first-child>b:before{content:"▾ "}
+.texture-table{padding:6px 10px 10px;background:#f5faf7;border-radius:0 0 7px 7px;margin-bottom:8px}
+.texture-table .band{display:grid;grid-template-columns:minmax(64px,1.2fr) repeat(4,minmax(40px,1fr));text-align:right;align-items:center;gap:5px;padding:6px 1px;border-bottom:1px solid var(--rule);font-size:12px}
+.texture-table .band>:first-child{text-align:left}
+.texture-table .band:last-child{border:0;font-weight:650}
+.texture-table .band:first-child{font-weight:550;color:var(--quiet)}
+.texture-table small{display:block;font-weight:400;font-size:11px;color:var(--quiet)}
+.distances{margin-top:13px;padding-top:10px;border-top:1px solid var(--rule);font-size:12px}
+.distances p{margin:3px 0 9px;line-height:1.45;color:var(--quiet)}
+.distances>div{display:grid;grid-template-columns:.6fr repeat(2,1.3fr);gap:4px;text-align:right;border-top:1px solid var(--rule);padding:6px 0;align-items:center}
+.distances>div>:first-child{text-align:left}
+.distances>div:last-child{font-weight:650}
+@media(max-width:400px){.distances{font-size:11px}.distances>div{gap:2px}}
+@media(max-width:520px){.texture-table{padding:5px 1px}.texture-table .band{grid-template-columns:minmax(54px,1.1fr) repeat(4,minmax(37px,1fr));gap:2px;font-size:11px}.texture-table small{font-size:10px}}
+#recipe{padding:13px 18px;margin-top:10px}
+#recipe summary{cursor:pointer;font-weight:650}
+#recipe p{margin:10px 0 0;max-width:111ch;color:var(--quiet)}
+#recipe b{color:var(--ink)}
+#routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(296px,100%),1fr));gap:14px;margin-top:16px}
+#routes article{display:flex;flex-direction:column;gap:6px;min-width:0}
+#routes p{flex:1;margin:0 0 5px}
+#routes button{display:block;text-align:left;white-space:normal;line-height:1.45;padding:9px 11px;border:1px solid var(--rule);border-left:3px solid var(--accent);min-width:0}
+#routes button:hover,#routes button.active{background:var(--muted)}
+#routes strong{color:var(--accent);font-size:13px}
+#routes small{display:block;font-size:12px;color:var(--quiet)}
+@media(max-width:560px){#recipe{padding:12px 10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#checkpoints{padding:12px 18px;margin-top:12px}
+#checkpoints summary{color:var(--green);font-weight:650;cursor:pointer}
+#checkpoints .controls{margin:12px 0}
+#checkpoints select{max-width:100%;text-overflow:ellipsis}
+#checkpoints .small{margin:8px 0 2px}
+#checkpoint-body{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:28px;align-items:center}
+#checkpoint-body .plot{min-width:0}
+#checkpoint-list{font-size:13px;font-variant-numeric:tabular-nums}
+#checkpoint-list>div{display:grid;grid-template-columns:1fr repeat(2,1fr);align-items:center;text-align:right;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule)}
+#checkpoint-list>div:last-child{border:0}
+#checkpoint-list>div>span:first-child{text-align:left}
+#checkpoint-list>div:first-child{font-size:12px;color:var(--quiet)}
+#checkpoint-list button{color:var(--accent);padding:3px 6px;min-height:28px;font:inherit;justify-self:end}
+#checkpoint-list .smoothed{color:var(--amber)}
+#checkpoint-list .active{outline:2px solid currentColor}
+#checkpoint-list .top-score{font-weight:750}
+@media(max-width:755px){#checkpoint-body{grid-template-columns:1fr;gap:8px}#checkpoints{padding:12px 10px}#checkpoint-list{font-size:12px}}
+
+#saved-stages{padding:14px 18px;margin:10px 0}
+#saved-stages summary{cursor:pointer;font-weight:650}
+#saved-stages p{color:var(--quiet);font-size:12px;margin:.6em 0 .3em}
+#stage-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+#stage-columns h3{color:var(--accent);font-size:14px;margin:10px 0 4px}
+.staged{padding:8px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13px;align-items:center}
+.staged b{color:var(--accent);white-space:nowrap;font-weight:600}
+.staged small{color:var(--quiet);font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+.staged .stage-duration{height:5px;border-radius:4px;background:var(--muted);overflow:hidden}
+.staged i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.staged span:nth-child(2){font-size:12px;font-weight:600;text-align:right}
+@media(max-width:900px){#stage-columns{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){#saved-stages{padding:12px}.staged{font-size:12px;gap:4px 6px}.staged span:nth-child(2){font-size:11px}}
+#samples:not([hidden]),#spots:not([hidden]),#borders:not([hidden]),#tile-crops:not([hidden]){display:inline-block;margin-top:9px;background:#e1f0eb;border:1px solid #c5e0d5;border-radius:7px;padding:6px 11px;color:#135f4a;font-size:13px;font-weight:620;text-decoration:none}
+#samples:hover,#spots:hover,#borders:hover,#tile-crops:hover{color:white;background:#18614d}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap bar">
+<div class="brand"><img width="38" height="36" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MiA0MCI+PGNpcmNsZSBjeD0iMzAiIGN5PSIxMSIgcj0iOCIgZmlsbD0iI2ZmYzQ3NSIvPjxwYXRoIGZpbGw9IiM5Y2UwYzAiIGQ9Ik0xIDM1IDE0IDdsNiAxMy03IDE1eiIvPjxwYXRoIGZpbGw9IiNmMGZiZjYiIGQ9Ik0xNSAzNSAyNiAxMmwxMyAyM3oiLz48L3N2Zz4=">Taiga<span class="phase">AR12</span></div>
+<nav class="nav"><a href="#frontiers">Frontiers</a><a href="#progress">Progress</a><a href="#experiments">Experiments</a><a href="#results">Results</a><a href="#questions">Questions</a></nav>
+<div class="stamp" id="stamp"></div>
+</div></header>
+<main class="wrap">
+<div class="intro spread"><div><div class="line"><h1>Image decoder trials</h1><span class="chip" id="phase"></span></div><p id="summary"></p><a id="samples" href="generated.html" hidden></a> <a id="spots" href="photo_spots.html" hidden></a> <a id="borders" href="borders.html" hidden>Image edges · before and after ↗</a> <a id="tile-crops" href="tile_crops.html" hidden>Full frame vs tiles ↗</a></div><div class="meta"><b id="total"></b>Axis v1 1k · 1024 × 1024<br>RTX 5090 · single image</div></div>
+<section id="frontiers" class="section">
+<div class="head spread"><h2>Quality and latency</h2><div class="controls">
+<select id="quality" aria-label="Quality metric for the latency curves"><option value="patch_fid">Patch FID</option><option value="fid">Whole FID</option><option value="psnr">PSNR (dB)</option><option value="alex_lpips">AlexNet LPIPS</option><option value="color_shift_32">Color error (ΔE00)</option></select>
+<select id="scope" aria-label="Set of decoders"><option value="all">All decoders</option><option value="ref">References</option><option value="train">Taiga + stock</option></select>
+<select id="runscope" aria-label="Inference methods in the curves"><option value="all">All evaluations</option><option value="main">Primary runs</option><option value="eager">Eager inference</option><option value="graph">All CUDA graphs</option><option value="plain">Standard graphs</option><option value="optimized">Optimized graphs</option></select>
+<button id="pareto" aria-pressed="false">Frontier only</button><button id="zoom" aria-pressed="false">Focus below 5</button></div></div>
+<div class="legend"><span><i class="symbol line"></i>Pareto frontier</span><span><i class="symbol square"></i>Stock</span><span><i class="symbol"></i>Alternative</span><span><i class="symbol open"></i>Steppe translator</span><span><i class="symbol diamond"></i>Taiga</span><span><i class="symbol improvement"></i>Faster and better than stock</span><span id="direction">Lower left is better · log scales</span><span class="drag-note">Drag a box to zoom</span></div>
+<div class="plots" id="curves"></div>
+<section id="selection" hidden>
+<div class="head spread"><h2>Selected Taiga decoders</h2>
+<select id="selection-set" aria-label="Quality data for selected packages"><option value="axis_v1_1k_taiga">Axis v1 1k</option><option value="taiga_holdout_4klsdb_1k">Reserved 4KLSDB 1k</option></select>
+</div>
+<div id="model-grid"></div>
+<p id="selection-note"></p>
+<div id="documents" hidden><span>Download</span></div>
+<details id="outcomes" hidden>
+<summary>How does each effort compare with stock on individual images?</summary>
+<p id="outcome-intro"></p>
+<div class="controls">
+<select id="outcome-mode" aria-label="Per-image comparison">
+<option value="wins">Wins and losses</option>
+<option value="average">Average changes</option>
+<option value="color">Color and fine detail</option>
+<option value="tail">Largest PSNR losses</option>
+</select>
+<select id="outcome-group" aria-label="Axis image category"></select>
+</div>
+<div id="outcome-list"></div>
+<p id="outcome-method"></p>
+<div id="outcome-links"></div>
+</details>
+<details id="use-models">
+<summary>Use the selected weights with your own images</summary>
+<p>Use one decoder per image and effort. Keep the original encoder and its normalization. Select a row above for the exact filename, sampler, model size and checksum. High and Medium draw seeded detail. Low is deterministic.</p>
+<p><b>In STDev</b> run the following from the repository root with the project environment active and access to the checkpoint store. Replace <code>flux</code> with <code>h3</code> for MiniMax and choose <code>high</code>, <code>medium</code> or <code>low</code>. Omit both options to restore all six under <code>outputs/exports</code>.</p>
+<pre>python -I scripts/pipelines/taiga/archive.py restore --source flux --effort medium</pre>
+<p><b>On a separate machine</b> extract the corresponding model archive, <code>taiga_flux_v1.zip</code> or <code>taiga_h3_v1.zip</code>. See <code>START.md</code> for the test samples. The review gallery is a separate download. A CUDA example using your own normalized FLUX.2 spatial codes follows.</p>
+<pre>python -I decode.py taiga_flux_v1_medium_bf16.safetensors codes.npy --layout normalized --graph</pre>
+<p>For a 1024 × 1024 output, the normalized grid has shape [1, 32, 128, 128] on FLUX.2 or [1, 24, 64, 64] on H3. Use <code>--layout raw</code> for native unnormalized means. Use <code>--layout packed</code> for normalized tokens, with <code>--image-size 1024 1024</code> for a raster sequence. For large images replace <code>--graph</code> with <code>--core 512 --offload-state --optimized</code> to keep whole-frame state on the host.</p>
+</details>
+</section>
+<details class="card" id="limits">
+<summary>Find a decoder under a latency or patch FID limit</summary>
+<div class="controls">
+<select id="goal" aria-label="Decoder objective"><option value="fast">Fastest below patch FID</option><option value="quality">Best patch FID within</option><option value="gain">Best patch FID at least</option></select>
+<input id="limit" type="number" min="0" step="any" value="5" aria-label="Budget">
+<span id="unit"></span>
+</div>
+<div id="frontier-grid"></div>
+<p class="small">The lists show the patch FID frontier from fastest to most accurate using the decoder and inference filters above. Choose any row to inspect its reconstruction and settings. Tiny differences in latency or quality can change the leader.</p>
+</details>
+<details class="card" id="recipe">
+<summary>How the three Taiga decoders work</summary>
+<p><b>Start with a frozen encoder.</b> For a 1024 × 1024 image, H3 gives 24 channels at 64 × 64 and FLUX.2 gives 32 at 128 × 128. Each effort has its own decoder weights. All three start from the clean posterior mean.</p>
+<div id="routes"></div>
+<p><b>Train on the original RGB image.</b> Pair pixel error with VGG perceptual and texture losses. Small discriminators and DINOv2 feature statistics help recover realistic detail. Only the decoder runs at inference. Select a model above for its loss settings, parents and measurements.</p>
+<p><b>Tile the expensive operations.</b> Compute context on the full latent frame and reuse it for every tile. Split the local blocks and RGB output with overlap, keeping only the valid centers. For a flow, reuse the same noise field across tiles.</p>
+<p id="recipe-note" class="small"></p>
+</details>
+<details class="read"><summary>Benchmark protocol and how to read the curves</summary>
+<p>The progress panels compare trained weights at each effort. High takes the lowest patch FID. Medium takes the lowest patch FID among Medium runs that beat stock in both quality and latency. Low takes the fastest Low run below 5. A negative patch FID change is an improvement over the native decoder. Open a row to compare the reconstructions. The final selection also considers fidelity, grid artifacts and tiled decoding.</p>
+<p>Each family shares one frozen native encoder. All decoders receive the same full-resolution posterior means on all 1,000 Axis v1 1k images. H3 uses its standard 256-pixel tiled encoder. FLUX.2 uses the full Klein 4B encoder. No HFF. Validation images are excluded from training. This is a repeatedly used selection set.</p>
+<p>Patch FID compares 16,000 non-overlapping 256 × 256 patches against the corresponding reference population. RGB is clamped and rounded to bytes. Whole-image FID and mean per-image PSNR give additional checks on content and fidelity. Color bias is the image-wise mean absolute channel bias in RGB levels. Texture is the horizontal gradient RMS divided by the original value.</p>
+<p>AlexNet LPIPS and color error are available on a subset of the 1,000-image runs. Both compare each reconstruction with its own original. Color error uses CIEDE2000 on 32 × 32 pixel block averages. These views include only decoders with the corresponding measurement. The patch FID progress charts and budget calculator use the full set of scored decoders.</p>
+<p>For runs with stored image-level contributions, the detail card reports a local standard error for patch FID and PSNR. It treats each image and its 16 patches as one observation. For differences between models, use the paired analysis below. It accounts for correlations across models on the same images.</p>
+<p>Latency is the median of 31 synchronized calls after six warmups. Includes FP32 normalized latent input, any noise, packing, translation, stitching and decode to floating RGB. Excludes loading, encoding, transfers and metrics. Temporary memory excludes resident weights. CUDA graph timings include an input copy and an independently owned result. Fresh RGB projection writes that result directly. Other paths include the output copy. Optimized graphs combine several operations into custom kernels. Small changes from BF16 rounding can affect quality, so each variant gets a separate full benchmark. Standard graphs include the earlier subpixel fusion for Low. Graph filters include captured references where available. The optimized filter compares Taiga kernels against standard captured references. When filtering by graph, the stock comparison uses its captured score if available. Other views compare to eager stock. Capturing the graph takes additional setup time and reserves a private pool, shown in each record. Sampled routes use seed 917 unless labeled otherwise. Small timing differences can change frontier membership.</p>
+<p>When points overlap, select one and use the nearby measurements list to inspect its neighbors. Drag a rectangle over either the latency or progress plot to enlarge the selected region. Reset zoom restores the entire plot. The line still uses all matching evaluations. The statistics below each chart also cover the entire filtered set.</p>
+<p>Each frontier contains the measurements for which no other decoder is at least as good on both axes and strictly better on one. The connecting line guides the eye. Change the quality metric to compare whole-image FID or PSNR at the same latency. The shading marks gains over stock on both axes. The first two summaries show the best score and the best score strictly faster than stock. The last summary always shows the fastest model below 5 patch FID. Focus and frontier buttons only affect the display. The progress plots, table frontier flags and CSV keep patch FID as the primary metric. Select a point to inspect its complete record.</p></details>
+</section>
+<section class="section progress" id="progress"><div class="head spread"><h2>Research progress</h2><div class="controls"><select id="progress-by" aria-label="Horizontal axis of progress charts"><option value="number">Experiment number</option><option value="wall">Elapsed time</option><option value="budget">Training cost</option></select><select id="effort" aria-label="Effort to show"><option value="all">All efforts</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div></div><div class="legend"><span><i class="symbol line"></i><span id="best-label">Best Taiga so far</span></span><span><i class="symbol diamond"></i>Individual evaluation</span><span><i class="symbol square"></i>Stock baseline</span><span id="progress-note">Experiment number · trained weights only</span></div><div class="plots" id="history"></div>
+<details class="card" id="saved-stages" hidden open>
+<summary id="stage-summary">Training checkpoints</summary>
+<div id="stage-columns"></div>
+<p>Bars show the latest saved checkpoint against the planned training time. Updates and billions of supervised pixels count this stage only. Quality appears in the plots after all 1,000 images are scored.</p>
+</details>
+<details class="card" id="checkpoints" hidden>
+<summary>How does quality change during training?</summary>
+<div class="controls"><select id="checkpoint-run" aria-label="Run with intermediate checkpoints"></select>
+<select id="checkpoint-metric" aria-label="Checkpoint comparison metric"><option value="patch_fid">Patch FID ↓</option><option value="fid">Whole FID ↓</option><option value="psnr">PSNR ↑</option></select>
+</div>
+<div id="checkpoint-body">
+<div class="plot" id="checkpoint-plot"></div>
+<div id="checkpoint-list"></div>
+</div>
+<p class="small" id="checkpoint-note"></p>
+<p class="small">Each point uses all 1,000 Axis images. The clock counts training in this run only. A square marks the starting weights when evaluated with the same sampler. Circles use raw weights and diamonds use an exponential moving average (EMA). Bold marks the best score so far in this run. Select a point or value for its reconstruction and training details.</p>
+</details>
+</section>
+<section class="section" id="experiments">
+<div class="head spread">
+<h2>Experiment log <span class="small" id="runCount"></span></h2>
+<div class="controls">
+<input type="search" id="trial-search" placeholder="Search the log" aria-label="Search the experiment log">
+<select id="trial-filter" aria-label="Which experiments to list">
+<option value="recent">Latest 8 entries</option>
+<option value="all">All entries</option>
+<option value="pending">In progress and queued</option>
+<option value="scored">Scored experiments</option>
+<option value="verified">Verification checks</option>
+</select>
+</div></div>
+<div class="card trials" id="trials"></div>
+<div class="spread"><span id="trial-count" aria-live="polite"></span><button type="button" id="trial-more">Show all entries</button></div>
+</section>
+<section class="section" id="results"><div class="head spread"><h2>Measurements <span class="small" id="count"></span></h2><div class="controls"><input type="search" id="search" placeholder="Find a model or run" aria-label="Search results"><select id="family" aria-label="Source family"><option value="all">Both encoders</option><option value="h3">H3</option><option value="flux">FLUX.2</option></select><button id="csv">Save CSV</button></div></div>
+<div id="gallery-nav" hidden></div>
+<div class="card" id="nearby" hidden>
+<label for="point-list" id="point-count"></label>
+<select id="point-list"></select>
+<button type="button" id="point-previous" aria-label="Previous nearby measurement">←</button>
+<button type="button" id="point-next" aria-label="Next nearby measurement">→</button>
+</div>
+<div class="card" id="detail" aria-live="polite"></div>
+<details class="card" id="training" hidden>
+<summary>Training history and comparison</summary>
+<div id="training-grid"></div>
+<p>Weight history adds up completed Taiga training stages. When there is a separate Taiga teacher, the second total includes its training and counts shared stages once. Both exclude external pretraining, setup, calibration and evaluation. Sample counts include repeated draws.</p>
+</details>
+<details class="card" id="compare" hidden>
+<summary>Compare reconstructions on the same image</summary>
+<div class="controls">
+<label>Axis image <select id="example"></select></label>
+<select id="scale" aria-label="Image magnification"><option value="fit">Fit</option><option value="1" selected>Actual pixels</option><option value="2">2× pixels</option><option value="4">4× pixels</option></select>
+<select id="difference" aria-label="Image comparison mode"><option value="0">Reconstruction</option><option value="4">Absolute error ×4</option><option value="12">Absolute error ×12</option></select>
+<select id="other" aria-label="Decoder to compare"></select>
+</div>
+<div id="compare-grid"></div>
+<p class="small" id="compare-note"></p>
+</details>
+<div class="card"><div class="tablebox"><table><thead id="headers"></thead><tbody id="body"></tbody></table></div><div class="datahint">Select a model for weights and sampler settings. Use the column headings to sort. Frontier marks use all measurements for each family.</div></div>
+
+<details id="timing" class="card" hidden>
+<summary>Repeated timing on the same GPU</summary>
+<div class="controls">
+<select id="timing-series" aria-label="Group of timing checks"></select>
+<select id="timing-metric" aria-label="Timing statistic"><option value="median_ms">Median · ms</option><option value="p95_ms">95th percentile · ms</option></select>
+</div>
+<div id="timing-grid"></div>
+<p class="small">Each block warms up six times, then times 31 different images per decoder. Blocks shuffle decoder order and use new inputs. All methods for an encoder in a group run on the same GPU. Hover over times for each block’s median. Graph includes fused subpixel output for Low when marked *. Optimized uses additional BF16 kernels.</p>
+<p class="small">Speedup compares the optimized graph, or the graph when no optimized result is available, with the stock graph on the same inputs. These repetitions check timing separately from the quality curves. Run buttons lead to the original benchmark.</p>
+</details>
+<details id="tiles" class="card" hidden>
+<summary id="tiles-total">Large-image tests</summary>
+<div class="controls">
+<select id="tile-models" aria-label="Decoders for large images"><option value="selected">Selected runtime</option><option value="edges">Compare edge handling</option><option value="all">All measurements</option></select>
+<select id="tile-size" aria-label="Test resolution"><option value="4">4K photographs</option><option value="8">8K stress test</option><option id="tile-host" value="host" hidden>4K and 8K · CPU state</option></select>
+<select id="tile-effort" aria-label="Effort for large images"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="any">All efforts</option></select>
+<select id="tile-memory" aria-label="GPU memory"><option value="allocated">Peak allocation</option><option value="workspace">Temporary memory</option></select>
+</div>
+<div id="tile-grid"></div>
+<p class="small" id="tile-note"></p>
+<p class="small">Peak GPU memory counts PyTorch allocations, including weights and input. Temporary memory excludes allocations already present before decoding. Times include transfer to the indicated output device. A host token buffer holds intermediate transformer features on the CPU between tiled stages.</p>
+</details>
+<details id="effects" class="card" hidden>
+<summary>Which training changes help both encoders?</summary>
+<div class="controls">
+<select id="effect-metric" aria-label="Matched training metric">
+<option value="relative">Patch FID change · %</option>
+<option value="patch_fid">Patch FID change · points</option>
+<option value="psnr">PSNR change · dB</option>
+</select>
+<label><input type="checkbox" id="effect-both"> Favorable on both</label>
+<span class="small" id="effect-count"></span>
+</div>
+<div id="effect-grid"></div>
+<p class="small" id="effect-caption"></p>
+<p class="small">Buttons link to Axis runs in comparison order. A two-run change uses the second result against the first. Four-run studies show neither change, the first alone, the second alone and both together. Each main effect averages over the other setting. Interaction shows how much one change depends on the other.</p>
+<p class="small">Each ± value is one local standard error. The calculation keeps the same 1,000 images paired across both encoders and all runs. Green and amber mark changes beyond two such errors. The filter checks the direction alone. Estimates exclude variation across training seeds and the effect of model selection.</p>
+</details>
+<details id="checks" class="card" hidden>
+<summary id="pairs-total">Paired checks</summary>
+<div class="controls">
+<label>Evaluation set <select id="paired-set"></select></label>
+<label>Comparison <select id="paired-group"></select></label>
+<label>Difference <select id="paired-metric">
+<option value="patch_fid">Patch FID</option>
+<option value="alex_lpips">AlexNet LPIPS × 1k</option>
+<option value="color_shift_32">Color error · ΔE00</option>
+</select></label>
+<span class="small" id="paired-count"></span>
+</div>
+<div id="paired-grid"></div>
+<p class="small">Changes are relative to each row’s baseline. Each point shows the difference in the selected metric. LPIPS is shown in thousandths. The distance views include only pairs measured against their originals. Its bar spans two local standard errors on each side. Left of zero favors the candidate. The last column shows mean PSNR change and the percentage of images with higher PSNR.</p>
+<p class="small">Expand a comparison to group its images by the strength of luminance changes in the original. Group 1 is the smoothest fifth and group 5 has the strongest edges. Each group has 200 images. Δ dB favors higher values. Edge ratio compares the candidate’s mean absolute gradient to the original, with 1 as the target. Δ MAE is the change in mean absolute error in byte levels. Patch distance compares each reconstruction to its own original in Inception features. Values below 1 beat the baseline on this paired distance. Patch FID above measures the entire distribution.</p>
+<p class="small">All 16 patches of an image stay together when estimating uncertainty. This measures sensitivity to which images were sampled. It excludes training variation, noise seeds, selection effects and finite-sample bias. Axis is reused for model selection.</p>
+</details>
+</section>
+<section class="section" id="questions"><div class="head spread"><h2>Research questions <span class="small" id="question-count"></span></h2>
+<select id="question-filter" aria-label="Research question status">
+<option value="all">All questions</option><option value="pending">Still open</option><option value="answered">Answered</option>
+</select></div><div class="card pad" id="issues"></div></section>
+<footer class="footer spread"><span>Steppe · Taiga · AR12</span><span id="updated"></span><a href="#frontiers">Back to curves ↑</a></footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<script id="data" type="application/json">__TAIGA_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data=JSON.parse($("data").textContent);
+const names={h3:"MiniMax-H3-Image",flux:"FLUX.2"};
+const families=Object.keys(names);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(x,n=3)=>typeof x==="number"?x.toFixed(n):"—";
+const ms=x=>fmt(x,x<1?3:2);
+const pressed=id=>$(id).getAttribute("aria-pressed")==="true";
+function variantTag(r){
+  const name=r.variant;
+  if(!name)return "";
+  if(name==="initial")return "initial";
+  const labels=[];
+  if(name.startsWith("minute_"))labels.push(fmt(r.training_seconds/60,1)+" min");
+  if(/(^|_)ema(\/|$)/.test(name))labels.push("EMA");
+  for(const part of name.split("/").at(-1).split("_")){
+    if(part==="bfloat16"||part==="ema"||part==="graph"||part==="optimized"||part==="fused")continue;
+    let m=part.match(/^(calls|noise|shift|correction)([-+0-9.e]+)$/);
+    if(m){
+      if(m[1]==="calls")labels.push(m[2]+(m[2]==="1"?" call":" calls"));
+      else labels.push(m[1]+" "+Number(Number(m[2]).toPrecision(4)));
+    }else if(part==="float16")labels.push("FP16");
+    else if(part==="float8")labels.push("FP8 projections");
+    else if(part==="phase")labels.push("phase correction");
+    else if(part==="energy")labels.push("luma correction");
+    else if(part==="context")labels.push("fused context");
+    else if(part==="rgb")labels.push(r.fresh_rgb?"fresh RGB projection":"direct RGB projection");
+    else labels.push(part)
+  }
+  if(r.optimized)labels.push("optimized graph");
+  else if(r.graph)labels.push(name.includes("fused")?"subpixel graph":"graph");
+  return labels.join(" · ")||name;
+}
+const rows=data.rows.map((r,i)=>({...r,index:i,stock:r.name===r.source+"_stock",translator:/_ay_|h3_flux_/.test(r.name),id:r.reference?-1:Number(r.name.slice(4)),display:r.label+(r.variant?" · "+variantTag(r):"")}));
+const started=Date.parse(data.started);
+const timeline={
+  number:{axis:"Experiment number",note:"Experiment number · trained weights only",x:r=>r.id},
+  wall:{axis:"Hours since start",note:"Measurement completed · start 23 Dec at 13:22 UTC",x:r=>r.elapsed_hours},
+  budget:{axis:"AR12 training in GPU minutes",note:"Includes earlier stages and teachers · excludes external pretraining",x:r=>r.total_training_seconds/60}
+};
+const stock=f=>rows.find(r=>r.stock&&r.source===f&&!r.variant);
+const comparisonStock=f=>["graph","plain","optimized"].includes($("runscope").value)?rows.find(r=>r.stock&&r.source===f&&r.graph)||stock(f):stock(f);
+const runName=id=>"run_"+String(id).padStart(4,"0");
+function lineage(r){
+  const path=[];
+  let current=r.name;
+  while(current&&data.training[current]&&!path.includes(current)){
+    path.unshift(current);
+    const ancestor=data.training[current].initial??data.training[current].options.donor_run;
+    current=ancestor==null?null:runName(ancestor)
+  }
+  return path
+}
+function requirements(row,includeTeachers=true){
+  const stages=new Map(),teachers=new Set();
+  function visit(name,checkpoint){
+    const item=data.training[name];
+    if(!item)return;
+    const key=(checkpoint||"model").replace(/_ema$/,"");
+    const duration=key.startsWith("minute_")?item.snapshots?.[key]:item.seconds;
+    const seconds=duration??(row.name===name?row.training_seconds:item.seconds);
+    if(stages.has(name)){
+      stages.set(name,Math.max(stages.get(name),seconds));
+      return
+    }
+    stages.set(name,seconds);
+    const ancestor=item.initial??item.options.donor_run;
+    if(ancestor!=null)visit(runName(ancestor),item.checkpoint);
+    if(includeTeachers&&item.options.teacher!=null){
+      const target=runName(item.options.teacher);
+      teachers.add(target);
+      visit(target,item.options.teacher_weights)
+    }
+  }
+  visit(row.name,row.variant.split("/")[0]);
+  return {teachers:[...teachers],seconds:[...stages.values()].reduce((sum,seconds)=>sum+seconds,0)}
+}
+for(const row of rows){
+  row.elapsed_hours=(Date.parse(row.finished)-started)/3600000;
+  if(row.steps&&data.training[row.name]){
+    const stage=data.training[row.name];
+    row.path_seconds=requirements(row,false).seconds;
+    row.total_training_seconds=requirements(row).seconds;
+    row.parent=stage.parent;
+    row.initial=stage.initial;
+    row.samples=row.variant.startsWith("minute_")?null:stage.samples;
+    row.trainer=stage.trainer;
+    row.architecture=stage.architecture;
+    row.peak_train_gib=stage.peak_gib
+  }
+}
+const cheapest=(list,k)=>[...list].sort((a,b)=>a[k]-b[k])[0];
+const qualityNames={patch_fid:"Patch FID",fid:"Whole FID",psnr:"PSNR",alex_lpips:"AlexNet LPIPS",color_shift_32:"Color error · ΔE00"};
+const optionalMetrics=["alex_lpips","color_shift_32"];
+for(const metric of optionalMetrics){
+  const option=$("quality").querySelector('option[value="'+metric+'"]');
+  option.hidden=option.disabled=!rows.some(r=>Number.isFinite(r[metric]))
+}
+const qualityText=(r,k)=>k==="psnr"?fmt(r.psnr,2)+" dB":fmt(r[k],k==="alex_lpips"?4:3);
+const qualityCost=(row,k)=>k==="psnr"?-row.psnr:row[k];
+const bestQuality=(list,k)=>[...list].sort((a,b)=>qualityCost(a,k)-qualityCost(b,k)||a.latency_ms-b.latency_ms)[0];
+const pareto=(list,k="patch_fid")=>list.filter(a=>!list.some(b=>qualityCost(b,k)<=qualityCost(a,k)&&b.latency_ms<=a.latency_ms&&(b.latency_ms<a.latency_ms||qualityCost(b,k)<qualityCost(a,k)))).sort((a,b)=>a.latency_ms-b.latency_ms);
+const labelCanvas=document.createElement("canvas").getContext("2d");
+labelCanvas.font="650 11px "+getComputedStyle(document.body).fontFamily;
+for(const f of families)for(const row of pareto(rows.filter(r=>r.source===f)))row.frontier=true;
+let active=-1,order="patch_fid",direction=1;
+function scopeMatches(r){
+  switch($("runscope").value){
+    case "main":return !r.variant;
+    case "eager":return !r.graph;
+    case "graph":return !!r.graph;
+    case "plain":return !!r.graph&&!r.optimized;
+    case "optimized":return r.reference?!!r.graph:!!r.optimized;
+    default:return true
+  }
+}
+const inGroup=(f,r)=>r.source===f&&scopeMatches(r)&&($("scope").value==="all"||($("scope").value==="ref"?r.reference:((!r.reference&&r.steps>0)||r.stock)));
+const views={};
+function linearTicks(min,max,n){
+  const target=(max-min)/Math.max(2,n),magnitude=10**Math.floor(Math.log10(target));
+  const step=magnitude*[1,2,2.5,5,10].find(k=>magnitude*k>=target);
+  const first=Math.ceil(min/step-1e-8),last=Math.floor(max/step+1e-8);
+  return Array.from({length:last-first+1},(_,i)=>(first+i)*step)
+}
+function enableZoom(container,view,bounds,points,invert){
+  const svg=container.querySelector("svg"),[left,top,right,bottom]=bounds;
+  let start,region;
+  const cursor=e=>{
+    const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    return [Math.max(left,Math.min(right,pos.x)),Math.max(top,Math.min(bottom,pos.y))]
+  };
+  svg.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||e.pointerType==="touch")return;
+    start=cursor(e);
+    if(start[0]===left||start[1]===top||start[0]===right||start[1]===bottom)start=null
+  };
+  svg.onpointermove=e=>{
+    if(!start||!(e.buttons&1))return;
+    const [x,y]=cursor(e),w=Math.abs(x-start[0]),h=Math.abs(y-start[1]);
+    if(!region){
+      if(Math.max(w,h)<6)return;
+      svg.setPointerCapture(e.pointerId);
+      region=document.createElementNS("http://www.w3.org/2000/svg","rect");
+      region.setAttribute("class","brush");svg.append(region)
+    }
+    e.stopPropagation();$("tip").style.display="none";
+    region.setAttribute("x",Math.min(start[0],x));region.setAttribute("y",Math.min(start[1],y));
+    region.setAttribute("width",w);region.setAttribute("height",h)
+  };
+  svg.onpointercancel=()=>{start=null;region?.remove();region=null};
+  svg.onpointerup=e=>{
+    if(!region){start=null;return}
+    const [a,b]=start,[c,d]=cursor(e);
+    svg.onpointercancel();
+    const x0=Math.min(a,c),x1=Math.max(a,c),y0=Math.min(b,d),y1=Math.max(b,d);
+    if(x1-x0<9||y1-y0<9||!points.some(([x,y])=>x>=x0&&x<=x1&&y>=y0&&y<=y1))return;
+    const next=invert(x0,y0,x1,y1);
+    if(next[1]-next[0]<.0005||next[3]-next[2]<.0005)return;
+    views[view]=next;draw()
+  };
+  if(views[view]){
+    const count=container.parentElement.querySelector(".top .small");
+    const reset=document.createElement("button");
+    reset.className="reset";reset.type="button";reset.textContent="Reset zoom · "+points.length;
+    reset.onclick=()=>{delete views[view];draw()};
+    count.replaceWith(reset)
+  }
+}
+function resetViews(kind){
+  for(const key of Object.keys(views))if(!kind||key.startsWith(kind))delete views[key];
+  draw()
+}
+function ticks(min,max,n){
+  if(max/min<2.5)return linearTicks(min,max,n);
+  let numbers=[];
+  for(let power=Math.floor(Math.log10(min));power<=Math.ceil(Math.log10(max));power++)
+    for(const m of [1,1.25,1.5,2,2.5,3,4,5,6,7,8,9]){
+      const v=m*10**power;
+      if(v>=min&&v<=max)numbers.push(v)
+    }
+  for(const values of [[1,2,5],[1,2,3,5,7],[1,1.5,2,3,4,5,6,8]]){
+    const reduced=numbers.filter(v=>values.some(m=>Math.abs(v/10**Math.floor(Math.log10(v)+1e-10)-m)<.00001));
+    if(reduced.length>=n*.56&&reduced.length<=n)return reduced
+  }
+  return numbers.filter((v,i)=>i%Math.max(1,Math.ceil(numbers.length/n))===0)
+}
+function chart(container,f,points,progress){
+  const key=progress?"patch_fid":$("quality").value,higher=key==="psnr",zoom=key==="patch_fid"&&!progress&&pressed("zoom");
+  const view=(progress?"progress-":"latency-")+f;
+  const axis=higher?"PSNR · dB ↑":qualityNames[key]+" ↓";
+  const width=Math.max(267,container.clientWidth),height=progress?226:Math.min(375,Math.max(255,width*.54));
+  const left=views[view]?57:39,right=width-(views[view]?26:17),top=27,bottom=height-41;
+  const w=right-left,h=bottom-top,base=comparisonStock(f);
+  let show=points;
+  let front=pareto(points,key);
+  if(!progress){
+    if(pressed("pareto"))show=front;
+    if(zoom)show=show.filter(r=>r.patch_fid<5);
+    front=front.filter(r=>show.includes(r));
+  }
+  if(!show.length){
+    const reference=base&&Number.isFinite(base[key])?'<b>'+qualityText(base,key)+'</b><div>Stock '+qualityNames[key]+' · '+ms(base.latency_ms)+' ms</div>':"";
+    container.innerHTML='<div class="empty">'+reference+'<div class="small">'+(progress?"No completed Taiga evaluations for this selection":"No decoders match the current display filters")+'</div></div>';
+    return
+  }
+  const axisChoice=timeline[$("progress-by").value];
+  const metric=progress?axisChoice.x:r=>r.latency_ms;
+  let xmin=Math.min(...show.map(metric)),xmax=Math.max(...show.map(metric));
+  if(progress){xmin=Math.min(xmin,0)-.25;xmax=Math.max(1,xmax)+.25}
+  else {const room=Math.max(.22,Math.log(xmax/xmin)*.065);xmin/=Math.exp(room);xmax*=Math.exp(room)}
+  const values=show.map(r=>r[key]);
+  if(progress&&base)values.push(base.patch_fid);
+  let ymin=Math.min(...values),ymax=Math.max(...values);
+  if(higher){
+    const pad=Math.max(0.5,(ymax-ymin)*.12);
+    ymin-=pad;ymax+=pad
+  }else{
+    const pad=Math.max(.22,Math.log(ymax/ymin)*.12);
+    ymin/=Math.exp(pad);ymax*=Math.exp(pad);
+    if(zoom)ymax=5.25
+  }
+  const best=[];
+  for(const r of [...show].sort((a,b)=>metric(a)-metric(b)||a.patch_fid-b.patch_fid)){
+    if(!best.length||r.patch_fid<best.at(-1).patch_fid)best.push(r)
+  }
+  if(views[view]){
+    [xmin,xmax,ymin,ymax]=views[view];
+    show=show.filter(r=>metric(r)>=xmin&&metric(r)<=xmax&&r[key]>=ymin&&r[key]<=ymax);
+    if(!show.length){delete views[view];return chart(container,f,points,progress)}
+  }
+  const x=v=>left+w*(progress?(v-xmin)/(xmax-xmin):Math.log(v/xmin)/Math.log(xmax/xmin));
+  const y=v=>top+h*(higher?(ymax-v)/(ymax-ymin):1-Math.log(v/ymin)/Math.log(ymax/ymin));
+  const xtick=Math.max(1,Math.ceil((xmax-xmin)/Math.max(3,Math.floor(w/48))));
+  const divisions=Math.max(3,Math.floor(w/(views[view]?61:41)));
+  const horizontal=progress?(views[view]?linearTicks(xmin,xmax,divisions):Array.from({length:Math.floor(xmax/xtick)+1},(_,i)=>i*xtick)):ticks(xmin,xmax,divisions);
+  let out='<svg viewBox="0 0 '+width+' '+height+'" role="group" aria-label="'+names[f]+(progress?' research progress':' latency and '+qualityNames[key])+'">';
+  function text(X,Y,label,cls="tick",anchor="middle",attrs=""){return '<text class="'+cls+'" text-anchor="'+anchor+'" x="'+X+'" y="'+Y+'" '+attrs+'>'+esc(label)+'</text>'}
+  function line(X,Y,X2,Y2,attr='class="grid"'){return '<line x1="'+X+'" y1="'+Y+'" x2="'+X2+'" y2="'+Y2+'" '+attr+'/>'}
+  out+=text(left,13,axis,"axis","start");
+  if(!progress&&base&&Number.isFinite(base[key])){
+    const edge=Math.min(right,x(base.latency_ms)),level=Math.max(top,Math.min(bottom,y(base[key])));
+    const limit=higher?top:bottom;
+    if(edge>left&&level!==limit){
+      out+='<rect x="'+left+'" y="'+Math.min(level,limit)+'" width="'+(edge-left)+'" height="'+Math.abs(limit-level)+'" fill="#e6f6ed"/>';
+      out+=line(left,level,edge,level,'stroke="#529675" stroke-dasharray="4 3"')+line(edge,level,edge,limit,'stroke="#529675" stroke-dasharray="4 3"')
+    }
+  }
+  const labelAxis=v=>Number(v.toFixed(5)).toString();
+  for(const value of horizontal)out+=line(x(value),top,x(value),bottom)+text(x(value),bottom+16,labelAxis(value));
+  const vertical=(higher?linearTicks:ticks)(ymin,ymax,Math.floor(h/25));
+  for(const value of vertical)out+=line(left,y(value),right,y(value))+text(left-7,y(value)+4,labelAxis(value),"tick","end");
+  out+=text(left+w/2,height-3,progress?axisChoice.axis:"Latency in ms ↓","axis");
+  const threshold=progress?base?.patch_fid:key==="patch_fid"?5:NaN;
+  if(threshold>ymin&&threshold<ymax){
+    out+=line(left,y(threshold),right,y(threshold),'stroke="#ba794c" stroke-dasharray="4 4"');
+    out+=text(progress?left+3:right-1,Math.max(16,y(threshold)-5),(progress?"Stock "+fmt(threshold):"Low < 5"),"callout",progress?"start":"end",'style="fill:var(--amber)"')
+  }
+  out+='<defs><clipPath id="clip-'+view+'"><rect x="'+left+'" y="'+top+'" width="'+w+'" height="'+h+'"/></clipPath></defs><g clip-path="url(#clip-'+view+')">';
+  if(progress){
+    let path="";
+    for(const r of best)path+=(path?" H"+x(metric(r))+" V":"M"+x(metric(r))+" ")+y(r.patch_fid);
+    out+='<path d="'+path+' H'+Math.max(right,x(metric(best.at(-1))))+'" fill="none" stroke="var(--accent)" stroke-width="2" opacity=".85"/>'
+  }else if(front.length>1){
+    out+='<polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" points="'+front.map(r=>x(metric(r))+","+y(r[key])).join(" ")+'"/>'
+  }
+  out+="</g>";
+  const pin=(progress?best:front).filter(r=>show.includes(r));
+  const positions=[];
+  const priority=r=>r===base?4:r.stock?3:pin.includes(r)?2:1;
+  for(const r of [...show].sort((a,b)=>priority(a)-priority(b))){
+    const X=x(metric(r)),Y=y(r[key]),strong=pin.includes(r);
+    const color=r.stock?"var(--stock)":strong||!r.reference?"var(--accent)":"#79918c";
+    const radius=strong||r.stock?5:4;
+    const symbol=r.stock||!r.reference?'<rect x="-4.5" y="-4.5" width="9" height="9" rx="1" transform="rotate('+(r.stock?0:45)+')"/>':'<circle r="'+radius+'"/>';
+    out+='<g tabindex="0" role="button" data-index="'+r.index+'" class="point'+(active===r.index?' active':'')+'" aria-label="'+esc(r.display+" "+qualityText(r,key)+" "+qualityNames[key]+" "+ms(r.latency_ms)+" milliseconds")+'" transform="translate('+X+' '+Y+')"><circle class="halo" r="9" fill="none" stroke="'+color+'" stroke-width="1.4"/><circle r="8" fill="transparent"/><g stroke="'+(r.translator?color:"white")+'" stroke-width="'+(r.translator?2:1.2)+'" fill="'+(r.translator?"white":color)+'">'+symbol+'</g></g>';
+    positions.push([X,Y,r.index])
+  }
+  const occupied=[],labelled=new Set();
+  const native=show.includes(base)?base:show.find(r=>r.stock);
+  const swift=cheapest(show.filter(r=>r.patch_fid<5),"latency_ms");
+  const medium=bestQuality(show.filter(r=>r.effort==="medium"&&(!base||r.latency_ms<base.latency_ms)),key);
+  const labels=progress?[pin.at(-1)]:[native,pin.at(-1),key==="patch_fid"?swift:null,medium,pin[0],...pin.slice(1,-1).reverse()];
+  const primary=new Set(labels.slice(0,4));
+  for(const r of new Set(labels)){
+    if(!r||labelled.has(r.name)||occupied.length>=(width<450?3:6))continue;
+    const trial="#"+r.id+(r.variant.startsWith("minute_")?" "+fmt(r.training_seconds/60,1)+"m":r.variant==="ema"?" EMA":r.optimized?" optimized":r.graph?" graph":r.variant==="initial"?" init":"");
+    const X=x(metric(r)),Y=y(r[key]),shortName="#"+r.id+(r.float8?" FP8":r.variant.includes("ema")?" EMA":"");
+    const label=progress?trial+" · "+fmt(r.patch_fid):(r.stock?(r.graph?"Stock graph":"Stock"):r.reference?r.label:shortName);
+    const length=labelCanvas.measureText(label).width+3;
+    const offsets=[[9,-10],[-9,-10],[9,16],[-9,16],[9,4],[-9,4]];
+    if(primary.has(r))for(const d of [23,36,49,62,75]){
+      for(const side of [-1,1])for(const sign of [-1,1]){
+        offsets.push([9*side,4+sign*d],[d*side,4+sign*d*.6])
+      }
+    }
+    for(const [dx,dy] of offsets){
+      const a=X+dx-(dx<0?length:0),b=Y+dy-11,c=a+length,d=b+14;
+      if(a<left||b<top-5||c>right+3||d>bottom+3)continue;
+      if(occupied.some(([l,t,u,v])=>a<u+4&&c>l-4&&b<v+2&&d>t-2))continue;
+      if(positions.some(([p,q])=>p>a-6&&p<c+6&&q>b-6&&q<d+6))continue;
+      if(threshold>=ymin&&threshold<=ymax&&d>y(threshold)-16&&b<y(threshold)&&(progress?a<left+87:c>right-67))continue;
+      const tint=r.stock?"var(--amber)":"var(--accent)";
+      if(Math.hypot(dx,dy)>21){
+        const ex=X+dx*.86,ey=Y+dy-4;
+        const dx1=ex-X,dy1=ey-Y,len=Math.hypot(dx1,dy1);
+        out+=line(X+dx1*6/len,Y+dy1*6/len,ex,ey,'stroke="'+tint+'" stroke-opacity=".63" pointer-events="none"')
+      }
+      occupied.push([a,b,c,d]);labelled.add(r.name);
+      out+=text(X+dx,Y+dy,label,"callout",dx<0?"end":"start",'pointer-events="none" style="fill:'+(r.stock?"var(--amber)":"var(--accent)")+'"');break
+    }
+  }
+  container.innerHTML=out+"<\/svg>";
+  container.querySelectorAll(".point").forEach((node,i)=>{
+    const [X,Y]=positions[i];
+    node.nearby=positions.filter(([a,b])=>(X-a)**2+(Y-b)**2<=10**2).map(p=>rows[p[2]])
+      .sort((a,b)=>qualityCost(a,key)-qualityCost(b,key)||a.latency_ms-b.latency_ms);
+    node.metric=key;
+    if(node.nearby.length>1)node.setAttribute("aria-label",node.getAttribute("aria-label")+" · "+node.nearby.length+" nearby measurements")
+  });
+  enableZoom(container,view,[left,top,right,bottom],positions,(x0,y0,x1,y1)=>{
+    const invX=p=>progress?xmin+(xmax-xmin)*(p-left)/w:xmin*(xmax/xmin)**((p-left)/w);
+    const invY=p=>higher?ymin+(ymax-ymin)*(bottom-p)/h:ymin*(ymax/ymin)**((bottom-p)/h);
+    return [invX(x0),invX(x1),invY(y1),invY(y0)]
+  })
+}
+function stat(title,r,latency=false){
+  const value=r?(latency?ms(r.latency_ms)+" ms":qualityText(r,$("quality").value)):"—";
+  const label=r?(latency?fmt(r.patch_fid):ms(r.latency_ms)+" ms")+" · "+r.display:"No eligible result";
+  return '<div class="stat"><div>'+title+'</div><button '+(r?'data-index="'+r.index+'"':'disabled')+' title="'+esc(label)+'"><strong>'+value+'</strong><small>'+esc(label)+'</small></button></div>'
+}
+function packageFor(row){
+  return (data.packages||[]).find(p=>p.source===row.source&&p.run===row.name&&data.selections?.[p.source]?.[p.effort]===row.key)
+}
+function showOutcomes(){
+  if(!data.outcomes?.length)return;
+  const axis=$("selection-set").value==="axis_v1_1k_taiga";
+  const records=data.outcomes.filter(r=>r.dataset===(axis?"axis":"holdout"));
+  if(records.length!==6||records.some(r=>!data.packages?.some(p=>p.source===r.source&&p.effort===r.effort&&p.sha256===r.sha256)))return;
+  $("outcomes").hidden=false;
+  const choose=$("outcome-group"),mode=$("outcome-mode");
+  if(!choose.options.length){
+    choose.add(new Option("All eight categories","all"));
+    for(const group of Object.keys(records[0].groups))choose.add(new Option(group,group));
+  }
+  choose.hidden=!axis;choose.onchange=mode.onchange=showOutcomes;
+  const view=r=>axis&&choose.value!=="all"?r.groups[choose.value]:r.all_images;
+  const n=view(records[0]).count;
+  const modes={
+    wins:{
+      columns:["PSNR ↑","LPIPS ↓","Both","Loss >1 dB"],
+      values:(v)=>[v.wins,v.lpips_wins,v.both,v.severe],
+      method:"Count higher PSNR and lower AlexNet LPIPS. Both counts images that improve on both. The last column counts images where PSNR falls by more than 1 dB."
+    },
+    average:{
+      columns:["Δ dB","Median dB","LPIPS ×1k","ΔE00"],
+      values:(v)=>[signed(v.mean,3),signed(v.median,3),signed(1000*v.lpips,2),signed(v.color,3)],
+      method:"Subtract stock from each Taiga score. Positive PSNR and negative LPIPS or color changes favor Taiga. Values are means unless labeled median."
+    },
+    color:{
+      columns:["ΔE00 ↓","Mean Δ","LPIPS ↓","Δ ×1k"],
+      values:(v)=>[v.color_wins,signed(v.color,3),v.lpips_wins,signed(1000*v.lpips,2)],
+      method:"For each metric, the first column counts images with lower error and the second shows the mean change from stock. LPIPS changes are scaled by 1,000. Lower is better for CIEDE2000 color error on 32 × 32 block averages and AlexNet LPIPS."
+    },
+    tail:{
+      columns:["5th %","Min","Loss >1 dB","All 3"],
+      values:(v,r)=>[signed(v.lower,3),signed(v.minimum,3),v.severe,r.effort==="low"?"—":v.persistent],
+      method:"The first columns show the fifth percentile and worst PSNR change in dB. Counts cover drops greater than 1 dB at seed 917 and on all three draws (917, 6129, 9337). Low is deterministic."
+    }
+  };
+  const selected=modes[mode.value]||modes.wins;
+  $("outcome-intro").textContent=n.toLocaleString("en-US")+(axis?" Axis images":" reserved photographs")+". Select a different dataset above to compare the two populations.";
+  $("outcome-method").textContent=selected.method+" Use the original eager native results and seed 917 unless indicated. Patch FID measures a distribution across images.";
+  $("outcome-list").innerHTML=families.map(f=>{
+    const items=records.filter(r=>r.source===f);
+    const numbers=items.map(r=>{
+      const values=selected.values(view(r),r).map(v=>'<span>'+esc(String(v))+'</span>').join("");
+      return '<div class="outcome-row"><b>'+esc(r.effort[0].toUpperCase()+r.effort.slice(1))+'</b>'+values+'</div>';
+    }).join("");
+    const header=selected.columns.map(c=>'<span>'+esc(c)+'</span>').join("");
+    return '<article class="card"><h3>'+esc(names[f])+'</h3><div class="outcome-row caption"><span>Effort</span>'+header+'</div>'+numbers+'</article>'
+  }).join("");
+  $("outcome-links").replaceChildren();
+  if(axis&&choose.value==="all")for(const item of data.examples||[]){
+    const link=document.createElement("a");link.href=item.filename;link.target="_blank";link.rel="noopener";link.textContent=item.title+" ↗";$("outcome-links").append(link)
+  }
+}
+function showSelection(){
+  if(!data.selections)return;
+  const originals=f=>["high","medium","low"].map(level=>rows.find(r=>r.source===f&&r.key===data.selections[f]?.[level]));
+  const selected=families.flatMap(originals);
+  if(selected.some(row=>!row))return;
+  $("selection").hidden=false;
+  const confirmed=(row,dataset)=>{
+    const pkg=packageFor(row);
+    if(!pkg)return;
+    return data.checks.find(item=>item.dataset===dataset&&item.first===row.source+"_stock_917"&&item.candidate.seed===917&&item.candidate.optimized&&item.candidate.sha256===pkg.sha256&&!!item.candidate.fused_context===!!row.fused_context&&!!item.candidate.fused_rgb===!!row.fused_rgb)
+  };
+  const chooser=$("selection-set");
+  chooser.hidden=!selected.every(r=>confirmed(r,"taiga_holdout_4klsdb_1k"));
+  if(chooser.hidden)chooser.selectedIndex=0;
+  const dataset=chooser.value;
+  showOutcomes();
+  const withScores=selected.every(r=>confirmed(r,dataset));
+  const timed=f=>data.timing?.find(t=>t.source===f&&t.series==="final")?.results;
+  const measurement=r=>{
+    if(r.stock)return timed(r.source)?.[r.name+"_graph"];
+    const pkg=packageFor(r);
+    if(!pkg)return;
+    const suffix=r.fused_rgb?"_context_rgb_optimized_graph":r.fused_context?"_context_optimized_graph":"_optimized_graph";
+    const result=timed(r.source)?.[r.name+"_"+pkg.effort+suffix];
+    return result?.sha256===pkg.sha256?result:null
+  };
+  const repeats=[...selected,...families.map(stock)].every(r=>measurement(r));
+  const latency=r=>repeats?measurement(r).median_ms:r.latency_ms;
+  const graphQuality=repeats&&dataset==="axis_v1_1k_taiga"&&families.every(f=>rows.some(r=>r.key===f+"_stock/graph"));
+  $("model-grid").innerHTML=families.map(f=>{
+    const native=graphQuality?rows.find(r=>r.key===f+"_stock/graph"):stock(f),picks=originals(f);
+    const labels=["Stock","High","Medium","Low"];
+    const list=[native,...picks].map((r,i)=>{
+      const results=withScores?(i===0?(graphQuality?native:confirmed(picks[0],dataset).baseline):confirmed(r,dataset).candidate):r;
+      const tag=i===0?"":' <small>#'+r.id+'</small>';
+      const speed=i===0?"1×":fmt(latency(native)/latency(r),latency(r)>0.5*latency(native)?2:1)+"×";
+      return '<button class="selected-model" data-index="'+r.index+'" title="View Axis measurement · '+esc(r.display)+'"><span><b>'+labels[i]+'</b>'+tag+'</span><strong>'+fmt(results.patch_fid,4)+'</strong><span>'+fmt(results.psnr,2)+'</span><span>'+ms(latency(r))+'</span><span>'+speed+'</span></button>'
+    }).join("");
+    const header='<div class="selected-model caption"><span>Decoder</span><span>Patch FID</span><span>PSNR dB</span><span>ms</span><span>Speed</span></div>';
+    return '<article class="card" style="--accent:var(--'+f+')"><h3>'+esc(names[f])+'</h3>'+header+list+'</article>'
+  }).join("");
+  const quality=dataset==="axis_v1_1k_taiga"?(graphQuality?"Axis v1 1k with CUDA graphs for all eight decoders":"Axis v1 1k"):"1,000 reserved 4KLSDB photos after selection, with the eager stock reference";
+  const timing=repeats?"Medians use 155 calls per decoder on one GPU per encoder, including captured stock.":"Medians come from the measurements plotted above.";
+  $("selection-note").textContent="Quality on "+quality+". "+timing+" All timings use the 1024 × 1024 Axis inputs. The curves and individual trial details use the original 31-call timings. Select a row for the Axis score, model and sampler."
+}
+$("selection-set").onchange=showSelection;
+for(const doc of data.documents||[]){
+  const button=document.createElement("button");
+  button.type="button";button.textContent=doc.title+" ↓";button.title=doc.filename;
+  button.onclick=()=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([doc.body],{type:"text/plain;charset=utf-8"}));
+    a.download=doc.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+  };
+  $("documents").append(button);$("documents").hidden=false
+}
+function effortLeader(f,group,level,native){
+  const key=data.selections?.[f]?.[level];
+  if(key)return rows.find(r=>r.key===key);
+  if(!native)return;
+  const trials=group.filter(r=>r.source===f&&r.effort===level&&r.steps>0);
+  const eligible=trials.filter(r=>level==="low"?r.patch_fid<5:level==="medium"?r.patch_fid<native.patch_fid&&r.latency_ms<native.latency_ms:true);
+  return cheapest(eligible,level==="low"?"latency_ms":"patch_fid")
+}
+function route(row){
+  const stage=data.training[row.name];
+  if(!stage)return row.label;
+  const net=stage.network;
+  if(net.calls){
+    const calls=Number(row.sampler?.match(/^(\d+) call/)?.[1]||net.calls);
+    const width=net.width||576,depth=net.depth||16;
+    return calls+(calls===1?" call":" calls")+" · "+depth+" layers × "+width+" · "+(net.readout==="medium"?"WiT":"Ay High")+(net.native_skip?" + native skip":"")
+  }
+  if(net.readout)return "1 call · "+(net.readout==="medium"?"WiT":"Ay High")+(net.native_skip?" + native skip":"");
+  if(row.effort==="low"){
+    const tail=net.packed?"8× RGB head":net.direct?"4× RGB head":"progressive RGB";
+    const residuals=net.depth===0?"No residual blocks":net.depth==null?"":net.depth+" residual block"+(net.depth===1?"":"s")+(net.branch?" × "+net.branch:"");
+    const head=net.middle&&net.direct&&!net.packed?tail+" · "+net.middle+" input channels":tail;
+    return [residuals,head].filter(Boolean).join(" · ")
+  }
+  return net.field_width?"Direct WiT · spatial context":"Direct RGB"
+}
+function showRecipe(){
+  const paths=[
+    ["high","High","Align the native code to a 32-channel Ay grid. A windowed transformer predicts the missing detail from noise in a few steps. A large Ay decoder renders RGB."],
+    ["medium","Medium","Choose the fastest path that preserves the required detail. A lightweight windowed transformer (WiT) can render RGB after one or two predictions. With more time, a small predictor can feed the larger Ay High renderer."],
+    ["low","Low","A shallow convolutional network pools information across the frame and predicts blocks of pixels in parallel. It uses no noise. On some encoders, even the residual blocks can be removed."]
+  ];
+  $("routes").innerHTML=paths.map(([level,title,explanation])=>{
+    const examples=families.map(f=>{
+      const row=effortLeader(f,rows,level,stock(f));
+      if(!row)return "";
+      const size=row.parameters?" · "+fmt(row.parameters/1e6,row.parameters<1e6?2:1)+"M weights":"";
+      return '<button data-index="'+row.index+'" style="--accent:var(--'+f+')" title="'+esc(row.display)+'"><strong>'+esc(f==="h3"?"H3":names[f])+' · #'+row.id+'</strong>'+size+'<small>'+esc(route(row))+'</small></button>'
+    }).join("");
+    return '<article><b>'+title+'</b><p>'+explanation+'</p>'+examples+'</article>'
+  }).join("");
+  $("recipe-note").textContent=data.selections?"The links open the selected Taiga packages.":"The examples use the current Axis leaders at each effort across all measurements. They can change as runs finish."
+}
+function efforts(f,group){
+  const native=comparisonStock(f);
+  if(!native)return "";
+  const selected=data.selections?.[f];
+  const staged=$("effort").value;
+  const heading=selected?"Selected models":"Leading trained models";
+  const list=["high","medium","low"].filter(level=>staged==="all"||staged===level);
+  const stats=list.map(level=>{
+    const label=level[0].toUpperCase()+level.slice(1);
+    const trials=group.filter(r=>r.effort===level&&r.steps>0);
+    const score=effortLeader(f,trials,level,native);
+    if(!score){
+      const reason=trials.length?(level==="low"?"No Low score below 5 yet":"No joint win over stock yet"):"No matching result yet";
+      return '<button class="effort" disabled><b>'+label+'</b><span>'+reason+'</span></button>'
+    }
+    const gain=100*(score.patch_fid/native.patch_fid-1);
+    const title=score.display+" · "+score.key;
+    const description=fmt(score.patch_fid)+" patch FID · "+ms(score.latency_ms)+" ms";
+    const relative=(gain<0?"−":"+")+fmt(Math.abs(gain),1)+"%";
+    return '<button class="effort'+(score.index===active?' active':'')+'" data-index="'+score.index+'" title="'+esc(title)+'"><b>'+label+'</b><span><strong>'+description+'</strong><small>'+esc(score.display)+'</small></span><span class="delta">'+fmt(native.latency_ms/score.latency_ms,1)+'× speed<small>'+relative+' patch FID</small></span></button>'
+  }).join("");
+  return '<div class="efforts"><div class="effort-head"><b>'+heading+'</b><span class="small">vs stock'+(native.graph?" graph":"")+'</span></div>'+stats+'</div>'
+}
+function showFrontier(){
+  const goal=$("goal").value,limit=$("limit").valueAsNumber;
+  $("unit").textContent=goal==="quality"?"ms":goal==="gain"?"× stock speed":"";
+  $("frontier-grid").innerHTML=families.map(f=>{
+    const base=comparisonStock(f);
+    const group=pareto(rows.filter(r=>inGroup(f,r)));
+    const budget=goal==="gain"?base.latency_ms/limit:limit;
+    const eligible=group.filter(r=>goal==="fast"?r.patch_fid<limit:r.latency_ms<=budget);
+    const pick=limit>0?(goal==="fast"?eligible[0]:eligible.at(-1)):null;
+    const headline=pick?'<button data-index="'+pick.index+'">'+esc(pick.display)+'</button><b>'+fmt(pick.patch_fid,4)+'</b> patch FID · '+ms(pick.latency_ms)+' ms · '+fmt(base.latency_ms/pick.latency_ms,2)+'× stock speed':limit>0?"No result meets this limit.":"Enter a positive limit.";
+    const heading='<div class="choice headline"><span>Decoder</span><span>ms</span><span>Patch FID</span><span>PSNR dB</span></div>';
+    const list=group.map(r=>'<button class="choice'+(pick===r?" chosen":"")+'" data-index="'+r.index+'" title="'+esc(r.display)+'"><span>'+esc(r.display)+'</span><span>'+ms(r.latency_ms)+'</span><span>'+fmt(r.patch_fid,4)+'</span><span>'+fmt(r.psnr,2)+'</span></button>').join("");
+    return '<div style="--accent:var(--'+f+')"><h3>'+esc(names[f])+'</h3><div class="limits-summary">'+headline+'</div>'+heading+'<div class="sheet">'+list+'</div></div>'
+  }).join("");
+  alignFrontier();
+}
+function alignFrontier(){
+  if(!$("limits").open)return;
+  for(const box of document.querySelectorAll("#frontier-grid .sheet")){
+    const point=box.querySelector(".chosen");
+    if(point)box.scrollTop=point.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-box.clientHeight/2+point.clientHeight/2
+  }
+}
+$("limits").ontoggle=alignFrontier;
+$("goal").onchange=()=>{
+  $("limit").value=({fast:5,quality:10,gain:2})[$("goal").value];showFrontier()
+};
+$("limit").oninput=showFrontier;
+function checkpointSeries(){
+  const series=new Map();
+  for(const r of rows){
+    if(r.reference||!r.optimized||!r.steps||!r.variant.startsWith("minute_"))continue;
+    const variant=r.variant.split("/").slice(1).join("/");
+    const key=r.name+"/"+variant;
+    if(series.has(key))continue;
+    const stage=data.training[r.name];
+    const comparable=t=>t.source===r.source&&t.sampler===r.sampler&&t.noise===r.noise&&t.seed===r.seed&&t.precision===r.precision&&t.fresh_rgb===r.fresh_rgb;
+    const matches=rows.filter(t=>t.name===r.name&&comparable(t)&&(t.variant===variant||
+      (/^(minute_\d+(_ema)?|ema)\//.test(t.variant)&&t.variant.slice(t.variant.indexOf("/")+1)===variant)));
+    const events=matches.map(t=>({row:t,minute:Math.round(t.training_seconds/60),kind:/^ema\/|_ema\//.test(t.variant)?"ema":"raw"}));
+    if(stage?.initial!=null){
+      const weight=stage.checkpoint||"model";
+      const start=rows.find(t=>t.key===runName(stage.initial)+"/"+(weight==="model"?"":weight+"/")+variant&&comparable(t));
+      if(start)events.push({row:start,minute:0,kind:"initial"})
+    }
+    series.set(key,{row:r,events:events.sort((a,b)=>a.minute-b.minute)})
+  }
+  return new Map([...series].sort((a,b)=>b[1].row.id-a[1].row.id))
+}
+const checkpoints=checkpointSeries();
+$("checkpoints").hidden=!checkpoints.size;
+$("checkpoint-run").innerHTML=[...checkpoints].map(([key,{row:r}])=>'<option value="'+esc(key)+'">'+esc("#"+r.name.slice(4)+" · "+names[r.source]+" · "+r.effort+" · "+r.label.replace(/^#\d+ +/,""))+'</option>').join("");
+function showCheckpoints(){
+  if(!$("checkpoints").open||!checkpoints.size)return;
+  const current=checkpoints.get($("checkpoint-run").value)||[...checkpoints.values()][0];
+  const {events,row:r}=current;
+  const metric=$("checkpoint-metric").value||"patch_fid",container=$("checkpoint-plot");
+  const best=bestQuality(events.map(e=>e.row),metric),higher=metric==="psnr";
+  const minutes=[...new Set(events.map(e=>e.minute))];
+  const values=events.map(e=>e.row[metric]),minimum=Math.min(...values),maximum=Math.max(...values);
+  const padding=Math.max((maximum-minimum)*.16,.0005);
+  const width=Math.max(225,container.clientWidth),height=205,left=56,right=width-18,bottom=height-40,top=9;
+  const x=m=>left+(right-left)*m/Math.max(1,minutes.at(-1)),y=v=>bottom-(bottom-top)*(v-minimum+padding)/(maximum-minimum+padding*2);
+  const points=events.map(e=>({...e,x:x(e.minute),y:y(e.row[metric])}));
+  const precision=Math.max(higher?2:3,Math.min(5,Math.ceil(-Math.log10(padding))));
+  const caption=qualityNames[metric]+(higher?" · dB ↑":" ↓");
+  $("checkpoints").style.setProperty("--accent","var(--"+r.source+")");
+  let svg='<svg viewBox="0 0 '+width+' '+height+'" role="group" aria-label="'+esc(names[r.source]+" "+caption+" across training checkpoints")+'">';
+  for(const tick of linearTicks(minimum-padding,maximum+padding,5)){
+    svg+='<line x1="'+left+'" x2="'+right+'" y1="'+y(tick)+'" y2="'+y(tick)+'" class="grid"/><text x="'+(left-8)+'" y="'+(y(tick)+4)+'" text-anchor="end" class="tick">'+fmt(tick,precision)+'</text>'
+  }
+  for(const m of [0,...minutes.filter(m=>m>0)]){
+    if(m!==minutes.at(-1)&&x(m)+24>x(minutes.at(-1)))continue;
+    svg+='<text x="'+x(m)+'" y="'+(bottom+15)+'" text-anchor="middle" class="tick">'+m+'</text>'
+  }
+  svg+='<text x="'+((left+right)/2)+'" y="'+(height-4)+'" text-anchor="middle" class="axis">Training minutes</text>';
+  for(const kind of ["raw","ema"]){
+    const list=points.filter(p=>p.kind===kind||p.kind==="initial"&&kind==="raw");
+    if(list.length>1)svg+='<polyline fill="none" stroke-width="2" '+(kind==="raw"?'stroke="var(--accent)"':'stroke="var(--amber)" stroke-dasharray="4 3"')+' points="'+list.map(p=>p.x+","+p.y).join(" ")+'"/>'
+  }
+  for(const {row,minute,kind,x:X,y:Y} of points){
+    const color=kind==="initial"?"var(--stock)":kind==="raw"?"var(--accent)":"var(--amber)";
+    const symbol=kind==="raw"?'<circle r="4.8"/>':'<rect x="-4" y="-4" width="8" height="8" transform="rotate('+(kind==="ema"?45:0)+')"/>';
+    const label=minute+" min · "+kind+" · "+caption+" "+fmt(row[metric],precision);
+    svg+='<g tabindex="0" role="button" data-index="'+row.index+'" class="point'+(active===row.index?' active':'')+'" aria-label="'+esc(label)+'" transform="translate('+X+' '+Y+')"><circle class="halo" r="9" fill="none" stroke="'+color+'" stroke-width="1.5"/><circle r="8" fill="transparent"/><g fill="'+color+'" stroke="white" stroke-width="1.2">'+symbol+'</g></g>'
+  }
+  container.innerHTML=svg+"<\/svg>";
+  const cell=(minute,kind)=>{
+    const row=events.find(e=>e.minute===minute&&e.kind===kind)?.row;
+    return !row?"<span>—</span>":'<button data-index="'+row.index+'" class="'+(row===best?"top-score ":"")+(kind==="ema"?"smoothed ":"")+(row.index===active?"active":"")+'" title="'+esc(row.display)+'">'+fmt(row[metric],precision)+'</button>'
+  };
+  $("checkpoint-list").innerHTML='<div><span>'+caption+'</span><span>Raw</span><span class="smoothed">EMA</span></div>'+minutes.map(minute=>'<div><span>'+(minute?minute+" min":"Start #"+events[0].row.name.slice(4))+'</span>'+cell(minute,minute?"raw":"initial")+cell(minute,"ema")+'</div>').join("");
+  const title=names[r.source]+" · "+r.sampler+" · optimized BF16 · seed "+r.seed;
+  const start=events.find(e=>e.kind==="initial"),last=events.filter(e=>e.kind==="raw").at(-1);
+  const change=start&&last?last.row[metric]-start.row[metric]:null;
+  $("checkpoint-note").textContent=title+(change==null?"":" · Change from start to "+last.minute+" min with raw weights "+(change>0?"+":"")+fmt(change,precision)+(higher?" dB":""))
+}
+$("checkpoints").ontoggle=showCheckpoints;
+$("checkpoint-run").onchange=showCheckpoints;
+$("checkpoint-metric").onchange=showCheckpoints;
+function draw(){
+  showCheckpoints();
+  showFrontier();
+  const key=$("quality").value;
+  if(!qualityNames[key]){$("quality").value="patch_fid";return draw()}
+  $("direction").textContent=key==="psnr"?"Upper left is better · log latency":optionalMetrics.includes(key)?"Lower left is better · measured subset only":"Lower left is better · log scales";
+  $("zoom").hidden=key!=="patch_fid";
+
+  const view=$("progress-by").value;
+  $("progress-note").textContent=timeline[view].note;
+  $("best-label").textContent=view==="budget"?"Best within budget":"Best Taiga so far";
+  for(const progress of [false,true]){
+    const target=progress?$("history"):$("curves");
+    target.innerHTML="";
+    for(const f of families){
+      const group=rows.filter(r=>progress?r.source===f&&!r.reference&&r.steps>0&&scopeMatches(r)&&($("effort").value==="all"||r.effort===$("effort").value):inGroup(f,r)&&Number.isFinite(r[key])&&r[key]>0);
+      const block=document.createElement("article");
+      block.className="card";block.style.setProperty("--accent","var(--"+f+")");
+      const count=progress?group.length+" results":pareto(group,key).length+" of "+group.length+" on frontier";
+      block.innerHTML='<div class="pad"><div class="top"><h3>'+names[f]+'</h3><span class="small">'+count+'</span></div><div class="plot"></div></div>';
+      if(!progress){
+        const fast=group.filter(r=>r.latency_ms<comparisonStock(f)?.latency_ms);
+        const acceptable=group.filter(r=>r.patch_fid<5);
+        block.innerHTML+='<div class="below">'+stat("Best "+(key==="patch_fid"?"patch FID":qualityNames[key]),bestQuality(group,key))+stat("Faster than stock",bestQuality(fast,key))+stat(key==="patch_fid"?"Fastest below 5":"Fastest · patch < 5",cheapest(acceptable,"latency_ms"),true)+'</div>'
+      }
+      target.append(block);chart(block.querySelector(".plot"),f,group,progress)
+      if(progress)block.insertAdjacentHTML("beforeend",efforts(f,group));
+    }
+  }
+}
+const columns=[["source","Encoder"],["display","Decoder"],["patch_fid","Patch FID"],["latency_ms","Median ms"],["p95_ms","p95 ms"],["fid","FID"],["psnr","PSNR dB"],["color_bias","Color bias"],["gradient_rms_ratio","Texture"],["workspace_mib","Temp MiB"],["weights_mib","Resident MiB"],["frontier","Frontier"]];
+function runFilter(text){
+  if(text==="references")return r=>r.reference;
+  if(!/^(?:#\d{1,4}|\d{4})(?:[–-]#?\d{1,4})?(?:\s*·\s*\d{4}(?:[–-]\d{4})?)*$/.test(text))return null;
+  const pairs=text.replaceAll("#","").split("·").map(part=>part.split(/[–-]/).map(Number));
+  return r=>!r.reference&&pairs.some(([lo,hi=lo])=>r.id>=lo&&r.id<=hi)
+}
+function filtered(){
+  let q=$("search").value.toLowerCase().trim();
+  const match=runFilter(q);
+  return rows.filter(r=>($("family").value==="all"||r.source===$("family").value)&&(match?match(r):[r.display,r.key,r.weights,r.sampler,r.effort,names[r.source]].join(" ").toLowerCase().includes(q))).sort((a,b)=>{
+    const A=a[order]??false,B=b[order]??false;
+    return direction*(typeof A==="string"?A.localeCompare(B):Number(A)-Number(B))||a.index-b.index
+  })
+}
+function table(){
+  const list=filtered();
+  $("count").textContent=list.length+" / "+rows.length;
+  $("headers").innerHTML="<tr>"+columns.map(([k,v],i)=>'<th class="'+(i<2?"left":"")+'" aria-sort="'+(order===k?direction===1?"ascending":"descending":"none")+'"><button data-sort="'+k+'">'+v+(order===k?(direction===1?" ↑":" ↓"):"")+'</button></th>').join("")+"</tr>";
+  $("body").innerHTML=list.map(r=>'<tr data-index="'+r.index+'" class="'+(active===r.index?"active":"")+'"><td class="left"><span class="tag" style="color:var(--'+r.source+')">'+(r.source==="h3"?"H3":"FLUX.2")+'</span></td><td class="left"><button class="jump">'+esc(r.display)+'</button></td><td><b>'+fmt(r.patch_fid)+'</b></td><td><b>'+ms(r.latency_ms)+'</b></td><td>'+ms(r.p95_ms)+'</td><td>'+fmt(r.fid)+'</td><td>'+fmt(r.psnr,2)+'</td><td>'+fmt(r.color_bias,2)+'</td><td>'+fmt(r.gradient_rms_ratio)+'</td><td>'+fmt(r.workspace_mib,1)+'</td><td>'+fmt(r.weights_mib,1)+'</td><td class="flow">'+(r.frontier?"Yes":"")+'</td></tr>').join("")||'<tr><td colspan="12" style="text-align:center">No matching measurements</td></tr>'
+}
+const compare=$("compare"),grid=$("compare-grid");
+const samples=data.gallery?.samples||[0,18,107,203,323,484,500,641,713,805,902,995];
+$("example").innerHTML=samples.map(id=>'<option>'+String(id).padStart(4,"0")+'</option>').join("");
+if(data.gallery){
+  $("gallery-nav").hidden=false;
+  $("gallery-nav").innerHTML='<div class="controls" style="margin:0 0 10px;align-items:center"><span class="small">Compare offline</span>'+Object.keys(data.gallery.paths).map(key=>{
+    const item=rows.find(row=>row.key===key);
+    const name=(item.source==="h3"?"H3":"FLUX.2")+" "+(item.stock?"stock":item.effort+" #"+item.id);
+    return '<button data-image="'+item.index+'" title="'+esc(item.display)+'">'+esc(name)+'</button>'
+  }).join("")+'</div>';
+  $("gallery-nav").onclick=e=>{
+    const button=e.target.closest("[data-image]");
+    if(!button)return;
+    select(Number(button.dataset.image),false);
+    compare.open=true;
+    compare.scrollIntoView({block:"center"})
+  }
+}
+function samplePath(r){
+  const image="/"+$("example").value+".png";
+  if(data.gallery){
+    const path=(r?data.gallery.paths[r.key]:"original")+image;
+    return data.gallery.images?data.gallery.images[path]:"images/"+path
+  }
+  if(!r)return "../../../data/benchmarks/axis_v1_1k_taiga/ground_truth"+image;
+  const folder=r.reference?"../../benchmarks/axis_v1_1k_taiga/reference_"+r.name:"../../research/ar12_taiga/"+r.name+"/benchmark";
+  return folder+(r.variant?"/"+r.variant:"")+image
+}
+function compareImages(){
+  if(compare.hidden||!compare.open||!rows[active])return;
+  const other=rows[+$("other").value],model=rows[active],note=$("compare-note");
+  const gain=Number($("difference").value);
+  grid.style.setProperty("--amplify",String(gain||1));
+  note.textContent="Move across any panel to pan all three. "+(gain?"The two right panels show the absolute RGB difference from the original, amplified "+gain+"×. Black means a match. Use actual pixels or higher to see fine detail.":"Each panel uses the saved 1024 × 1024 PNG.");
+  grid.innerHTML="";
+  for(const r of [null,other,model]){
+    const title=r?r.display+(gain?" · error ×"+gain:""):"Original";
+    const cell=document.createElement("figure");
+    cell.innerHTML='<figcaption title="'+esc(title)+'">'+esc(title)+'</figcaption><div class="viewbox"><img alt="'+esc(title)+'" draggable="false"></div>';
+    const img=cell.querySelector("img");
+    img.onerror=()=>{if(cell.isConnected)note.textContent="This comparison requires the saved benchmark PNGs. Open the viewer from the repository root."};
+    if(gain&&r){
+      const target=img.cloneNode();
+      target.alt="";
+      target.src=samplePath(null);
+      img.parentElement.classList.add("error");
+      img.before(target)
+    }
+    img.src=samplePath(r);
+    grid.append(cell)
+  }
+}
+function resizeImages(){
+  const scale=$("scale").value;
+  grid.style.setProperty("--size",scale==="fit"?"100%":1024*Number(scale)+"px");
+  grid.style.imageRendering=Number(scale)>=1?"pixelated":"auto"
+}
+function positionImages(e){
+  const cell=e.target.closest(".viewbox");
+  if(!cell)return;
+  const box=cell.getBoundingClientRect();
+  grid.style.setProperty("--px",((e.clientX-box.x)/box.width)*100+"%");
+  grid.style.setProperty("--py",((e.clientY-box.y)/box.height)*100+"%")
+}
+grid.onpointermove=grid.onpointerdown=positionImages;
+compare.ontoggle=compareImages;$("example").onchange=$("other").onchange=$("difference").onchange=compareImages;
+$("scale").onchange=resizeImages;resizeImages();
+function trainingInfo(row){
+  const panel=$("training"),stage=row?.steps?data.training[row.name]:null;
+  panel.hidden=!stage;
+  if(!stage)return;
+  const path=lineage(row),options=stage.options;
+  const number=n=>Number(n).toLocaleString("en-US");
+  const sampleNames={photos:"4KLSDB crops","4klsdb":"4KLSDB mix",relaion:"ReLAION",danbooru:"Danbooru",prism:"Prism"};
+  const base=name=>rows.find(x=>x.key===name);
+  const link=name=>base(name)?'<button data-index="'+base(name).index+'" title="'+esc(base(name).display)+'">#'+esc(base(name).name.slice(4))+'</button>':esc(name);
+  const total=fmt(row.path_seconds/60,1)+" GPU min";
+  const card=(title,content)=>'<div><b>'+esc(title)+'</b>'+content+'</div>';
+  const line=text=>'<span>'+esc(text)+'</span>';
+  const {teachers,seconds}=requirements(row);
+  const contribution=teachers.length?'<div class="path">Teacher '+teachers.map(link).join(" ")+'</div>'+line(fmt(seconds/60,1)+" GPU min with teacher training"):"";
+  const pathCard=card("Weight history",'<div class="path">'+path.map(link).join(" → ")+'</div>'+line(total+" across "+path.length+(path.length===1?" stage":" stages"))+line(fmt((row.training_seconds??stage.seconds)/60,1)+" min in this stage · "+fmt(stage.peak_gib,1)+" GiB peak")+contribution);
+  const parentKey=stage.parent!=null?runName(stage.parent):null;
+  const variant=(row.variant||"").split("/").at(-1).replace(/^ema_/,"");
+  const matching=parentKey&&variant?base(parentKey+"/"+variant):null;
+  const optimized=parentKey&&row.optimized?base(parentKey+"/bfloat16_optimized_graph"):null;
+  const compared=parentKey?matching||optimized||base(parentKey):rows.find(x=>x.name===row.name&&x.variant==="initial"&&x.key!==row.key);
+  const delta=(n,d=2)=>(n>0?"+":"")+fmt(n,d);
+  const comparison=compared?card(parentKey?"Change vs parent":"Change vs initialization",link(compared.key)+line(compared.variant?variantTag(compared):"Eager execution")+line(delta(100*(row.patch_fid/compared.patch_fid-1),1)+"% patch FID")+line(delta(row.latency_ms-compared.latency_ms)+" ms · "+delta(row.psnr-compared.psnr)+" dB")):"";
+  const n=Object.values(stage.geometries).filter(x=>x>0).length;
+  const source=Object.entries(stage.sources).sort((a,b)=>b[1]-a[1]).map(([name,count])=>line((sampleNames[name]||name)+" · "+number(count))).join("");
+  const multiple=Object.keys(stage.sources).length>1;
+  const share=options.mix?.photos??(multiple?0.35:1);
+  const exposure=multiple&&stage.sources.photos&&stage.pixels?line("Base photos · "+fmt(share*100,1)+"% of draws planned")+line(fmt(100*stage.sources.photos/stage.samples,1)+"% of samples · "+fmt(100*stage.sources.photos*stage.crop**2/stage.pixels,1)+"% of pixels measured"):"";
+  const area=stage.pixels?line(fmt(stage.pixels/1e9,2)+" billion supervised pixels"):"";
+  const scope=stage.training?" samples so far":row.variant?.includes("minute_")?" samples in full run":" samples";
+  const dataset=card(number(stage.samples)+scope,source+line(n>1?n+" training shapes":stage.batch+" × "+stage.crop+"² crops")+area+exposure);
+  const schedule=card("Training settings",line(stage.architecture+" · "+stage.trainer)+line("Peak LR "+stage.rate.toExponential()+" · "+number(stage.warmup)+" warmup steps")+line("Training seed "+stage.seed)+(options.adversarial?line("Adversarial weight "+options.adversarial):"")+(options.jitter?line("Shift span "+options.jitter+" px"):""));
+  const objective=[
+    ...(stage.trainer==="latent_v1"?["Latent velocity"]:["Pixel L1 · "+(options.pixel??1),"VGG perceptual · "+stage.perceptual,"Gram · "+stage.gram+" × perceptual"]),
+    options.margin?"Training border · "+options.margin+" px":"",
+    options.gradient_calls?"Backpropagate through last "+options.gradient_calls+" call"+(options.gradient_calls===1?"":"s"):"",
+    options.dino?"DINOv2 cosine · "+options.dino:"",
+    options.distribution?((options.representation==="dino"?"DINOv2":"VGG")+" moments · "+options.distribution):"",options.token_ratio?"DINOv2 critic ratio · "+options.token_ratio:"",options.ranking?"Paired token ranking · "+options.ranking:"",options.distribution?"Moment decay · "+(options.moment_decay??0.97):"",options.distribution?"Channels per covariance · "+(options.group_width??64):"",options.phase?"Phase penalty · "+options.phase+" × perceptual · "+(options.image_phase?"per image":"per batch"):"",options.rgb_spread?"RGB spread · "+options.rgb_spread:"",options.teacher!=null?"Teacher #"+String(options.teacher).padStart(4,"0"):"",options.teacher_fraction?"Teacher share · "+options.teacher_fraction:"",options.teacher_edges?"Teacher edge weight · "+options.teacher_edges:"",options.donor?"Donor · "+(names[options.donor]||options.donor)+(options.donor_run!=null?" #"+String(options.donor_run).padStart(4,"0"):""):"",options.fit_count?"Input fit · "+number(options.fit_count)+" pairs":"",options.match_features?"Frame gain and bias fit":"",options.calibration?"Calibration · "+number(options.calibration)+" pairs":"",options.refit?"Refit · "+number(options.refit)+" pairs":"",options.collapse?"Head fit · "+number(options.collapse)+" pairs":""].filter(Boolean);
+  const network=Object.entries(stage.network).map(([key,value])=>line(key.replaceAll("_"," ")+" · "+value)).join("")+
+    (options.keep_blocks?.length?line("Original layers (zero-based) · "+options.keep_blocks.join(", ")):"")+
+    (options.block_gains?.length?line("Refitted gains · "+(2*options.block_gains.length)+" scalars in the starting weights"):"");
+  const portable=stage.portable?line("To reuse this stage on a new encoder, add --recipe-run "+String(row.id).padStart(4,"0")+" to adapt.py with your own initialization and data manifest."):"";
+  const commands=card("Training steps",'<small>Print the commands from the repository root</small><code>python -I scripts/analysis/ar12_taiga/training_path.py --runs '+row.id+'</code>'+portable);
+  $("training-grid").innerHTML=pathCard+comparison+dataset+schedule+(objective.length?card("Supervision",objective.map(line).join("")):"")+(network?card("Decoder options",network):"")+commands
+}
+function referenceInfo(row){
+  if(!row.reference)return "";
+  return (data.sources[row.name]||[]).map(source=>{
+    const label=source.url?'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.name)+' ↗</a>':esc(source.name);
+    return '<div class="origin"><b>'+label+'</b><small>'+esc(source.revision)+'</small></div>'
+  }).join("")
+}
+function neighbors(origin,index){
+  const box=$("nearby"),list=$("point-list");
+  if(origin===list)return;
+  box.hidden=!(origin?.nearby?.length>1);
+  if(box.hidden)return;
+  $("point-count").textContent=origin.nearby.length+" nearby measurements";
+  list.replaceChildren(...origin.nearby.map(r=>{
+    const label=qualityText(r,origin.metric)+(origin.metric==="psnr"?"":" "+qualityNames[origin.metric]);
+    return new Option(label+" · "+ms(r.latency_ms)+" ms · "+r.display,r.index,false,r.index===index)
+  }))
+}
+$("point-list").onchange=e=>select(+e.target.value,false,e.target);
+for(const [id,change] of [["point-previous",-1],["point-next",1]]){
+  $(id).onclick=()=>{
+    const list=$("point-list");
+    if(list.length<2)return;
+    list.selectedIndex=(list.selectedIndex+change+list.length)%list.length;
+    select(+list.value,false,list)
+  }
+}
+function select(index,scroll,origin){
+  neighbors(origin,index);
+  active=index;
+  const r=rows[index],detail=$("detail");
+  trainingInfo(r);
+  if($("paired-group").value==="selected")showPairs(true);
+  document.querySelectorAll("[data-index]").forEach(el=>el.classList.toggle("active",Number(el.dataset.index)===index));
+  compare.hidden=!r||(data.gallery?!data.gallery.paths[r.key]:!location.pathname.includes("/outputs/analysis/ar12_taiga/"));
+  if(!r){detail.innerHTML="";return}
+  if(!compare.hidden){
+    const previous=rows[+$("other").value];
+    const options=rows.filter(row=>row.source===r.source&&row.index!==index&&(!data.gallery||data.gallery.paths[row.key]));
+    options.sort((a,b)=>Number(b.stock)-Number(a.stock)||Number(a.stock&&a.graph||false)-Number(b.stock&&b.graph||false)||a.patch_fid-b.patch_fid);
+    $("other").innerHTML=options.map(row=>'<option value="'+row.index+'">'+esc(row.display)+'</option>').join("");
+    if(compare.open&&options.includes(previous))$("other").value=previous.index;
+    compareImages()
+  }
+  detail.style.setProperty("--accent","var(--"+r.source+")");
+  const bits=[[r.display,names[r.source]+" · "+r.key],[fmt(r.patch_fid)+" patch FID",ms(r.latency_ms)+" ms · "+fmt(r.psnr,2)+" dB"],[r.weights,r.sampler+(r.noise!=null?" · noise "+r.noise:"")],[fmt(stock(r.source).latency_ms/r.latency_ms,2)+"× speed vs stock",fmt(r.workspace_mib,1)+" MiB temporary · "+fmt(r.weights_mib,1)+" MiB resident"]];
+  const runInfo=[];
+  if(data.gallery&&compare.hidden)runInfo.push("Offline images are available for stock and the included Taiga models");
+  if(r.parameters)runInfo.push(fmt(r.parameters/1e6,2)+"M parameters");
+  if(r.steps)runInfo.push(r.steps.toLocaleString("en-US")+" updates");
+  if(r.training_seconds)runInfo.push(fmt(r.training_seconds/60,1)+" min this run");
+  if(r.optimized)runInfo.push("Optimized CUDA graph");
+  if(r.float8)runInfo.push("FP8 predictor projections · scales fitted on "+r.projection_calibration.count+" training images · BF16 elsewhere");
+  if(r.graph)runInfo.push("Graph pool "+fmt(r.graph_pool_mib,1)+" MiB");
+  const pkg=packageFor(r);
+  if(pkg)bits.push([pkg.filename,fmt(pkg.bytes/1048576,1)+" MiB · SHA-256 "+pkg.sha256]);
+  if(runInfo.length)bits.push([r.effort?r.effort[0].toUpperCase()+r.effort.slice(1)+" effort":"Decoder",runInfo.join(" · ")]);
+  if(r.patch_fid_image_se!=null)bits.push(["Image sampling · ± "+fmt(r.patch_fid_image_se,4)+" patch FID","± "+fmt(r.psnr_image_se,3)+" dB · 1 local SE, fixed weights and seed"]);
+  if(r.alex_lpips!=null)bits.push(["AlexNet LPIPS · "+fmt(r.alex_lpips,4),"Color error · "+fmt(r.color_shift_32,3)+" CIEDE2000 on 32 px blocks"]);
+  if(r.phase_rms_levels!=null)bits.push(["Periodic bias · "+fmt(r.phase_rms_levels)+" levels","Boundary ratio · "+fmt(r.boundary_ratio_16)+" at 16 px · "+fmt(r.boundary_ratio_64)+" at 64 px"]);
+  if(r.flat_rms_levels!=null)bits.push(["Flat regions · "+fmt(r.flat_rms_levels)+" levels","High-frequency RMS · "+fmt(r.flat_truth_rms_levels)+" in the originals"]);
+  detail.innerHTML=bits.map(([v,t])=>'<div><b>'+esc(v)+'</b><small>'+esc(t)+'</small></div>').join("")+referenceInfo(r)+'<button id="close">Close</button>';
+  $("close").onclick=()=>select(-1,false);
+  const pairs=selectedPairs(r);
+  if(pairs.length){
+    const jump=document.createElement("button");
+    jump.id="view-pairs";
+    jump.textContent=pairs.length+" paired "+(pairs.length===1?"check":"checks")+" ↓";
+    jump.onclick=()=>{
+      $("checks").open=true;
+      $("paired-set").value=pairs[0].dataset;
+      const metric=$("quality").value;
+      $("paired-metric").value=optionalMetrics.includes(metric)&&pairs.some(p=>p.strata?.[0]?.fidelity?.[metric])?metric:"patch_fid";
+      showPairs(true,"selected");
+      $("checks").scrollIntoView({block:"start"});
+      $("paired-group").focus({preventScroll:true})
+    };
+    detail.insertBefore(jump,$("close"))
+  }
+  if(scroll)($("nearby").hidden?detail:$("nearby")).scrollIntoView({block:"center"})
+}
+function tip(target,x,y){
+  const r=rows[+target.dataset.index],t=$("tip");
+  t.innerHTML='<b>'+esc(r.display)+'</b><small>'+names[r.source]+" · "+esc(r.sampler)+'</small>'+fmt(r.patch_fid)+" patch FID · "+ms(r.latency_ms)+' ms<small>'+fmt(r.psnr,2)+" dB · "+fmt(r.fid)+" whole FID</small>";
+  if(r.alex_lpips!=null)t.innerHTML+='<small>LPIPS '+fmt(r.alex_lpips,4)+' · ΔE00 '+fmt(r.color_shift_32)+'</small>';
+  if(r.steps&&Number.isFinite(r.elapsed_hours)){
+    t.innerHTML+='<small>'+fmt(r.elapsed_hours,2)+" h elapsed · "+fmt(r.total_training_seconds/60,1)+" GPU min</small>"
+  }
+  if(target.nearby?.length>1)t.innerHTML+="<small>Choose from "+target.nearby.length+" nearby measurements</small>";
+  t.style.display="block";t.style.left=Math.max(5,Math.min(innerWidth-t.offsetWidth-6,x+12))+"px";t.style.top=(y+t.offsetHeight+18>innerHeight?Math.max(3,y-t.offsetHeight-15):y+12)+"px"
+}
+document.addEventListener("pointermove",e=>{const el=e.target.closest(".point");if(el)tip(el,e.clientX,e.clientY);else $("tip").style.display="none"});
+document.addEventListener("focusin",e=>{const el=e.target.closest(".point");if(el){const rect=el.getBoundingClientRect();tip(el,rect.x,rect.y)}else $("tip").style.display="none"});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("tip").style.display="none";select(-1,false)}if(["Enter"," "].includes(e.key)&&e.target.matches(".point")){e.preventDefault();select(+e.target.dataset.index,true,e.target)}});
+document.addEventListener("click",e=>{
+  $("tip").style.display="none";
+  const item=e.target.closest("[data-index]"),sort=e.target.closest("[data-sort]");
+  if(sort){const k=sort.dataset.sort;direction=k===order?-direction:["psnr","frontier"].includes(k)?-1:1;order=k;table()}
+  if(item?.closest("#routes"))$("training").open=true;
+  if(item)select(+item.dataset.index,item.tagName!=="TR"||$("detail").getBoundingClientRect().bottom<0,item)
+});
+$("search").oninput=table;$("family").onchange=table;
+for(const id of ["pareto","zoom"])$(id).onclick=()=>{$(id).setAttribute("aria-pressed",String(!pressed(id)));resetViews("latency")};
+for(const id of ["scope","quality"])$(id).onchange=()=>resetViews("latency");
+for(const id of ["effort","progress-by"])$(id).onchange=()=>resetViews("progress");
+$("runscope").onchange=()=>resetViews();
+$("csv").onclick=()=>{
+  const keys=[...new Set([...columns.map(c=>c[0]),"key","weights","sampler","noise","effort","finished","elapsed_hours","seed","hff","count","dataset","gpu","torch","seconds","rgb_mae","patch_fid_image_se","psnr_image_se","alex_lpips","color_shift_32","parameters","training_seconds","path_seconds","total_training_seconds","steps","samples","parent","initial","architecture","trainer","peak_train_gib","precision","graph","optimized","fused","fused_context","fused_rgb","graph_pool_mib","phase_rms_levels","boundary_ratio_16","boundary_ratio_64","flat_rms_levels","flat_truth_rms_levels","variant"])];
+  const quote=x=>'"'+String(x??"").replaceAll('"','""')+'"';
+  const text=[keys.join(","),...filtered().map(r=>keys.map(k=>quote(r[k])).join(","))].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download="taiga-axis.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+if(data.borders)$("borders").hidden=false;
+if(data.tile_crops)$("tile-crops").hidden=false;
+if(data.spots){
+  $("spots").href=data.spots+".html";
+  $("spots").textContent="Photo details · 1 and 4 MP"+(data.spots.endsWith("preview")?" · interim weights":"")+" ↗";
+  $("spots").hidden=false;
+}
+if(data.samples){
+  const counts=data.samples.counts;
+  const caption=[counts.flux?"Klein "+counts.flux:null,counts.h3?"H3 "+counts.h3:null].filter(Boolean);
+  $("samples").textContent="Inspect generated samples · "+caption.join(" · ")+(data.samples.stage==="preview"?" · interim weights":"")+" ↗";
+  $("samples").hidden=false
+}
+$("stamp").textContent=data.updated;$("updated").textContent="Snapshot · "+data.updated;
+function showSavedStages(){
+  const stages=data.savedStages||[];
+  if(!stages.length)return;
+  $("saved-stages").hidden=false;
+  const finished=stages.filter(t=>t.stage==="Scored").length;
+  $("stage-summary").textContent="Training checkpoints · "+finished+" of "+stages.length+" scored";
+  $("stage-columns").innerHTML=families.map(f=>{
+    const items=stages.filter(t=>t.source===f).map(t=>{
+      const width=Math.min(100,t.saved/t.seconds*100);
+      const budget=Math.round(t.seconds/60);
+      const meta=t.steps?fmt(t.steps/1000,1)+"k updates · "+fmt(t.pixels/1e9,1)+" Gpx":"";
+      const timing=(t.saved?Math.round(t.saved/60)+" / ":"")+budget+" min";
+      return '<div class="staged"><span><b>#'+esc(t.name.slice(4))+'</b> '+esc(t.label)+'</span><span>'+esc(t.stage)+'</span><div class="stage-duration" aria-hidden="true"><i style="width:'+width+'%"></i></div><small>'+timing+'</small>'+(meta?'<small style="text-align:left">'+meta+'</small>':'')+'</div>';
+    }).join("");
+    return '<div style="--accent:var(--'+f+')"><h3>'+esc(names[f])+'</h3>'+items+'</div>';
+  }).join("");
+}
+showSavedStages();
+$("phase").textContent=data.phase;$("summary").textContent=data.summary;$("total").textContent=rows.length+" evaluations";
+function showIssues(){
+  const choice=$("question-filter").value;
+  const pending=data.questions.filter(q=>q[0]!=="answered");
+  const answered=data.questions.filter(q=>q[0]==="answered");
+  const visible=choice==="all"?[...pending,...answered]:choice==="pending"?pending:answered;
+  $("question-count").textContent=pending.length+" open · "+answered.length+" answered";
+  $("issues").innerHTML=visible.map(([state,title,body])=>'<div class="question"><span class="tag '+esc(state)+'">'+esc(state)+'</span><strong>'+esc(title)+'</strong><p>'+esc(body)+'</p></div>').join("")||'<p class="small">No questions in this category.</p>'
+}
+$("question-filter").onchange=showIssues;
+const refs=rows.filter(r=>r.reference);
+const referenceCount=new Set(refs.map(r=>r.name)).size;
+const trials=[["00","References",referenceCount+" routes · "+refs.length+" evaluations","Reconstruct native clean means with the released decoders and Steppe translator routes."],...data.experiments];
+$("runCount").textContent=new Set(rows.filter(r=>!r.reference&&r.steps>0).map(r=>r.id)).size+" Taiga runs scored";
+function showExperiments(){
+  const filter=$("trial-filter").value;
+  const query=$("trial-search").value.trim().toLowerCase();
+  let visible=trials.filter(row=>{
+    const state=row[1].toLowerCase();
+    return (filter==="all"||filter==="recent"||state===filter||filter==="pending"&&["training","testing","queued"].includes(state)||filter==="scored"&&state==="references")&&row.join(" ").toLowerCase().includes(query)
+  }).reverse();
+  if(filter==="recent"&&!query)visible=visible.slice(0,8);
+  $("trials").innerHTML=visible.map(([id,status,title,details])=>{
+    const value=id==="00"||id==="References"?"references":id;
+    const predicate=runFilter(value);
+    const link=predicate&&rows.some(predicate)?'<button type="button" class="run-link" data-filter="'+esc(value)+'" title="View measurements" aria-label="View measurements for '+esc(value)+'">'+esc(value==="references"?"References":id)+'</button>':'<b>'+esc(id)+'</b>';
+    return '<div class="trial">'+link+'<span class="tag '+esc(status.toLowerCase())+'">'+esc(status)+'</span><p><strong>'+esc(title)+'</strong> '+esc(details)+'</p></div>'
+  }).join("");
+  $("trial-more").hidden=visible.length===trials.length;
+  $("trial-count").textContent=visible.length+" of "+trials.length+" entries · newest first"+(visible.length?" · Select a run number to see its scores.":"")
+}
+$("trials").onclick=event=>{
+  const button=event.target.closest("[data-filter]");
+  if(!button)return;
+  $("search").value=button.dataset.filter;
+  $("family").value="all";
+  select(-1,false);
+  table();
+  $("results").scrollIntoView({block:"start"})
+};
+$("trial-search").oninput=showExperiments;
+$("trial-filter").onchange=showExperiments;
+$("trial-more").onclick=()=>{$("trial-filter").value="all";$("trial-search").value="";showExperiments()};
+let timer;window.addEventListener("resize",()=>{clearTimeout(timer);timer=setTimeout(draw,100)});
+
+function pairGroup(item){
+  const a=item.baseline,b=item.candidate;
+  if(a.seed!==b.seed&&!item.first.includes("_stock_"))return "noise";
+  if(b.sha256&&b.run)return "packages";
+  if(b.name.includes("_calls")||a.name.includes("_calls"))return "schedule";
+  if(b.optimized)return a.name.split("_").slice(0,2).join("_")===b.trial?"kernels":"optimized";
+  return item.first.includes("_stock_")?"stock":"matched"
+}
+const setLabel=key=>key==="axis_v1_1k_taiga"?"Axis v1 1k":"Reserved 4KLSDB 1k";
+const groupLabel={selected:"Selected result",allStock:"All vs stock",schedule:"Sampler settings",stock:"Trials vs stock",matched:"Matched trials",optimized:"Optimized trials",kernels:"Inference changes",packages:"Exported packages",noise:"Repeated noise seeds"};
+function replayName(replay){
+  const tag=replay.name.split("_");
+  if(tag[0]==="run"&&tag.includes("minute"))return "#"+tag[1]+" · "+Number(tag[3])+" min"+(tag.includes("ema")?" EMA":"");
+  const sampler=tag.find(value=>value.startsWith("calls"));
+  if(tag[0]==="run"&&sampler){
+    const parameter=(field,notation)=>{
+      const entry=tag.find(x=>x.startsWith(field));
+      return entry?" "+notation+Number(entry.slice(field.length)).toFixed(2):""
+    };
+    return "#"+tag[1]+" · "+sampler.slice(5)+"×"+parameter("shift","s")+parameter("correction","c")+(replay.float8?" · FP8":"")
+  }
+  if(tag[0]==="run"&&tag.some(x=>x.startsWith("noise")))return "#"+tag[1]+" · "+tag.find(x=>x.startsWith("noise")).replace("noise","σ ");
+  if(tag[0]==="run")return "#"+tag[1]+(tag[2]==="model"?"":" "+tag[2])+(replay.float8?" · FP8":replay.fused_rgb?" · RGB":replay.fused_context?" · context":replay.optimized?" · opt":replay.graph?" · graph":"");
+  if(replay.run)return "#"+replay.run.slice(4)+" "+replay.effort+(replay.float8?" · FP8":replay.fused_rgb?" · RGB":replay.fused_context?" · context":replay.optimized?" · optimized":replay.graph?" · graph":"");
+  if(tag[1]==="stock")return "stock";
+  return replay.label||replay.name
+}
+function textureReport(groups,signed){
+  const labels=["All","1 · Low","2","3","4","5 · High"];
+  const row=g=>'<div class="band"><div>'+labels[g.group]+'<small>'+fmt(g.reference_gradient,2)+' levels</small></div>'+
+    '<div>'+signed(g.delta_db,2)+'<small>'+fmt(100*g.psnr_win,1)+'% wins</small></div>'+
+    '<div>'+fmt(g.texture_ratio,3)+'</div><div>'+signed(g.mae_delta,2)+'</div>'+
+    '<div>'+fmt(g.patch_distance_ratio,3)+'<small>'+fmt(100*g.distance_win,1)+'% wins</small></div></div>';
+  const header='<div class="band"><div>Edges</div><div>Δ dB</div><div>Edge ratio</div><div>Δ MAE</div><div>Patch dist.</div></div>';
+  const ordered=[...groups.slice(1),groups[0]];
+  const grid='<div>'+header+ordered.map(row).join("")+'</div>';
+  if(!groups.every(g=>g.fidelity))return grid;
+  const metric=(m,d)=>'<span>'+fmt(m.candidate,d)+'<small>vs '+fmt(m.baseline,d)+'</small><small>'+signed(m.delta,d)+' ± '+fmt(m.se,d)+'</small><small>'+fmt(100*m.improved,1)+'% wins</small></span>';
+  const distances=g=>'<div><span>'+labels[g.group]+'</span>'+metric(g.fidelity.alex_lpips,4)+metric(g.fidelity.color_shift_32,3)+'</div>';
+  return grid+'<section class="distances"><b>Match to the original</b><p>Lower is better for both distances. Compare full-image AlexNet LPIPS and CIEDE2000 color error on 32 × 32 block averages. Each change uses one paired standard error.</p><div><span>Edges</span><span>LPIPS</span><span>Color error</span></div>'+ordered.map(distances).join("")+'</section>'
+}
+$("paired-grid").onclick=e=>{
+  const button=e.target.closest("button.pair");
+  if(!button)return;
+  const detail=$(button.getAttribute("aria-controls"));
+  detail.hidden=!detail.hidden;
+  button.setAttribute("aria-expanded",String(!detail.hidden))
+};
+const signed=(x,d)=>(x>0?"+":"")+fmt(x,d);
+function selectedPairs(row){
+  if(!row)return [];
+  const name=row.paired_name||(["h3_stock","flux_stock"].includes(row.key)?row.key+"_917":null);
+  return name?(data.checks||[]).filter(p=>p.dataset===row.dataset&&(p.first===name||p.second===name)):[]
+}
+function showPairs(reset=false,requested=""){
+  const set=$("paired-set"),group=$("paired-group");
+  const options=(list,label)=>list.map(key=>'<option value="'+esc(key)+'">'+esc(label(key))+'</option>').join("");
+  const checks=data.checks||[];
+  $("checks").hidden=!checks.length;
+  if(!checks.length)return;
+  $("pairs-total").textContent="Paired checks · "+checks.length+" comparisons on 1,000 images each";
+  if(!set.options.length)set.innerHTML=options([...new Set(checks.map(x=>x.dataset))],setLabel);
+  const metric=$("paired-metric").value;
+  const scaled=metric==="alex_lpips",factor=scaled?1000:1;
+  const distance=metric!=="patch_fid";
+  const field=scaled?"LPIPS × 1k":distance?"ΔE00":"patch FID";
+  const digits=scaled?2:distance?4:3;
+  const all=checks.filter(item=>item.dataset===set.value);
+  const available=all.filter(item=>!distance||item.strata?.[0]?.fidelity?.[metric]);
+  const matches=selectedPairs(rows[active]);
+  const belongs=(x,key)=>key==="selected"?matches.includes(x):key==="allStock"?x.first.endsWith("_stock_917"):pairGroup(x)===key;
+  const previous=requested||group.value;
+  const choices=["packages","stock","matched","schedule","optimized","kernels","noise","allStock","selected"].filter(key=>available.some(x=>belongs(x,key)));
+  if(reset||choices.map(String).join()!==Array.from(group.options,x=>x.value).join()){
+    group.innerHTML=options(choices,key=>groupLabel[key]);
+  }
+  if(choices.includes(previous))group.value=previous;
+  group.disabled=!choices.length;
+  const points=available.filter(item=>belongs(item,group.value));
+  $("paired-count").textContent=points.length?points.length+" of "+all.length+" comparisons"+(group.value==="selected"?" · "+rows[active].key:""):"No pairs have both measurements on this set.";
+  const summary=item=>{
+    const detail=item.strata?.[0]?.fidelity?.[metric];
+    return detail?{item,x:detail.delta*factor,se:detail.se*factor,baseline:detail.baseline*factor,candidate:detail.candidate*factor}:
+      {item,x:item.patch_fid_difference,se:item.patch_fid_local_se,baseline:item.baseline.patch_fid,candidate:item.candidate.patch_fid}
+  };
+  $("paired-grid").innerHTML=families.map(f=>{
+    const group=points.filter(item=>item.source===f).map(summary).sort((a,b)=>a.x-b.x);
+    if(!group.length)return "";
+    const lo=Math.min(0,...group.map(p=>p.x-2*p.se));
+    const hi=Math.max(0,...group.map(p=>p.x+2*p.se));
+    const at=x=>fmt(4+92*(x-lo)/(hi-lo||1),3)+"%";
+    const header='<div class="pair caption"><div>Candidate</div><div>Δ '+field+'</div><div>Δ ± 1 SE</div><div>Δ dB · wins</div></div>';
+    const view=group.map(point=>{
+      const {item,x,se}=point;
+      const style="--zero:"+at(0)+";--start:"+at(x-2*se)+";--width:"+fmt(368*se/(hi-lo||1),3)+"%;--dot:"+at(x);
+      const candidate=item.candidate;
+      const seeds=candidate.seed===item.baseline.seed?" · seed "+candidate.seed:" · seeds "+item.baseline.seed+" → "+candidate.seed;
+      const label='<div><b>'+esc(replayName(candidate))+'</b><span>vs '+esc(replayName(item.baseline))+esc(seeds)+'</span></div>';
+      const bar='<div class="track" style="'+style+'"><i></i></div>';
+      const tooltip=esc(candidate.weights+" · "+candidate.sampler+(candidate.noise!=null?" · noise "+candidate.noise:"")+" · seed "+candidate.seed);
+      const score='<div><b>'+signed(x,digits)+' <span style="display:inline">± '+fmt(se,digits)+'</span></b><span>'+fmt(point.candidate,digits)+' vs '+fmt(point.baseline,digits)+'</span></div>';
+      const psnr='<div><b>'+signed(item.psnr_difference,2)+'</b><span>'+fmt(100*item.psnr_improved_fraction,1)+'% wins</span></div>';
+      if(!item.strata)return '<div class="pair" title="'+tooltip+'">'+label+bar+score+psnr+'</div>';
+      const id="bands-"+checks.indexOf(item);
+      return '<button type="button" class="pair" aria-expanded="false" aria-controls="'+id+'" title="'+tooltip+'">'+label+bar+score+psnr+'</button><div class="texture-table" id="'+id+'" hidden>'+textureReport(item.strata,signed)+'</div>' 
+    }).join("");
+    return '<div style="--accent:var(--'+f+')"><h3>'+esc(names[f])+'</h3>'+header+view+'</div>'
+  }).join("")
+}
+$("paired-set").onchange=()=>showPairs(true);
+$("paired-group").onchange=()=>showPairs();
+$("paired-metric").onchange=()=>showPairs(true);
+showPairs();
+
+function showEffects(){
+  const studies=Object.values(data.effects||{}).flat().reverse();
+  $("effects").hidden=!studies.length;
+  if(!studies.length)return;
+  const metric=$("effect-metric").value,positive=metric==="psnr";
+  const percentage=metric==="relative",digits=percentage?2:positive?3:4;
+  const diff=percentage?"Ratio gap":"FLUX.2 − H3";
+  const suffix=percentage?"%":positive?" dB":"";
+  const improves=p=>positive?p.change>0:p.change<0;
+  const sample=(point,gap=false)=>{
+    const color=gap||Math.abs(point.change)<=2*point.se?"":improves(point)?"favorable":"unfavorable";
+    return '<strong class="'+color+'">'+(point.change>0?"+":"")+fmt(point.change,digits)+suffix+'</strong><small>± '+fmt(point.se,digits)+'</small>'
+  };
+  let included=0,total=0;
+  let content='<div class="effect-row small"><div>Training change</div><div>H3</div><div>FLUX.2</div><div>'+diff+'</div></div>';
+  for(const study of studies){
+    const mode=study.eager?"Eager":"Optimized graph",key=study.eager?"":"/bfloat16_optimized_graph";
+    const buttons=offset=>study.arms.map((id,index)=>{
+      const time=study.minutes?.[index]||0,checkpoint=time?"/minute_"+String(time).padStart(4,"0"):"";
+      const label=String(id+offset).padStart(4,"0")+(time?"@"+time+"m":""),row=rows.find(r=>r.key===runName(id+offset)+checkpoint+key);
+      if(!row)return label;
+      return '<button type="button" title="'+esc(row.display)+'" class="'+(row.index===active?"active":"")+'" data-index="'+row.index+'">'+label+'</button>'
+    }).join(" ");
+    Object.values(study.results).forEach((entry,i)=>{
+      total++;
+      if($("effect-both").checked&&(!families.every(f=>improves(entry[f][metric]))||i===2))return;
+      included++;
+      const value=f=>'<div style="--accent:var(--'+f+')">'+sample(entry[f][metric])+'<div>'+buttons(f==="h3"?0:1)+'</div></div>';
+      const detail=study.arms.length===4?" · "+(i===2?"interaction":"averaged"):"";
+      content+='<div class="effect-row"><div><strong>'+esc(study.labels[i])+'</strong><small>'+mode+detail+'</small></div>'+families.map(value).join("")+'<div>'+sample(entry.flux_minus_h3[metric],true)+'</div></div>'
+    })
+  }
+  $("effect-count").textContent=included+" of "+total+" comparisons";
+  $("effect-grid").innerHTML=content+(included?"":'<p class="small">No matched changes meet the current filter.</p>');
+  $("effect-caption").textContent=(positive?"Higher PSNR is favorable. ":"Lower patch FID is favorable. ")+(percentage?"Ratio gap compares the FLUX.2 factor of change with the H3 factor. Zero means identical proportional effects. Averaged factors use a geometric mean.":"The last column compares changes in the original units. Zero means equal changes.")+" The filter excludes interactions.";
+}
+$("effect-metric").onchange=showEffects;
+$("effect-both").onchange=showEffects;
+showEffects();
+
+function measuredWeights(name,digest,optimized){
+  const current=digest&&(data.packages||[]).find(p=>p.run===name&&p.sha256===digest);
+  const key=current?data.selections?.[current.source]?.[current.effort]:null;
+  return rows.find(r=>r.key===key)||(optimized&&rows.find(r=>r.key===name+"/bfloat16_optimized_graph"))||rows.find(r=>r.key===name)
+}
+function showTiles(){
+  $("tile-host").hidden=!data.host?.length;
+  const host=$("tile-size").value==="host"&&data.host?.length;
+  const tiles=host?data.host:(data.tiling||[]);
+  $("tiles").hidden=!tiles.length&&!data.host?.length;
+  if($("tiles").hidden)return;
+  const large=$("tile-size").value==="8",effort=$("tile-effort").value;
+  const workspace=$("tile-memory").value==="workspace";
+  const models=$("tile-models").value;
+  const latest=(data.packages||[]).length===6;
+  $("tile-models").hidden=!latest;
+  const available=tiles.map(item=>{
+    const trial=measuredWeights(item.run,item.sha256,host||item.optimized);
+    if(!trial||large!==Boolean(item.height)||effort!=="any"&&effort!==trial.effort)return null;
+    if(latest&&models!=="all"){
+      const selected=data.packages.find(p=>p.run===item.run&&p.sha256===item.sha256);
+      if(!selected)return null;
+      if(models==="selected"&&!!item.mask_partial!==(selected.effort!=="low"))return null;
+    }
+    const measurements=host?[["4K",item["4k"]],["8K",item["8k"]]]:large?[[String(item.core),{latency_ms:item.median_ms,allocated_mib:item.peak_mib,workspace_mib:item.workspace_mib}]]:Object.entries(item.summary);
+    return {trial,item,measurements};
+  }).filter(Boolean).sort((a,b)=>b.trial.id-a.trial.id||Number(!!b.item.mask_partial)-Number(!!a.item.mask_partial)||Number(!!b.item.optimized)-Number(!!a.item.optimized)||Number(!!b.item.offload_tokens)-Number(!!a.item.offload_tokens));
+  const metric=workspace?"workspace_mib":"allocated_mib";
+  const maximum=Math.max(1,...available.flatMap(test=>test.measurements.map(([size,v])=>v[metric])));
+  $("tiles-total").textContent="Large-image tests · 4K photographs and 8K mosaics";
+  $("tile-note").textContent=large?"Stress test on a grid of four 4K latent maps. One warmup, then the median time and largest GPU allocation. This mosaic has no paired original for a quality comparison.":"3840 × 2160 and 2160 × 3840 photographs. Each configuration uses the same native means and noise as its full-frame control. Times are medians. Bars share one scale for the highest MiB observed. Error gives mean and maximum absolute difference from full-frame RGB in 0–255 levels.";
+  if(host)$("tile-note").textContent="CPU state keeps inputs, global maps and any sampling state in host RAM. The GPU works on tiles. Each pair uses a 4K photo and an 8K mosaic. Error at 4K is the mean and maximum absolute difference in 0–255 levels against full decoding with the same noise. The 8K stress test has no paired original. Cold times include first use of the tiled kernels. Timings exclude preparing the matched noise.";
+  if(!host&&!large&&Object.keys(data.photos?.stock||{}).length)$("tile-note").textContent+=" The 16-photo comparison measures PSNR against the originals before byte rounding. The change and its paired standard error compare a 512 px tile center with stock. Times include CPU output.";
+  if(latest&&models!=="all")$("tile-note").textContent+=models==="edges"?" Compare the same weights with and without masking. Both use the same noise. Low has no partial windows.":" High and Medium use the current runtime with masking at image edges. Low has no partial windows.";
+  $("tile-grid").innerHTML=families.map(source=>{
+    const group=available.filter(t=>t.item.source===source);
+    const reference=host||large?null:data.photos?.stock?.[source];
+    const control=reference?'<p class="small native-photo">Stock · '+esc(reference.mode)+' · 16 photos · '+fmt(reference.summary.psnr,2)+' dB · '+fmt(reference.summary.allocated_mib,0)+' MiB · '+fmt(reference.summary.latency_ms/1000,2)+' s</p>':"";
+    const render=({item,trial,measurements})=>{
+      const labels=host?[item.core+" px",item["4k"].height>item["4k"].width?"portrait":"landscape",item.warmups?item.repeats+" timed calls":"1 cold call"]:[large?(item.height>item.width?"Portrait":"Landscape")+" · "+item.repeats+" calls":item.count+" photos",item.optimized?"optimized":"eager",(large||item.device==="cpu"?"CPU":"GPU")+" output"];
+      if(item.offload_tokens)labels.push((item.pin_tokens||item.pin?"pinned RAM":"host token buffer")+" · "+(item.token_group||item.group||4)+" blocks");
+      if(item.offload_tokens)labels.push(item.mask_partial?"masked edges":"replicated edges");
+      const title='<div class="name"><button data-index="'+trial.index+'">#'+trial.name.slice(4)+" · "+esc(trial.effort)+'</button>'+labels.join(" · ")+'</div>';
+      const heading='<div class="tile-line caption"><div>'+(host?"Size":"Core")+'</div><div>GPU memory</div><div>MiB</div><div>Time</div><div>'+(large?"Frame":"Error")+'</div></div>';
+      const lines=measurements.map(([size,v])=>{
+        const summary=large?"8K":size==="8K"?"—":v.mae==null?"Reference":fmt(v.mae,3)+" / "+fmt(v.maximum,1);
+        const latency=v.latency_ms>999?fmt(v.latency_ms/1000,2)+" s":fmt(v.latency_ms,1)+" ms";
+        const tip=large||size==="8K"?"Seed 917":fmt(v.psnr,2)+" dB"+(v.mae==null?"":" · seam gradient error "+fmt(v.seam_gradient_mae)+" vs "+fmt(v.gradient_mae)+" overall");
+        return '<div class="tile-line" title="'+esc(tip)+'"><div>'+(size==="0"?"Full":esc(size))+'</div><div class="meter"><div style="width:'+fmt(100*v[metric]/maximum)+'%"></div></div><div>'+fmt(v[metric],0)+'</div><div>'+latency+'</div><div>'+summary+'</div></div>';
+      }).join("");
+      const pair=reference&&data.photos?.pairs?.[item.measurement]?.["512"];
+      const quality=pair?'<div class="small photo-delta">512 px · '+fmt(pair.psnr,2)+' dB · '+signed(pair.delta,2)+' ± '+fmt(pair.se,2)+' dB vs stock · higher on '+pair.wins+'/16</div>':"";
+      return '<div class="tile-run">'+title+heading+lines+quality+'</div>'
+    };
+    return '<div style="--accent:var(--'+source+')"><h3>'+esc(names[source])+'</h3>'+control+(group.map(render).join("")||'<p class="small">No measurements for this setting.</p>')+'</div>'
+  }).join("")
+}
+for(const id of ["tile-models","tile-effort","tile-size","tile-memory"])$(id).onchange=showTiles;
+function showTiming(){
+  const checks=data.timing||[],series=$("timing-series"),metric=$("timing-metric").value;
+  $("timing").hidden=!checks.length;
+  if(!checks.length)return;
+  if(!series.options.length){
+    const label=key=>({validate:"Early trials",final:"Selected packages",repeat:"Independent repeat",low_sweep:"Low channel widths",shortlist:"Medium and Low candidates"})[key]||key.replaceAll("_"," ");
+    const ids=[...new Set(checks.map(x=>x.series))].sort((a,b)=>Number(b==="final")-Number(a==="final")||a.localeCompare(b));
+    series.innerHTML=ids.map(k=>'<option value="'+esc(k)+'">'+esc(label(k))+'</option>').join("")
+  }
+  $("timing-grid").innerHTML=families.map(source=>{
+    const group=checks.find(item=>item.source===source&&item.series===series.value);
+    if(!group)return "";
+    const records=group.results;
+    const entry=(r,star=false)=>r?'<span title="Block medians in ms · '+r.block_medians.map(ms).join(" / ")+'">'+ms(r[metric])+(star?"*":"")+'</span>':"<span>—</span>";
+    const base=records[source+"_stock_graph"];
+    const lines=Object.keys(records).filter(key=>!records[key].graph).map(key=>{
+      const eager=records[key],graph=records[key+"_graph"]||records[key+"_fused_graph"],fast=records[key+"_context_rgb_optimized_graph"]||records[key+"_context_optimized_graph"]||records[key+"_optimized_graph"];
+      const parts=key.split("_"),trial=parts[0]==="run";
+      const run=measuredWeights(trial?parts.slice(0,2).join("_"):key,fast?.sha256||eager.sha256,!!fast);
+      const name=trial?"#"+parts[1]+" "+parts[2]:key===source+"_stock"?"Stock":run?.label||key;
+      const label=run?'<button data-index="'+run.index+'" title="'+esc(run.display)+'">'+esc(name)+'</button>':'<b>'+esc(name)+'</b>';
+      const best=fast||graph;
+      const speed=base&&best?fmt(base[metric]/best[metric],2)+"×":"—";
+      return '<div class="duration">'+label+entry(eager)+entry(graph,graph?.fused)+entry(fast)+'<strong>'+speed+'</strong></div>'
+    }).join("");
+    const header='<div class="duration caption"><span>Decoder</span><span>Eager</span><span>Graph</span><span>Optimized</span><span>Speedup</span></div>';
+    const caption=group.orders.length+" blocks · "+group.orders.length*31+" calls per method · "+group.device+" · GPU "+group.cuda_visible_devices;
+    return '<div style="--accent:var(--'+source+')"><h3>'+esc(names[source])+'</h3><div class="quiet">'+esc(caption)+'</div>'+header+lines+'</div>'
+  }).join("")
+}
+$("timing-metric").onchange=showTiming;
+$("timing-series").onchange=showTiming;
+showTiming();
+const storeKey="taiga.viewer.v1:"+location.pathname;
+const selections=["scope","runscope","quality","effort","progress-by","family","search","example","scale","difference","outcome-mode","tile-models","tile-size","tile-effort","tile-memory","timing-series","timing-metric","goal","limit","trial-filter","trial-search","question-filter","selection-set","effect-metric","checkpoint-metric","checkpoint-run","paired-metric"];
+function restoreSelection(){
+  try{
+    if(performance.getEntriesByType("navigation")[0]?.type!=="reload")return;
+    const state=JSON.parse(sessionStorage.getItem(storeKey));
+    if(!state)return;
+    for(const key of selections)if(state[key]!=null)$(key).value=state[key];
+    for(const key of ["pareto","zoom"])$(key).setAttribute("aria-pressed",String(state[key]));
+    order=state.order;direction=state.direction;
+    for(const [id,bounds] of Object.entries(state.views||{})){
+      if(/^(latency|progress)-(h3|flux)$/.test(id)&&bounds.length===4&&bounds.every(Number.isFinite)&&bounds[0]<bounds[1]&&bounds[2]<bounds[3]&&bounds[2]>0&&(id.startsWith("progress")||bounds[0]>0))views[id]=bounds
+    }
+    resizeImages();
+    const current=rows.findIndex(r=>r.key===state.active);
+    if(current>=0){
+      select(current,false);
+      const baseline=rows.find(r=>r.key===state.other);
+      if(baseline&&baseline.source===rows[current].source)$("other").value=String(baseline.index);
+      compare.open=state.open;
+      $("training").open=state.training;
+    }
+    document.querySelector(".read").open=state.protocol;
+    $("checks").open=state.checks;
+    $("checkpoints").open=!!state.checkpoints;
+    if(state.savedStages!=null)$("saved-stages").open=state.savedStages;
+    $("outcomes").open=!!state.outcomes;
+    $("use-models").open=!!state.useModels;
+    showOutcomes();
+    if(state.outcomeGroup&&Array.from($("outcome-group").options).some(o=>o.value===state.outcomeGroup))$("outcome-group").value=state.outcomeGroup;
+    $("effects").open=!!state.effects;
+    $("effect-both").checked=!!state.effectBoth;
+    $("tiles").open=state.tiles;
+    $("timing").open=state.timing;
+    $("limits").open=state.limits;
+    $("recipe").open=!!state.recipe;
+    if(state.pairedSet) {
+      if(Array.from($("paired-set").options).some(o=>o.value===state.pairedSet))$("paired-set").value=state.pairedSet;
+      showPairs(true,state.pairedGroup)
+    }
+  }catch{}
+}
+window.addEventListener("pagehide",()=>{
+  try{
+    const state={order,direction,views,outcomes:$("outcomes").open,outcomeGroup:$("outcome-group").value,useModels:$("use-models").open,savedStages:$("saved-stages").hidden?null:$("saved-stages").open,checkpoints:$("checkpoints").open,recipe:$("recipe").open,limits:$("limits").open,timing:$("timing").open,tiles:$("tiles").open,checks:$("checks").open,effects:$("effects").open,effectBoth:$("effect-both").checked,pairedSet:$("paired-set").value,pairedGroup:$("paired-group").value,open:compare.open,training:$("training").open,protocol:document.querySelector(".read").open,
+      active:rows[active]?.key,other:rows[+$("other").value]?.key};
+    for(const key of selections)state[key]=$(key).value;
+    for(const key of ["pareto","zoom"])state[key]=pressed(key);
+    sessionStorage.setItem(storeKey,JSON.stringify(state));
+  }catch{}
+});
+showRecipe();restoreSelection();showSelection();showExperiments();showIssues();showTiming();showEffects();showTiles();draw();table();
+</script>
+</body>
+</html>

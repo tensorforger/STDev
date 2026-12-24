@@ -74,6 +74,15 @@ Pipeline how-to (code map, commands, pitfalls, throughputs): `docs/pipelines/flu
 
 | Report | Status | Content |
 |---|---|---|
+| [Taiga v1 selections](vaes/taiga.md) | current | 2026-12-24 · Six H3 Image and FLUX.2 decoders, frozen choices, independent confirmation, deployment and R2 recovery |
+| [Taiga v1 verification](vaes/taiga_verification.md) | current | 2026-12-24 · Axis and reserved scores, paired changes, decoder seed variation, timings, corrected tiling and six hashes |
+| [Taiga training recipe](vaes/taiga_recipe.md) | current | 2026-12-24 · AR12 shared architecture choices, training losses, inference and tiling |
+| [Taiga component comparison](vaes/taiga_components.md) | reference | 2026-12-24 · Q013 matched translator-only, Ay decoder-only and joint RGB training on H3 and FLUX.2. Frozen weights and component swaps |
+| [Taiga on generated latents](vaes/taiga_generated.md) | reference | 2026-12-24 · Native generator outputs, matched crops and re-encoding controls, separate from Axis reconstruction. Arithmetic precision near tile joins |
+| [Taiga decoder transfer](vaes/taiga_transfer.md) | reference | 2026-12-23 · AR12 first five rounds, frozen H3 and FLUX.2, direct AyVAE transfer, feature critics and one-pass tuning. 2026-12-24 updates on cross-encoder transfer, input calibration, training crops and data mix. Matched velocity and RGB budgets and readout swaps |
+| [Taiga training losses](vaes/taiga_objectives.md) | reference | 2026-12-23 · AR12 rounds 6–9, DINOv2 moments, RGB supervision through the last flow call and preview compression. 2026-12-24 updates on gradient depth, DINOv2 moments and critics, mixtures and grid penalties |
+| [Taiga context and sampling](vaes/taiga_context.md) | reference | 2026-12-23 · AR12 rounds 10–12, grid bias, Medium capacity, token critics and two-call calibration. 2026-12-24 updates on crop borders, retraining at two calls, predictor width, RGB readout quality, sampling noise, three-call timing and per-image fidelity. Squared RGB error by spatial scale on both sets |
+| [Taiga inference](vaes/taiga_inference.md) | reference | 2026-12-24 · Low channel reduction, subpixel kernels, E4M3 projections and keeping global state during 4K and 8K tiled decoding |
 | [all_vaes_test](vaes/all_vaes_test.md) | reference | 8 VAEs + tiny VAEs: statistics, roundtrip, frame rules, speed |
 | [flux2_vae_speed](vaes/flux2_vae_speed.md) | reference | FLUX.2 VAE throughput (encode / decode, compile) |
 | [ming_image_vae_check](vaes/ming_image_vae_check.md) | reference | Ming-Image 0.2 VAE vs Qwen-Image 2.1 problems |

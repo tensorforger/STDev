@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiga · Tile boundaries</title>
+<style>
+:root{--ink:#142f2d;--muted:#4c6760;--accent:#126554;--soft:#e1eee7;--line:#ceded5;--paper:#f1f6f3;--warm:#92452a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.46 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--paper);color:var(--ink)}
+main{max-width:1216px;padding:17px clamp(10px,3vw,30px) 42px;margin:auto}
+header,.bar,nav,.measures{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+header{font-size:14px;font-weight:650;color:var(--accent);padding-bottom:14px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(24px,3vw,32px);margin:18px 0 4px;letter-spacing:-.7px;line-height:1.23}
+h2{font-size:17px;margin:0 0 6px}
+p{margin:6px 0;color:var(--muted);max-width:96ch}
+button,select{font:inherit;font-size:14px;min-height:36px;padding:5px 10px;color:var(--ink);background:#fff;border:1px solid #b3c9bd;border-radius:6px;cursor:pointer}
+button{font-weight:620;color:var(--accent)}
+button:hover,button[aria-pressed=true]{background:var(--soft)}
+:focus-visible{outline:3px solid #c27129;outline-offset:2px}
+select{margin-top:4px;display:block;width:100%}
+.bar,.tile,section{min-width:0;border:1px solid var(--line);border-radius:11px;background:#fff}
+.bar{margin:15px 0 10px;padding:12px;align-items:end}
+.bar label{min-width:0;flex:1 1 140px;font-weight:640;color:var(--muted);font-size:12px}
+.bar label.wide{flex:1.5 1 166px}
+nav{margin:12px 0}
+nav span{font-size:13px;color:var(--muted)}
+.board{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{overflow:hidden}
+.tile b{display:block;margin:8px 12px;font-size:14px}
+.tile:nth-child(2) b{color:var(--accent)}
+.tile:last-child b{color:var(--warm)}
+.image{position:relative;aspect-ratio:1;background:#d7e2da}
+img{display:block;width:100%;image-rendering:pixelated}
+.target{position:absolute;display:none;width:16px;height:16px;border:1px solid white;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000;border-radius:50%;transform:translate(-50%,-50%)}
+.mark .target{display:block}
+.mark .endline{display:block;position:absolute;background:#ffc85c;box-shadow:0 0 0 1px #3426088a}
+.measures{padding:10px 13px;background:var(--soft);border-radius:10px;margin:12px 0}
+.measures div{min-width:0;flex:1 1 117px}
+.measures small{color:var(--muted);display:block}
+.measures b{font-size:18px}
+section{padding:15px;margin:13px 0}
+.table{overflow-x:auto;margin:12px 0 0;font-size:13px}
+table{width:100%;white-space:nowrap;border-spacing:0}
+td,th{border-bottom:1px solid #dfebe4;text-align:right;padding:7px 9px}
+th{color:var(--muted);font-size:12px}td:first-child,th:first-child{text-align:left;padding-left:6px}
+td button{min-height:28px;border:0;background:transparent;font-size:13px;padding:1px 5px}
+tr.selected,tr.selected button{background:#e1f0e8}
+#status,#summary{font-size:14px}
+#fail{color:#8b300d}
+footer{font-size:13px}
+@media(max-width:690px){.board{gap:5px}.tile b{margin:6px;font-size:12px}.bar label{flex-basis:110px}.bar label.wide{flex-basis:133px}.measures b{font-size:16px}section{padding:10px}nav button,nav span{font-size:12px}nav span{flex-basis:100%}select,button{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>TAIGA &nbsp; / &nbsp; AR12 &nbsp; / &nbsp; Tiled decoding</span><button id="save">Full table ↓</button></header>
+<h1>Where do tiles change the image?</h1>
+<p>Inspect the largest difference in each generated image. The latent, decoder and noise stay fixed. Each crop spans 144 pixels. The third image amplifies absolute differences eight times.</p>
+<div class="bar">
+<label class="wide">Generator<select id="source"><option value="h3">MiniMax-H3-Image</option><option value="flux">FLUX.2 Klein 4B</option></select></label>
+<label>Effort<select id="effort"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+<label class="wide">State and tile center<select id="mode"><option value="device512">GPU · 512 px</option><option value="host512">CPU · 512 px</option><option value="device384">GPU · 384 px</option></select></label>
+<label class="wide">Image<select id="scene"></select></label>
+</div>
+<nav><span id="location"></span><button id="mark" aria-pressed="false">Show peak and joins</button><button id="worst">Largest change</button></nav>
+<div class="board" id="board">
+<div class="tile"><b>Full frame</b><div class="image"><img alt="Full decode at the peak" id="full"><span class="target"></span></div></div>
+<div class="tile"><b>Tiled</b><div class="image"><img alt="Tiled decode at the same location" id="tiled"><span class="target"></span></div></div>
+<div class="tile"><b>Difference ×8</b><div class="image"><img alt="Eight times absolute residual" id="difference"><span class="target"></span></div></div>
+</div>
+<p id="fail" role="alert"></p>
+<div class="measures" aria-live="polite">
+<div><small>Mean change</small><b id="mean"></b></div>
+<div><small>Largest channel</small><b id="peak"></b></div>
+<div><small>Nearest join</small><b id="dist"></b></div>
+<div><small>Pixels above 16</small><b id="count"></b></div>
+<div><small>Worst 16 × 16 mean</small><b id="block"></b></div>
+</div>
+<p id="status"></p>
+<section>
+<h2>All nine images for this configuration</h2>
+<p id="summary"></p>
+<div class="table">
+<table>
+<thead><tr><th>Image</th><th>Mean</th><th>Peak</th><th>Distance</th><th>Pixels &gt;16</th><th>Join / all</th><th>Near / away</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</section>
+<footer>
+<p>Each comparison uses optimized BF16 inference with the selected sampler. Values use 0–255 RGB levels after clipping, before rounding. The circle marks the peak. Gold lines mark any tile joins inside the crop. A distance of zero means the pixel touches a join.</p>
+<p><b>Join / all</b> compares how much the signed error changes between neighboring pixels across tile boundaries and across the whole image. <b>Near / away</b> compares mean absolute error within eight pixels of a join with the rest. Count a pixel once if any channel changes by more than 16.</p>
+<p>The GPU state uses standard tiled inference. The CPU state keeps the global maps in host RAM and uses groups of two transformer blocks. A common CUDA noise field keeps each comparison paired. Smaller tiles also move the joins. Each setting finds its own worst location.</p>
+</footer>
+</main>
+<script>
+"use strict";
+const data=__TAIGA_DATA__;
+const $=id=>document.getElementById(id);
+const names={portrait:"Portrait",portrait_large:"Portrait · large",textile_large:"Textile · large",neon_large:"Neon · large",fog_large:"Fog · large",border_portrait:"Portrait · 1056",border_type:"Lettering · 1056",border_fog:"Fog · 1056",border_linework:"Linework · 1056"};
+const fmt=(value,d=3)=>value.toFixed(d);
+const number=n=>n.toLocaleString("en-US");
+const options=()=>data.rows.filter(r=>r.source===$("source").value&&r.effort===$("effort").value&&r.state+r.core===$("mode").value).sort((a,b)=>b.peak-a.peak);
+let version=0;
+function marker(el,row){
+  const m=el.querySelector(".target");
+  m.style.left=100*(row.x+.5-row.left)/data.crop+"%";
+  m.style.top=100*(row.y+.5-row.top)/data.crop+"%";
+  for(const line of el.querySelectorAll(".endline"))line.remove();
+  for(const side of ["left","top"]){
+    const n=(Math.floor(row[side]/row.core)+1)*row.core;
+    if(n>=row[side]+data.crop)continue;
+    const line=document.createElement("span");line.className="endline";
+    const vertical=side==="left";
+    line.style.cssText=(vertical?"width:1px;height:100%;top:0;":"width:100%;height:1px;left:0;")+side+":"+((n-row[side])*100/data.crop)+"%";
+    el.prepend(line);
+  }
+}
+async function draw(){
+  const id=++version;document.body.dataset.ready="0";
+  const items=options(),row=items.find(x=>x.scene===$("scene").value);
+  $("location").textContent=row.width+" × "+row.height+" · x "+row.x+" · y "+row.y+" · generator seed "+row.generator_seed+" · "+(row.effort==="low"?"deterministic":"decoder seed "+row.seed);
+  for(const [name,bits] of Object.entries(row.crops))$(name).src=bits;
+  for(const el of document.querySelectorAll(".image"))marker(el,row);
+  $("mean").textContent=fmt(row.mae,4);$("peak").textContent=fmt(row.peak,2);
+  $("dist").textContent=row.distance+" px";$("count").textContent=number(row.over_16);
+  $("block").textContent=fmt(row.peak_block_mae,2);
+  $("status").textContent=number(row.adjacent_over_16)+" of "+number(row.over_16)+" pixels above 16 are within eight pixels of a join. This region covers "+fmt(100*row.adjacent/row.pixels,1)+"% of the image.";
+  const avg=k=>items.reduce((total,x)=>total+x[k],0)/items.length;
+  $("summary").textContent="Mean change across images is "+fmt(avg("mae"),4)+" levels. The change between adjacent errors averages "+fmt(avg("join_gradient"),4)+" at joins and "+fmt(avg("all_gradient"),4)+" overall.";
+  $("rows").replaceChildren();
+  for(const r of items){
+    const tr=$("rows").insertRow();if(r.scene===row.scene)tr.className="selected";
+    const btn=document.createElement("button");btn.textContent=names[r.scene]||r.scene;
+    btn.onclick=()=>{$("scene").value=r.scene;render()};tr.insertCell().append(btn);
+    for(const n of [fmt(r.mae,4),fmt(r.peak,2),r.distance+" px",number(r.over_16),fmt(r.join_gradient)+" / "+fmt(r.all_gradient),fmt(r.adjacent_mae)+" / "+fmt(r.interior_mae)])tr.insertCell().textContent=n;
+  }
+  try{await Promise.all(Array.from(document.images).map(el=>el.decode()))}catch(err){if(id===version)throw err}
+  if(id===version){$("fail").textContent="";document.body.dataset.ready="1"}
+}
+function render(){draw().catch(e=>{$("fail").textContent=e.message;document.body.dataset.ready="error"})}
+function choose(keep){
+  const scene=$("scene").value;
+  $("scene").replaceChildren(...options().map(r=>new Option(names[r.scene]||r.scene,r.scene)));
+  if(keep&&scene)$("scene").value=scene;
+  render();
+}
+for(const id of ["source","effort","mode"])$(id).onchange=()=>choose(true);
+$("scene").onchange=render;$("worst").onclick=()=>choose(false);
+$("mark").onclick=()=>{const visible=$("board").classList.toggle("mark");$("mark").setAttribute("aria-pressed",String(visible));$("mark").textContent=visible?"Hide markers":"Show peak and joins"};
+$("save").onclick=()=>{
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data.markdown],{type:"text/markdown"}));
+  a.download="taiga_tiles.md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+};
+choose(false);
+</script>
+</body>
+</html>

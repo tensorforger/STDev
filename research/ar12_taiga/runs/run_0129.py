@@ -1,0 +1,41 @@
+from interface import Experiment, Plan
+
+
+class Run(Experiment):
+    plan = Plan(
+        number=129,
+        source="flux",
+        label="One-call token critic",
+        effort="medium",
+        parent=87,
+        initial=87,
+        checkpoint="model",
+        architecture="supported_v1",
+        network={"readout": "medium", "noise": 1.0, "extra_channels": 64, "native_skip": True},
+        trainer="long_v1",
+        options={
+            "alignment": 64,
+            "crop_alignment": 256,
+            "maximum_pixels": 524288,
+            "prewarm_all": True,
+            "critic": "features",
+            "critic_rate": 2.5e-05,
+            "adversarial": 0.01,
+            "jitter": 16,
+            "phase": 1.0,
+            "representation": "dino",
+            "distribution": 0.2,
+            "smoke_steps": 24,
+            "token_ratio": 0.35,
+            "margin": 0,
+            "basis": "bridge",
+        },
+        seconds=1800,
+        rate=6e-06,
+        warmup=256,
+        batch=8,
+        crop=256,
+        perceptual=0.25,
+        gram=0.6,
+        seed=36551,
+    )

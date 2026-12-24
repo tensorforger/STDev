@@ -1,0 +1,41 @@
+from interface import Experiment, Plan
+
+
+class Run(Experiment):
+    plan = Plan(
+        number=105,
+        source="flux",
+        label="High with true borders",
+        trainer="long_v1",
+        architecture="supported_v1",
+        seed=63517,
+        rate=3e-06,
+        seconds=3600,
+        batch=4,
+        parent=103,
+        network={"readout": "high", "calls": 4, "noise": 1.0, "shift": 1.25, "correction": 0.55},
+        effort="high",
+        options={
+            "smoke_steps": 24,
+            "alignment": 64,
+            "maximum_pixels": 262144,
+            "gradient_calls": 1,
+            "prewarm_all": True,
+            "crop_alignment": 256,
+            "representation": "dino",
+            "distribution": 0.2,
+            "critic": "features",
+            "critic_rate": 2.5e-05,
+            "adversarial": 0.01,
+            "jitter": 16,
+            "pixel": 0.65,
+            "basis": "transport",
+            "margin": 64,
+            "save_interval": 1800,
+            "token_ratio": 0.35,
+        },
+        initial=79,
+        checkpoint="model",
+        warmup=256,
+        crop=256,
+    )

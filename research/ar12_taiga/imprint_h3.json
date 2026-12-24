@@ -1,0 +1,2758 @@
+[
+  {
+    "size": 1024,
+    "source": "h3",
+    "draws": [
+      {
+        "scene": "portrait",
+        "seed": 404,
+        "caption": "portrait",
+        "sha256": "7c9ce87260c1f7ddebd6425bb4d78817cfaa47c09ad3b81eb11dfae9bfc8bab1",
+        "cells": 1932,
+        "decoder_seed": 917,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 824,
+              "y": 920,
+              "magnitude": 5.888152599334717
+            },
+            "control": {
+              "x": 816,
+              "y": 920,
+              "magnitude": 5.811701774597168
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 704,
+              "y": 880,
+              "magnitude": 5.232745170593262
+            },
+            "control": {
+              "x": 248,
+              "y": 904,
+              "magnitude": 5.383647441864014
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 776,
+              "y": 1016,
+              "magnitude": 7.953800678253174
+            },
+            "control": {
+              "x": 184,
+              "y": 768,
+              "magnitude": 7.5771002769470215
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_1024_portrait_7583",
+        "seed": 7583,
+        "caption": "portrait",
+        "sha256": "3ad7c7df242ca8c247007cb70a81d1029838863d345b0b46d5e5bdfecbe4f6fb",
+        "cells": 1971,
+        "decoder_seed": 935,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 488,
+              "y": 816,
+              "magnitude": 6.367278099060059
+            },
+            "control": {
+              "x": 864,
+              "y": 1016,
+              "magnitude": 5.2148261070251465
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 488,
+              "y": 808,
+              "magnitude": 5.9164628982543945
+            },
+            "control": {
+              "x": 864,
+              "y": 1016,
+              "magnitude": 6.693271636962891
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 768,
+              "y": 1016,
+              "magnitude": 10.130254745483398
+            },
+            "control": {
+              "x": 424,
+              "y": 936,
+              "magnitude": 8.382854461669922
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_1024_portrait_99281",
+        "seed": 99281,
+        "caption": "portrait",
+        "sha256": "5988bda2ee8edf98dc68df0417645f15044bc43b136a6fcf31b6b0d2459b6ebc",
+        "cells": 1566,
+        "decoder_seed": 937,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 8,
+              "y": 152,
+              "magnitude": 5.516366958618164
+            },
+            "control": {
+              "x": 8,
+              "y": 152,
+              "magnitude": 6.373748302459717
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 904,
+              "y": 1000,
+              "magnitude": 4.776813983917236
+            },
+            "control": {
+              "x": 544,
+              "y": 688,
+              "magnitude": 4.74298620223999
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 8,
+              "y": 672,
+              "magnitude": 8.990316390991211
+            },
+            "control": {
+              "x": 8,
+              "y": 672,
+              "magnitude": 8.599332809448242
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_1024_type_404",
+        "seed": 404,
+        "caption": "type",
+        "sha256": "b97eab812284bdf50619e01c0cb6baa55026a86f4755592f1cb9182ae7b4eaab",
+        "cells": 3294,
+        "decoder_seed": 933,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 672,
+              "y": 368,
+              "magnitude": 3.636298418045044
+            },
+            "control": {
+              "x": 648,
+              "y": 280,
+              "magnitude": 2.91260027885437
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 312,
+              "y": 936,
+              "magnitude": 3.4528260231018066
+            },
+            "control": {
+              "x": 984,
+              "y": 928,
+              "magnitude": 2.8783369064331055
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 488,
+              "y": 464,
+              "magnitude": 5.57279634475708
+            },
+            "control": {
+              "x": 488,
+              "y": 464,
+              "magnitude": 4.915757179260254
+            }
+          }
+        }
+      },
+      {
+        "scene": "type",
+        "seed": 7583,
+        "caption": "type",
+        "sha256": "1ed77525c798f9f1544c93527f0cf9a3b36b58ffda238e5113698d217520ad75",
+        "cells": 2707,
+        "decoder_seed": 918,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 464,
+              "y": 744,
+              "magnitude": 4.818077564239502
+            },
+            "control": {
+              "x": 464,
+              "y": 744,
+              "magnitude": 5.718374729156494
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 160,
+              "y": 720,
+              "magnitude": 3.427576780319214
+            },
+            "control": {
+              "x": 184,
+              "y": 984,
+              "magnitude": 2.898529052734375
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 472,
+              "y": 480,
+              "magnitude": 6.267818450927734
+            },
+            "control": {
+              "x": 624,
+              "y": 704,
+              "magnitude": 5.134751319885254
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_1024_type_99281",
+        "seed": 99281,
+        "caption": "type",
+        "sha256": "e9bb8b5859c26af6b25149dab7bc54974decf25f288e5e0e812cc4dda0fbe230",
+        "cells": 2762,
+        "decoder_seed": 938,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 456,
+              "y": 472,
+              "magnitude": 3.804229736328125
+            },
+            "control": {
+              "x": 296,
+              "y": 776,
+              "magnitude": 2.6456191539764404
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 160,
+              "y": 704,
+              "magnitude": 3.342630386352539
+            },
+            "control": {
+              "x": 856,
+              "y": 776,
+              "magnitude": 3.0069336891174316
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 464,
+              "y": 336,
+              "magnitude": 4.891462802886963
+            },
+            "control": {
+              "x": 456,
+              "y": 336,
+              "magnitude": 4.679075241088867
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_1024_fog_404",
+        "seed": 404,
+        "caption": "fog",
+        "sha256": "956d9a5676a409e5aa6b510af14bc644abf3e37ecd43161b1b34d48d6dbfd4d9",
+        "cells": 3721,
+        "decoder_seed": 934,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 8,
+              "y": 1000,
+              "magnitude": 3.7730958461761475
+            },
+            "control": {
+              "x": 680,
+              "y": 856,
+              "magnitude": 2.6875216960906982
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 80,
+              "y": 960,
+              "magnitude": 3.4473931789398193
+            },
+            "control": {
+              "x": 688,
+              "y": 856,
+              "magnitude": 3.2951221466064453
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 440,
+              "y": 920,
+              "magnitude": 4.287697792053223
+            },
+            "control": {
+              "x": 440,
+              "y": 920,
+              "magnitude": 4.794622421264648
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_1024_fog_7583",
+        "seed": 7583,
+        "caption": "fog",
+        "sha256": "1426ae99870733d5eb126a1286ef28b6c825a746a9073798129fa5f85c6933af",
+        "cells": 3592,
+        "decoder_seed": 936,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 40,
+              "y": 720,
+              "magnitude": 2.978393077850342
+            },
+            "control": {
+              "x": 408,
+              "y": 824,
+              "magnitude": 2.736232042312622
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 728,
+              "y": 776,
+              "magnitude": 2.8279032707214355
+            },
+            "control": {
+              "x": 408,
+              "y": 824,
+              "magnitude": 2.6631197929382324
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 472,
+              "y": 712,
+              "magnitude": 4.650284767150879
+            },
+            "control": {
+              "x": 392,
+              "y": 584,
+              "magnitude": 5.268734931945801
+            }
+          }
+        }
+      },
+      {
+        "scene": "fog",
+        "seed": 99281,
+        "caption": "fog",
+        "sha256": "0de67b47a4756966e5b2e404d2e8eb67284a1a8203a4647a47c47846daac4fef",
+        "cells": 3183,
+        "decoder_seed": 920,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 752,
+              "y": 792,
+              "magnitude": 4.379428863525391
+            },
+            "control": {
+              "x": 752,
+              "y": 792,
+              "magnitude": 3.6879639625549316
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 1008,
+              "y": 656,
+              "magnitude": 2.9833803176879883
+            },
+            "control": {
+              "x": 8,
+              "y": 664,
+              "magnitude": 2.5358834266662598
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 392,
+              "y": 584,
+              "magnitude": 5.314935684204102
+            },
+            "control": {
+              "x": 752,
+              "y": 784,
+              "magnitude": 5.705472946166992
+            }
+          }
+        }
+      }
+    ],
+    "contrasts": {
+      "latent": {
+        "same": 0.6437056201210456,
+        "different": 0.005040550528810517,
+        "delta": 0.6386650695922351,
+        "rank": 1,
+        "orders": 36
+      },
+      "high_chroma": {
+        "same": 0.1672916778241575,
+        "different": 0.0021756164253884545,
+        "delta": 0.16511606139876903,
+        "rank": 1,
+        "orders": 36
+      },
+      "high_texture": {
+        "same": 0.2035726648865404,
+        "different": 0.10492291139884685,
+        "delta": 0.09864975348769356,
+        "rank": 1,
+        "orders": 36
+      },
+      "medium_chroma": {
+        "same": 0.18694546473015572,
+        "different": 0.009152889805711427,
+        "delta": 0.17779257492444428,
+        "rank": 1,
+        "orders": 36
+      },
+      "medium_texture": {
+        "same": 0.18638072460378136,
+        "different": 0.09436727026435406,
+        "delta": 0.0920134543394273,
+        "rank": 1,
+        "orders": 36
+      },
+      "low_chroma": {
+        "same": 0.1920201180958042,
+        "different": 0.0037093582443907896,
+        "delta": 0.1883107598514134,
+        "rank": 1,
+        "orders": 36
+      },
+      "low_texture": {
+        "same": 0.10464158356187453,
+        "different": 0.04960843238981136,
+        "delta": 0.05503315117206317,
+        "rank": 1,
+        "orders": 36
+      },
+      "high_mean_chroma": {
+        "same": 0.08089450885320587,
+        "different": -0.004662613489021285,
+        "delta": 0.08555712234222715,
+        "rank": 1,
+        "orders": 36
+      },
+      "high_mean_texture": {
+        "same": 0.1482089475440551,
+        "different": 0.07895789606172007,
+        "delta": 0.06925105148233501,
+        "rank": 1,
+        "orders": 36
+      },
+      "medium_mean_chroma": {
+        "same": 0.09811822171747628,
+        "different": 0.004712322619241615,
+        "delta": 0.09340589909823466,
+        "rank": 1,
+        "orders": 36
+      },
+      "medium_mean_texture": {
+        "same": 0.11566525631808218,
+        "different": 0.060787047731195115,
+        "delta": 0.054878208586887064,
+        "rank": 3,
+        "orders": 36
+      },
+      "low_mean_chroma": {
+        "same": 0.11659092380610142,
+        "different": 0.008148965460472902,
+        "delta": 0.10844195834562852,
+        "rank": 1,
+        "orders": 36
+      },
+      "low_mean_texture": {
+        "same": 0.07385013102751074,
+        "different": 0.024915847181022,
+        "delta": 0.04893428384648874,
+        "rank": 1,
+        "orders": 36
+      },
+      "latent_smooth": {
+        "same": 0.7652940024095569,
+        "different": 0.0009663100527430111,
+        "delta": 0.7643276923568139,
+        "rank": 1,
+        "orders": 36
+      }
+    },
+    "shared": {
+      "high_chroma": {
+        "maxima": {
+          "same": 1.9361227088504367,
+          "different": 1.6989511185222201,
+          "delta": 0.23717159032821655,
+          "rank": 1,
+          "orders": 36
+        },
+        "matched": {
+          "value": 2.5210938453674316,
+          "x": 104,
+          "y": 776,
+          "direction": "R\u2212B",
+          "direct": [
+            2.5210938453674316,
+            2.6190624237060547
+          ],
+          "control": [
+            1.771093726158142,
+            2.040468692779541
+          ],
+          "repeat": [
+            2.833750009536743,
+            2.484062671661377
+          ],
+          "seed_a": 99281,
+          "seed_b": 99281,
+          "scene_a": "cross_1024_portrait_99281",
+          "scene_b": "cross_1024_type_99281",
+          "cells": 1226
+        },
+        "different": {
+          "value": 2.4582815170288086,
+          "x": 616,
+          "y": 856,
+          "direction": "R\u2212B",
+          "direct": [
+            2.4582815170288086,
+            2.4770312309265137
+          ],
+          "control": [
+            1.0446875095367432,
+            1.3450000286102295
+          ],
+          "repeat": [
+            2.412968873977661,
+            2.684999942779541
+          ],
+          "seed_a": 99281,
+          "seed_b": 404,
+          "scene_a": "cross_1024_portrait_99281",
+          "scene_b": "cross_1024_fog_404",
+          "cells": 1512
+        }
+      },
+      "high_texture": {
+        "maxima": {
+          "same": 2.182926204469469,
+          "different": 2.1971445547209845,
+          "delta": -0.01421835025151541,
+          "rank": 19,
+          "orders": 36
+        },
+        "matched": {
+          "value": 4.18287467956543,
+          "x": 744,
+          "y": 968,
+          "direction": "increase",
+          "direct": [
+            4.18287467956543,
+            7.8252129554748535
+          ],
+          "control": [
+            2.0012331008911133,
+            2.7199034690856934
+          ],
+          "repeat": [
+            4.152740478515625,
+            7.269510746002197
+          ],
+          "seed_a": 404,
+          "seed_b": 404,
+          "scene_a": "portrait",
+          "scene_b": "cross_1024_fog_404",
+          "cells": 1783
+        },
+        "different": {
+          "value": 4.389101028442383,
+          "x": 8,
+          "y": 776,
+          "direction": "increase",
+          "direct": [
+            5.493191242218018,
+            4.389101028442383
+          ],
+          "control": [
+            1.9180713891983032,
+            1.4027719497680664
+          ],
+          "repeat": [
+            4.992608070373535,
+            3.7086620330810547
+          ],
+          "seed_a": 404,
+          "seed_b": 7583,
+          "scene_a": "portrait",
+          "scene_b": "cross_1024_fog_7583",
+          "cells": 1708
+        }
+      },
+      "medium_chroma": {
+        "maxima": {
+          "same": 2.038125024901496,
+          "different": 1.6999826497501798,
+          "delta": 0.3381423751513162,
+          "rank": 1,
+          "orders": 36
+        },
+        "matched": {
+          "value": 2.459531307220459,
+          "x": 392,
+          "y": 584,
+          "direction": "R\u2212B",
+          "direct": [
+            3.880937337875366,
+            2.459531307220459
+          ],
+          "control": [
+            3.9940624237060547,
+            1.5420312881469727
+          ],
+          "repeat": [
+            3.9015626907348633,
+            2.291249990463257
+          ],
+          "seed_a": 7583,
+          "seed_b": 7583,
+          "scene_a": "cross_1024_portrait_7583",
+          "scene_b": "cross_1024_fog_7583",
+          "cells": 1753
+        },
+        "different": {
+          "value": 2.127812385559082,
+          "x": 856,
+          "y": 776,
+          "direction": "R\u2212B",
+          "direct": [
+            2.127812385559082,
+            2.6790623664855957
+          ],
+          "control": [
+            0.3623437285423279,
+            2.9381251335144043
+          ],
+          "repeat": [
+            1.6426560878753662,
+            2.8095312118530273
+          ],
+          "seed_a": 404,
+          "seed_b": 99281,
+          "scene_a": "portrait",
+          "scene_b": "cross_1024_type_99281",
+          "cells": 1343
+        }
+      },
+      "medium_texture": {
+        "maxima": {
+          "same": 1.8283438947465684,
+          "different": 1.8915655348036025,
+          "delta": -0.06322164005703401,
+          "rank": 22,
+          "orders": 36
+        },
+        "matched": {
+          "value": 2.8587284088134766,
+          "x": 968,
+          "y": 968,
+          "direction": "increase",
+          "direct": [
+            3.933321952819824,
+            2.8587284088134766
+          ],
+          "control": [
+            1.5729706287384033,
+            0.8714702129364014
+          ],
+          "repeat": [
+            4.358944892883301,
+            2.5998992919921875
+          ],
+          "seed_a": 404,
+          "seed_b": 404,
+          "scene_a": "portrait",
+          "scene_b": "cross_1024_fog_404",
+          "cells": 1783
+        },
+        "different": {
+          "value": 3.293224334716797,
+          "x": 1000,
+          "y": 1016,
+          "direction": "increase",
+          "direct": [
+            3.293224334716797,
+            3.3306117057800293
+          ],
+          "control": [
+            1.3943450450897217,
+            1.426950216293335
+          ],
+          "repeat": [
+            3.6648945808410645,
+            3.081577777862549
+          ],
+          "seed_a": 404,
+          "seed_b": 7583,
+          "scene_a": "portrait",
+          "scene_b": "cross_1024_fog_7583",
+          "cells": 1708
+        }
+      },
+      "low_chroma": {
+        "maxima": {
+          "same": 2.916545126173231,
+          "different": 2.6227459245257907,
+          "delta": 0.29379920164744044,
+          "rank": 5,
+          "orders": 36
+        },
+        "matched": {
+          "value": 4.0703125,
+          "x": 392,
+          "y": 584,
+          "direction": "G\u2212B",
+          "direct": [
+            4.143124580383301,
+            4.0703125
+          ],
+          "control": [
+            2.5932812690734863,
+            4.754531383514404
+          ],
+          "seed_a": 99281,
+          "seed_b": 99281,
+          "scene_a": "cross_1024_type_99281",
+          "scene_b": "fog",
+          "cells": 2686
+        },
+        "different": {
+          "value": 4.09765625,
+          "x": 392,
+          "y": 584,
+          "direction": "G\u2212B",
+          "direct": [
+            4.09765625,
+            4.143124580383301
+          ],
+          "control": [
+            2.7473437786102295,
+            2.5932812690734863
+          ],
+          "seed_a": 7583,
+          "seed_b": 99281,
+          "scene_a": "cross_1024_portrait_7583",
+          "scene_b": "cross_1024_type_99281",
+          "cells": 1312
+        }
+      },
+      "low_texture": {
+        "maxima": {
+          "same": 1.2282141049702961,
+          "different": 1.2741685310999553,
+          "delta": -0.045954426129659165,
+          "rank": 22,
+          "orders": 36
+        },
+        "matched": {
+          "value": 1.8082942962646484,
+          "x": 968,
+          "y": 968,
+          "direction": "increase",
+          "direct": [
+            3.1195669174194336,
+            1.8082942962646484
+          ],
+          "control": [
+            1.4862592220306396,
+            0.4461066722869873
+          ],
+          "seed_a": 404,
+          "seed_b": 404,
+          "scene_a": "portrait",
+          "scene_b": "cross_1024_fog_404",
+          "cells": 1783
+        },
+        "different": {
+          "value": 2.117192268371582,
+          "x": 8,
+          "y": 776,
+          "direction": "increase",
+          "direct": [
+            3.5408411026000977,
+            2.117192268371582
+          ],
+          "control": [
+            1.7111560106277466,
+            0.9819751977920532
+          ],
+          "seed_a": 404,
+          "seed_b": 99281,
+          "scene_a": "portrait",
+          "scene_b": "cross_1024_type_99281",
+          "cells": 1343
+        }
+      }
+    },
+    "pairs": [
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.5041658079314767,
+        "high_chroma": 0.014547431901082361,
+        "high_texture": 0.13914202417342214,
+        "medium_chroma": 0.031797019577223314,
+        "medium_texture": 0.114104423395494,
+        "low_chroma": -0.02699108400268254,
+        "low_texture": 0.05652682786089888,
+        "high_mean_chroma": 0.0325344719140983,
+        "high_mean_texture": 0.13030861758301795,
+        "medium_mean_chroma": 0.03309544339897024,
+        "medium_mean_texture": 0.08217409576106048,
+        "low_mean_chroma": -0.03991478446388626,
+        "low_mean_texture": 0.09914157747927611,
+        "latent_smooth": 0.6707940903080127
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": 0.013635814561571123,
+        "high_chroma": -0.028084406840818563,
+        "high_texture": -0.026283039649382896,
+        "medium_chroma": 0.011740037497362986,
+        "medium_texture": -0.01958184455372411,
+        "low_chroma": -0.019293220279277774,
+        "low_texture": 0.01735120803609828,
+        "high_mean_chroma": -0.059150429522330544,
+        "high_mean_texture": 0.004464920743606655,
+        "medium_mean_chroma": -0.02284775630050889,
+        "medium_mean_texture": -0.008257706676944736,
+        "low_mean_chroma": -0.030169078271909597,
+        "low_mean_texture": 0.05420937027321598,
+        "latent_smooth": 0.006265524495023886
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": 0.004432151234046553,
+        "high_chroma": 0.056337168908820165,
+        "high_texture": 0.0042268787667297785,
+        "medium_chroma": 0.06106471235820751,
+        "medium_texture": -0.01875218580982353,
+        "low_chroma": -0.010222441537727882,
+        "low_texture": 0.06722808185412296,
+        "high_mean_chroma": 0.0192706250370175,
+        "high_mean_texture": -0.016512009980909556,
+        "medium_mean_chroma": 0.01878213674114517,
+        "medium_mean_texture": -0.012897667637644125,
+        "low_mean_chroma": -0.05097323812098989,
+        "low_mean_texture": 0.04369399609870197,
+        "latent_smooth": 0.0016007256767755613
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": 0.004695454922190214,
+        "high_chroma": 0.038409335979640295,
+        "high_texture": 0.08683357158403444,
+        "medium_chroma": 0.03995209325223818,
+        "medium_texture": 0.06352310293233142,
+        "low_chroma": -0.02451769872189537,
+        "low_texture": 0.032387574236345834,
+        "high_mean_chroma": 0.018675591357216303,
+        "high_mean_texture": 0.07121611090860692,
+        "medium_mean_chroma": 0.03593378962067757,
+        "medium_mean_texture": 0.01675745968696681,
+        "low_mean_chroma": -0.015895132054382855,
+        "low_mean_texture": 0.012045447105667491,
+        "latent_smooth": -0.006205318715650381
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.6105733076493898,
+        "high_chroma": 0.17147002527464647,
+        "high_texture": 0.03364594018817558,
+        "medium_chroma": 0.19552536657239816,
+        "medium_texture": 0.02424212915269516,
+        "low_chroma": 0.20058721152046838,
+        "low_texture": 0.07573899255370166,
+        "high_mean_chroma": 0.08454101517749804,
+        "high_mean_texture": -0.0035345712446627343,
+        "medium_mean_chroma": 0.09377398910131877,
+        "medium_mean_texture": -0.015645339560752453,
+        "low_mean_chroma": 0.09672425051788867,
+        "low_mean_texture": 0.07233486019759329,
+        "latent_smooth": 0.8063724682952855
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": 0.011265158027085815,
+        "high_chroma": -0.014750254814160384,
+        "high_texture": 0.07432718950022953,
+        "medium_chroma": 0.026296609452536607,
+        "medium_texture": 0.08250657713504553,
+        "low_chroma": 0.033246680327011204,
+        "low_texture": 0.09439981305999008,
+        "high_mean_chroma": 0.01612138148005266,
+        "high_mean_texture": 0.056383348383114824,
+        "medium_mean_chroma": 0.03899911381256439,
+        "medium_mean_texture": 0.07582962732458305,
+        "low_mean_chroma": 0.034557756997054156,
+        "low_mean_texture": 0.02144916661591131,
+        "latent_smooth": 0.015079115983596927
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": -0.0021243394137254504,
+        "high_chroma": 0.02262134679944328,
+        "high_texture": 0.07110450943181895,
+        "medium_chroma": 0.024890494577531605,
+        "medium_texture": 0.03755400870655751,
+        "low_chroma": -0.017450102708306738,
+        "low_texture": -0.028967652861572993,
+        "high_mean_chroma": 0.03128085421868323,
+        "high_mean_texture": 0.11488071624310033,
+        "medium_mean_chroma": 0.02821156203886598,
+        "medium_mean_texture": 0.06588486069931218,
+        "low_mean_chroma": -0.01262816540400466,
+        "low_mean_texture": -0.015827593792028836,
+        "latent_smooth": -0.006840444544795604
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": 0.0053114388733244205,
+        "high_chroma": 0.02953977072994095,
+        "high_texture": -0.08015671573577168,
+        "medium_chroma": 0.029464773160111802,
+        "medium_texture": -0.11104170042928135,
+        "low_chroma": 0.022125902693152916,
+        "low_texture": -0.03653319382978252,
+        "high_mean_chroma": -0.0034112353639222507,
+        "high_mean_texture": -0.056021324609777476,
+        "medium_mean_chroma": 0.0062025191448609185,
+        "medium_mean_texture": -0.09413321070796195,
+        "low_mean_chroma": 0.04975862691886771,
+        "low_mean_texture": 0.032789008949633276,
+        "latent_smooth": 0.015731177977024297
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.607165613051214,
+        "high_chroma": 0.031087437793261816,
+        "high_texture": -0.012992342770539624,
+        "medium_chroma": 0.061710892613671235,
+        "medium_texture": -0.013531172485703203,
+        "low_chroma": 0.14020239204535126,
+        "low_texture": -0.03574241970588756,
+        "high_mean_chroma": -0.006007191938000614,
+        "high_mean_texture": -0.01925273882262159,
+        "medium_mean_chroma": 0.02704865563065497,
+        "medium_mean_texture": -0.07734153283394855,
+        "low_mean_chroma": 0.11442557609623942,
+        "low_mean_texture": -0.08590580826349063,
+        "latent_smooth": 0.7002318059265538
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.7170736954183464,
+        "high_chroma": 0.1385862477557701,
+        "high_texture": 0.17656082312079013,
+        "medium_chroma": 0.13638300489140792,
+        "medium_texture": 0.16374873541517954,
+        "low_chroma": 0.20328983822280755,
+        "low_texture": 0.08569888694822836,
+        "high_mean_chroma": 0.10550860378076582,
+        "high_mean_texture": 0.14347489243367728,
+        "medium_mean_chroma": 0.10412614180242538,
+        "medium_mean_texture": 0.14422087536951222,
+        "low_mean_chroma": 0.14054848647260015,
+        "low_mean_texture": 0.046489710182100186,
+        "latent_smooth": 0.8175709592490255
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": 0.012166206644182487,
+        "high_chroma": -0.019678167083958323,
+        "high_texture": 0.09526555305496116,
+        "medium_chroma": -0.015843275551440064,
+        "medium_texture": 0.14331536466248707,
+        "low_chroma": 0.04003169451610515,
+        "low_texture": 0.018432900086740617,
+        "high_mean_chroma": -0.011854808181416756,
+        "high_mean_texture": 0.10831475371584881,
+        "medium_mean_chroma": 0.0024407112575740163,
+        "medium_mean_texture": 0.15127346650757315,
+        "low_mean_chroma": 0.03632784709099251,
+        "low_mean_texture": 0.03051301233394402,
+        "latent_smooth": -0.00104502767800034
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": 0.0014012060717210884,
+        "high_chroma": -0.03146579090266859,
+        "high_texture": 0.08603555514854584,
+        "medium_chroma": -0.01441093840202122,
+        "medium_texture": 0.11652960302753823,
+        "low_chroma": 0.022999785474377796,
+        "low_texture": 0.005108527023457082,
+        "high_mean_chroma": -0.040925921749157615,
+        "high_mean_texture": 0.0490021680051377,
+        "medium_mean_chroma": -0.010186854350171849,
+        "medium_mean_texture": 0.07862774057212311,
+        "low_mean_chroma": 0.043037470707367,
+        "low_mean_texture": 0.004329004393200182,
+        "latent_smooth": 0.002473274142903166
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": 0.0032498038274324176,
+        "high_chroma": -0.0049820354418788175,
+        "high_texture": 0.03518003849035035,
+        "medium_chroma": 0.0005663295493606929,
+        "medium_texture": 0.051321438271998934,
+        "low_chroma": 0.03086329256686125,
+        "low_texture": 0.000382140377007084,
+        "high_mean_chroma": 0.00037112126828939995,
+        "high_mean_texture": 0.027102578465445178,
+        "medium_mean_chroma": -0.009127259646896398,
+        "medium_mean_texture": 0.031941335542281124,
+        "low_mean_chroma": 0.029186439907194116,
+        "low_mean_texture": 0.04313822867535534,
+        "latent_smooth": -0.0056050452741168025
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.7434129881957287,
+        "high_chroma": 0.20232680740104614,
+        "high_texture": 0.14250661089898325,
+        "medium_chroma": 0.2456223655737818,
+        "medium_texture": 0.1666722077787779,
+        "low_chroma": 0.3054825275939118,
+        "low_texture": 0.14581652511966067,
+        "high_mean_chroma": 0.10651321871345786,
+        "high_mean_texture": 0.07818453751241852,
+        "medium_mean_chroma": 0.1302759932885414,
+        "medium_mean_texture": 0.06083182019856322,
+        "low_mean_chroma": 0.2219719630158815,
+        "low_mean_texture": 0.07775474616004578,
+        "latent_smooth": 0.8385392815785828
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": 0.005565885517185348,
+        "high_chroma": -0.004934731689736654,
+        "high_texture": 0.04681371075075402,
+        "medium_chroma": -0.010827832244342929,
+        "medium_texture": 0.06689641417571869,
+        "low_chroma": 0.0004628368101374407,
+        "low_texture": 0.05232761578313209,
+        "high_mean_chroma": -0.012030260380392985,
+        "high_mean_texture": 0.04117610667330418,
+        "medium_mean_chroma": -0.019878229323712967,
+        "medium_mean_texture": 0.04439199558471016,
+        "low_mean_chroma": -7.969884681329484e-05,
+        "low_mean_texture": 0.037159574514586256,
+        "latent_smooth": 0.004080098059801504
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": -0.0007067349790874777,
+        "high_chroma": 0.012604535134926563,
+        "high_texture": 0.060923375241366616,
+        "medium_chroma": 0.021781785899909704,
+        "medium_texture": 0.06611600180068622,
+        "low_chroma": 0.026546920135957962,
+        "low_texture": -0.07884997345387242,
+        "high_mean_chroma": -0.011340387510284081,
+        "high_mean_texture": 0.027735672502908017,
+        "medium_mean_chroma": 0.012445801150415825,
+        "medium_mean_texture": 0.023077703700699802,
+        "low_mean_chroma": 0.04602651908216483,
+        "low_mean_texture": -0.043631807843427274,
+        "latent_smooth": -0.015687932573009003
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": 0.0004911265497633818,
+        "high_chroma": -0.013679775208571927,
+        "high_texture": 0.049430257041706505,
+        "medium_chroma": -0.00773749661505454,
+        "medium_texture": 0.00245244673201304,
+        "low_chroma": 0.052168723485673904,
+        "low_texture": -0.11607438578199686,
+        "high_mean_chroma": 0.0076723786147938604,
+        "high_mean_texture": 0.007726642328664801,
+        "medium_mean_chroma": 0.031033450779450283,
+        "medium_mean_texture": -0.03117807150835029,
+        "low_mean_chroma": 0.08405124649315177,
+        "low_mean_texture": -0.03718381835957164,
+        "latent_smooth": 0.0007239404936259667
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.7282248771119999,
+        "high_chroma": 0.15078172759260974,
+        "high_texture": 0.07234035747648643,
+        "medium_chroma": 0.16592780291865927,
+        "medium_texture": 0.09532989973313101,
+        "low_chroma": 0.23381781317046046,
+        "low_texture": 0.037945528300623484,
+        "high_mean_chroma": 0.1019495064333867,
+        "high_mean_texture": 0.054404051302638715,
+        "medium_mean_chroma": 0.1258461881304448,
+        "medium_mean_texture": 0.07987320904935939,
+        "low_mean_chroma": 0.20207361580235386,
+        "low_mean_texture": 0.05817865461542214,
+        "latent_smooth": 0.8282324883227388
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.5882487351028419,
+        "high_chroma": 0.16603184212689742,
+        "high_texture": 0.5297221897425453,
+        "medium_chroma": 0.17897024563752167,
+        "medium_texture": 0.47856888466511727,
+        "low_chroma": 0.15073810563133794,
+        "low_texture": 0.2765205522465489,
+        "high_mean_chroma": 0.06903266729176738,
+        "high_mean_texture": 0.34658691756107357,
+        "medium_mean_chroma": 0.07050661186689453,
+        "medium_mean_texture": 0.3064441856245548,
+        "low_mean_chroma": 0.07076846062989592,
+        "low_mean_texture": 0.14500960642564684,
+        "latent_smooth": 0.6960474394952637
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": -0.0003902919667992151,
+        "high_chroma": -0.0014889754753437178,
+        "high_texture": 0.22097607404457967,
+        "medium_chroma": 0.007666024275670569,
+        "medium_texture": 0.1885395662171328,
+        "low_chroma": -0.020937007575347947,
+        "low_texture": 0.21719773775989373,
+        "high_mean_chroma": -0.019398531506084046,
+        "high_mean_texture": 0.14705198775071923,
+        "medium_mean_chroma": -0.0045639369522307805,
+        "medium_mean_texture": 0.1252623259728511,
+        "low_mean_chroma": -0.025487016456245844,
+        "low_mean_texture": 0.05088848750980492,
+        "latent_smooth": -0.001461936616167605
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": 0.008364627411395348,
+        "high_chroma": 0.0017534044151014505,
+        "high_texture": 0.1463741329147905,
+        "medium_chroma": 0.004647069756533756,
+        "medium_texture": 0.12907482587254507,
+        "low_chroma": -0.02173368582013948,
+        "low_texture": 0.07858063898752936,
+        "high_mean_chroma": 0.0005125676119487432,
+        "high_mean_texture": 0.08539307426956758,
+        "medium_mean_chroma": -0.007296974708184342,
+        "medium_mean_texture": 0.08078288421329599,
+        "low_mean_chroma": -0.026351959205815817,
+        "low_mean_texture": 0.03347441976395274,
+        "latent_smooth": 0.004038658170227028
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": -5.395737130093108e-05,
+        "high_chroma": 0.01377744223833264,
+        "high_texture": 0.3201004254657634,
+        "medium_chroma": 0.01144216767997028,
+        "medium_texture": 0.2783693386329848,
+        "low_chroma": -0.013631446847896932,
+        "low_texture": 0.15563590774493488,
+        "high_mean_chroma": -0.03191456098958873,
+        "high_mean_texture": 0.22164629407900227,
+        "medium_mean_chroma": -0.0193691029377063,
+        "medium_mean_texture": 0.16222443593155902,
+        "low_mean_chroma": 0.0019214430545047637,
+        "low_mean_texture": 0.06559169375235825,
+        "latent_smooth": 0.0002919808536668766
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.6390383537404588,
+        "high_chroma": 0.38662079745894334,
+        "high_texture": 0.5826882223818819,
+        "medium_chroma": 0.377268535979061,
+        "medium_texture": 0.5168826981807643,
+        "low_chroma": 0.2919965180963855,
+        "low_texture": 0.2227025503814923,
+        "high_mean_chroma": 0.1483797514499708,
+        "high_mean_texture": 0.4684952394295021,
+        "medium_mean_chroma": 0.16651635497687256,
+        "medium_mean_texture": 0.410880609900931,
+        "low_mean_chroma": 0.12232015691915687,
+        "low_mean_texture": 0.13695916339011927,
+        "latent_smooth": 0.7923893986083057
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": 0.011542413568934722,
+        "high_chroma": 0.01408733773097518,
+        "high_texture": 0.07747334736116693,
+        "medium_chroma": -0.014630722998967486,
+        "medium_texture": 0.031058588835477942,
+        "low_chroma": -0.011109784568948343,
+        "low_texture": 0.03367056888475895,
+        "high_mean_chroma": 0.026091112908797634,
+        "high_mean_texture": 0.06167476752110438,
+        "medium_mean_chroma": -0.0023448239092443124,
+        "medium_mean_texture": -0.005930610267487734,
+        "low_mean_chroma": -0.003305712364081496,
+        "low_mean_texture": -0.045959149509755375,
+        "latent_smooth": 0.001672420062563219
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": 0.007519117125436165,
+        "high_chroma": -0.020325385229427055,
+        "high_texture": 0.2701907874476062,
+        "medium_chroma": -0.020771153074825802,
+        "medium_texture": 0.2715753590057244,
+        "low_chroma": -0.03334862368699789,
+        "low_texture": 0.21048139302028954,
+        "high_mean_chroma": -0.03223642791928737,
+        "high_mean_texture": 0.20566857372416533,
+        "medium_mean_chroma": -0.021777109155778466,
+        "medium_mean_texture": 0.1656017179001046,
+        "low_mean_chroma": -0.021624069550794753,
+        "low_mean_texture": 0.12839175946908504,
+        "latent_smooth": -0.00425834207350153
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": 0.0043648289152332905,
+        "high_chroma": -0.010579723593624312,
+        "high_texture": 0.3497967543199939,
+        "medium_chroma": 0.00946133793002405,
+        "medium_texture": 0.31915395954296044,
+        "low_chroma": 0.010566624136294948,
+        "low_texture": 0.1701928820895288,
+        "high_mean_chroma": 0.018339887823281928,
+        "high_mean_texture": 0.2643377483873521,
+        "medium_mean_chroma": 0.028164769885229226,
+        "medium_mean_texture": 0.22490857232384082,
+        "low_mean_chroma": 0.008328098312253599,
+        "low_mean_texture": 0.03341444930776236,
+        "latent_smooth": 0.006540712509407034
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.655447202887954,
+        "high_chroma": 0.24417278311316004,
+        "high_texture": 0.16854015876711861,
+        "medium_chroma": 0.28930394880767707,
+        "medium_texture": 0.1314087155985763,
+        "low_chroma": 0.2290577405841973,
+        "low_texture": 0.07656680835160405,
+        "high_mean_chroma": 0.08559853685590856,
+        "high_mean_texture": 0.13521358214145185,
+        "medium_mean_chroma": 0.13187461726116392,
+        "medium_mean_texture": 0.049549383353459486,
+        "low_mean_chroma": 0.12040058926478268,
+        "low_mean_texture": 0.11468866906088376,
+        "latent_smooth": 0.7374680899022436
+      }
+    ]
+  },
+  {
+    "size": 2048,
+    "source": "h3",
+    "draws": [
+      {
+        "scene": "portrait_large",
+        "seed": 404,
+        "caption": "portrait",
+        "sha256": "d7eefb7938af8e488001fa2c1cccf5d58f1e977b7ea74cc5bbc671a2f1b6e9cb",
+        "cells": 7652,
+        "decoder_seed": 929,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 1496,
+              "y": 1840,
+              "magnitude": 5.521676063537598
+            },
+            "control": {
+              "x": 936,
+              "y": 1056,
+              "magnitude": 3.4792895317077637
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 888,
+              "y": 1624,
+              "magnitude": 4.495699882507324
+            },
+            "control": {
+              "x": 8,
+              "y": 576,
+              "magnitude": 3.8478450775146484
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 1240,
+              "y": 624,
+              "magnitude": 5.465303421020508
+            },
+            "control": {
+              "x": 1240,
+              "y": 624,
+              "magnitude": 5.404087543487549
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_2048_portrait_7583",
+        "seed": 7583,
+        "caption": "portrait",
+        "sha256": "820dcbdc0d06b6022a76380cf38ff8f92993fc658399c2d0c4fb440384359d1d",
+        "cells": 2964,
+        "decoder_seed": 941,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 1712,
+              "y": 2040,
+              "magnitude": 6.902482986450195
+            },
+            "control": {
+              "x": 1616,
+              "y": 1608,
+              "magnitude": 4.239273548126221
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 1720,
+              "y": 2040,
+              "magnitude": 6.568460464477539
+            },
+            "control": {
+              "x": 1616,
+              "y": 1608,
+              "magnitude": 5.120849132537842
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 2040,
+              "y": 1168,
+              "magnitude": 9.921022415161133
+            },
+            "control": {
+              "x": 2040,
+              "y": 1168,
+              "magnitude": 9.64688777923584
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_2048_portrait_99281",
+        "seed": 99281,
+        "caption": "portrait",
+        "sha256": "8738c0a026a79da6b83c2d93c5b89cbd6cbbd2c5d2dbde3689b300351d825ea6",
+        "cells": 1171,
+        "decoder_seed": 944,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 2040,
+              "y": 2024,
+              "magnitude": 5.415371417999268
+            },
+            "control": {
+              "x": 888,
+              "y": 1608,
+              "magnitude": 4.436827659606934
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 888,
+              "y": 1608,
+              "magnitude": 4.84465217590332
+            },
+            "control": {
+              "x": 1176,
+              "y": 1496,
+              "magnitude": 4.978720664978027
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 1264,
+              "y": 1608,
+              "magnitude": 7.274839401245117
+            },
+            "control": {
+              "x": 1816,
+              "y": 1872,
+              "magnitude": 7.303020477294922
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_2048_type_404",
+        "seed": 404,
+        "caption": "type",
+        "sha256": "d14c5031038f1d0cb0aafbf7e4e1fafd3631ef6ebd976fec9b003fd8930eca1c",
+        "cells": 13347,
+        "decoder_seed": 939,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 992,
+              "y": 784,
+              "magnitude": 4.60089111328125
+            },
+            "control": {
+              "x": 40,
+              "y": 1904,
+              "magnitude": 3.927532196044922
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 496,
+              "y": 1928,
+              "magnitude": 4.050265312194824
+            },
+            "control": {
+              "x": 1416,
+              "y": 1800,
+              "magnitude": 3.584538459777832
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 1608,
+              "y": 1624,
+              "magnitude": 7.536133766174316
+            },
+            "control": {
+              "x": 1608,
+              "y": 1624,
+              "magnitude": 6.566832542419434
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_2048_type_7583",
+        "seed": 7583,
+        "caption": "type",
+        "sha256": "7b4a1f5ac64ce224f7f3dcdb650d1118709c8a45cad849bf77be993daa611bda",
+        "cells": 12435,
+        "decoder_seed": 942,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 896,
+              "y": 896,
+              "magnitude": 4.107302665710449
+            },
+            "control": {
+              "x": 984,
+              "y": 1608,
+              "magnitude": 3.3949947357177734
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 896,
+              "y": 896,
+              "magnitude": 4.1928606033325195
+            },
+            "control": {
+              "x": 1064,
+              "y": 1616,
+              "magnitude": 3.8982393741607666
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 1056,
+              "y": 952,
+              "magnitude": 4.567732334136963
+            },
+            "control": {
+              "x": 1064,
+              "y": 1616,
+              "magnitude": 4.876301288604736
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_2048_type_99281",
+        "seed": 99281,
+        "caption": "type",
+        "sha256": "9689086ff409339ae7f5b450755624267dee0dd37b4789c6d5bf43a8c3779ab6",
+        "cells": 14198,
+        "decoder_seed": 945,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 856,
+              "y": 1880,
+              "magnitude": 5.028378486633301
+            },
+            "control": {
+              "x": 1800,
+              "y": 1800,
+              "magnitude": 3.75717830657959
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 856,
+              "y": 1880,
+              "magnitude": 5.307647705078125
+            },
+            "control": {
+              "x": 1304,
+              "y": 1816,
+              "magnitude": 4.193944931030273
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 856,
+              "y": 728,
+              "magnitude": 6.7972493171691895
+            },
+            "control": {
+              "x": 856,
+              "y": 728,
+              "magnitude": 6.693757057189941
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_2048_fog_404",
+        "seed": 404,
+        "caption": "fog",
+        "sha256": "4638886055e259ad96e45082a6ba370a93f5d5dd44883ea2058525ad8de026ca",
+        "cells": 14163,
+        "decoder_seed": 940,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 712,
+              "y": 976,
+              "magnitude": 6.636659622192383
+            },
+            "control": {
+              "x": 696,
+              "y": 976,
+              "magnitude": 4.236520767211914
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 720,
+              "y": 1400,
+              "magnitude": 4.8498921394348145
+            },
+            "control": {
+              "x": 1072,
+              "y": 1256,
+              "magnitude": 4.458905220031738
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 680,
+              "y": 1000,
+              "magnitude": 9.179917335510254
+            },
+            "control": {
+              "x": 680,
+              "y": 1000,
+              "magnitude": 9.627016067504883
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_2048_fog_7583",
+        "seed": 7583,
+        "caption": "fog",
+        "sha256": "cb0d4094c9c9d97f492c10c0f4dfa87da0da65ec07614d2bc8cec594b9ee56e2",
+        "cells": 14745,
+        "decoder_seed": 943,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 1024,
+              "y": 1312,
+              "magnitude": 6.494507312774658
+            },
+            "control": {
+              "x": 1240,
+              "y": 1608,
+              "magnitude": 5.5550971031188965
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 72,
+              "y": 1736,
+              "magnitude": 4.462632179260254
+            },
+            "control": {
+              "x": 1240,
+              "y": 1608,
+              "magnitude": 4.019373893737793
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 1040,
+              "y": 1600,
+              "magnitude": 6.607297897338867
+            },
+            "control": {
+              "x": 1016,
+              "y": 1312,
+              "magnitude": 7.491805553436279
+            }
+          }
+        }
+      },
+      {
+        "scene": "cross_2048_fog_99281",
+        "seed": 99281,
+        "caption": "fog",
+        "sha256": "0dd3b76ab4759d3358e3dab0fcbc211da298448d6af3420ecbd7cb493594127b",
+        "cells": 15678,
+        "decoder_seed": 946,
+        "peak": {
+          "high": {
+            "direct": {
+              "x": 1088,
+              "y": 1184,
+              "magnitude": 4.280455589294434
+            },
+            "control": {
+              "x": 736,
+              "y": 1328,
+              "magnitude": 3.2029690742492676
+            }
+          },
+          "medium": {
+            "direct": {
+              "x": 1688,
+              "y": 1448,
+              "magnitude": 4.737494468688965
+            },
+            "control": {
+              "x": 1688,
+              "y": 1448,
+              "magnitude": 4.3229217529296875
+            }
+          },
+          "low": {
+            "direct": {
+              "x": 1080,
+              "y": 1224,
+              "magnitude": 6.450145244598389
+            },
+            "control": {
+              "x": 1080,
+              "y": 1224,
+              "magnitude": 6.2499542236328125
+            }
+          }
+        }
+      }
+    ],
+    "contrasts": {
+      "latent": {
+        "same": 0.7097011369328751,
+        "different": 0.0022001798626426114,
+        "delta": 0.7075009570702324,
+        "rank": 1,
+        "orders": 36
+      },
+      "high_chroma": {
+        "same": 0.22777267953766517,
+        "different": 0.0025697695549353394,
+        "delta": 0.22520290998272982,
+        "rank": 1,
+        "orders": 36
+      },
+      "high_texture": {
+        "same": 0.19316039091724282,
+        "different": 0.09692027305871323,
+        "delta": 0.0962401178585296,
+        "rank": 1,
+        "orders": 36
+      },
+      "medium_chroma": {
+        "same": 0.24169545717160668,
+        "different": -0.0004016463291587129,
+        "delta": 0.24209710350076538,
+        "rank": 1,
+        "orders": 36
+      },
+      "medium_texture": {
+        "same": 0.18380337426598317,
+        "different": 0.09134995352240229,
+        "delta": 0.09245342074358089,
+        "rank": 1,
+        "orders": 36
+      },
+      "low_chroma": {
+        "same": 0.1924453188413446,
+        "different": 0.0013401026226757347,
+        "delta": 0.19110521621866888,
+        "rank": 1,
+        "orders": 36
+      },
+      "low_texture": {
+        "same": 0.17770906764612482,
+        "different": 0.08567641851098663,
+        "delta": 0.09203264913513819,
+        "rank": 1,
+        "orders": 36
+      },
+      "high_mean_chroma": {
+        "same": 0.11359449792060623,
+        "different": 0.0013530637212838365,
+        "delta": 0.11224143419932239,
+        "rank": 1,
+        "orders": 36
+      },
+      "high_mean_texture": {
+        "same": 0.12462275847962243,
+        "different": 0.07538304197018363,
+        "delta": 0.0492397165094388,
+        "rank": 2,
+        "orders": 36
+      },
+      "medium_mean_chroma": {
+        "same": 0.11825193681424012,
+        "different": 0.002248138592300909,
+        "delta": 0.11600379822193921,
+        "rank": 1,
+        "orders": 36
+      },
+      "medium_mean_texture": {
+        "same": 0.11974769579017852,
+        "different": 0.0681595212493532,
+        "delta": 0.051588174540825316,
+        "rank": 2,
+        "orders": 36
+      },
+      "low_mean_chroma": {
+        "same": 0.12466369545018141,
+        "different": 7.221667820802567e-05,
+        "delta": 0.12459147877197338,
+        "rank": 1,
+        "orders": 36
+      },
+      "low_mean_texture": {
+        "same": 0.13494445496049082,
+        "different": 0.05642069891364235,
+        "delta": 0.07852375604684847,
+        "rank": 1,
+        "orders": 36
+      },
+      "latent_smooth": {
+        "same": 0.7953297403570961,
+        "different": -0.0024743425070530116,
+        "delta": 0.7978040828641492,
+        "rank": 1,
+        "orders": 36
+      }
+    },
+    "shared": {
+      "high_chroma": {
+        "maxima": {
+          "same": 2.1638020939297147,
+          "different": 2.0522221790419684,
+          "delta": 0.11157991488774632,
+          "rank": 7,
+          "orders": 36
+        },
+        "matched": {
+          "value": 2.976250171661377,
+          "x": 1240,
+          "y": 1608,
+          "direction": "B\u2212R",
+          "direct": [
+            2.976250171661377,
+            4.825780868530273
+          ],
+          "control": [
+            1.941406488418579,
+            5.713125228881836
+          ],
+          "repeat": [
+            3.4621875286102295,
+            4.468281269073486
+          ],
+          "seed_a": 7583,
+          "seed_b": 7583,
+          "scene_a": "cross_2048_type_7583",
+          "scene_b": "cross_2048_fog_7583",
+          "cells": 11746
+        },
+        "different": {
+          "value": 2.989374876022339,
+          "x": 1256,
+          "y": 1416,
+          "direction": "B\u2212R",
+          "direct": [
+            3.1471877098083496,
+            2.989374876022339
+          ],
+          "control": [
+            3.0135936737060547,
+            2.9057812690734863
+          ],
+          "repeat": [
+            3.0551562309265137,
+            3.16796875
+          ],
+          "seed_a": 404,
+          "seed_b": 7583,
+          "scene_a": "cross_2048_type_404",
+          "scene_b": "cross_2048_fog_7583",
+          "cells": 12181
+        }
+      },
+      "high_texture": {
+        "maxima": {
+          "same": 2.7048664887746177,
+          "different": 2.793661336104075,
+          "delta": -0.0887948473294573,
+          "rank": 26,
+          "orders": 36
+        },
+        "matched": {
+          "value": 4.796840667724609,
+          "x": 1816,
+          "y": 1032,
+          "direction": "increase",
+          "direct": [
+            4.9139485359191895,
+            4.796840667724609
+          ],
+          "control": [
+            2.056152582168579,
+            1.5721733570098877
+          ],
+          "repeat": [
+            4.561061382293701,
+            4.555149078369141
+          ],
+          "seed_a": 404,
+          "seed_b": 404,
+          "scene_a": "portrait_large",
+          "scene_b": "cross_2048_fog_404",
+          "cells": 6434
+        },
+        "different": {
+          "value": 4.528530120849609,
+          "x": 1672,
+          "y": 1624,
+          "direction": "increase",
+          "direct": [
+            5.030162811279297,
+            4.528530120849609
+          ],
+          "control": [
+            3.2671923637390137,
+            1.0802788734436035
+          ],
+          "repeat": [
+            4.9288835525512695,
+            4.192282676696777
+          ],
+          "seed_a": 7583,
+          "seed_b": 404,
+          "scene_a": "cross_2048_portrait_7583",
+          "scene_b": "cross_2048_fog_404",
+          "cells": 2431
+        }
+      },
+      "medium_chroma": {
+        "maxima": {
+          "same": 2.1900130642784967,
+          "different": 1.9986016816563077,
+          "delta": 0.19141138262218904,
+          "rank": 2,
+          "orders": 36
+        },
+        "matched": {
+          "value": 3.144843578338623,
+          "x": 1240,
+          "y": 1608,
+          "direction": "B\u2212R",
+          "direct": [
+            3.144843578338623,
+            3.7646875381469727
+          ],
+          "control": [
+            2.303593873977661,
+            4.141093730926514
+          ],
+          "repeat": [
+            3.304374933242798,
+            3.870781421661377
+          ],
+          "seed_a": 7583,
+          "seed_b": 7583,
+          "scene_a": "cross_2048_type_7583",
+          "scene_b": "cross_2048_fog_7583",
+          "cells": 11746
+        },
+        "different": {
+          "value": 2.684687376022339,
+          "x": 1288,
+          "y": 1656,
+          "direction": "R\u2212G",
+          "direct": [
+            3.160468578338623,
+            2.684687376022339
+          ],
+          "control": [
+            1.6270313262939453,
+            1.974374771118164
+          ],
+          "repeat": [
+            2.878906011581421,
+            2.8859376907348633
+          ],
+          "seed_a": 99281,
+          "seed_b": 7583,
+          "scene_a": "cross_2048_portrait_99281",
+          "scene_b": "cross_2048_fog_7583",
+          "cells": 901
+        }
+      },
+      "medium_texture": {
+        "maxima": {
+          "same": 2.15711948606703,
+          "different": 2.436013890637292,
+          "delta": -0.27889440457026193,
+          "rank": 35,
+          "orders": 36
+        },
+        "matched": {
+          "value": 3.7637112140655518,
+          "x": 1816,
+          "y": 1032,
+          "direction": "increase",
+          "direct": [
+            4.124200344085693,
+            3.7637112140655518
+          ],
+          "control": [
+            1.9328153133392334,
+            1.41628098487854
+          ],
+          "repeat": [
+            3.952681064605713,
+            3.889692544937134
+          ],
+          "seed_a": 404,
+          "seed_b": 404,
+          "scene_a": "portrait_large",
+          "scene_b": "cross_2048_fog_404",
+          "cells": 6434
+        },
+        "different": {
+          "value": 3.8815245628356934,
+          "x": 1064,
+          "y": 1736,
+          "direction": "increase",
+          "direct": [
+            3.8815245628356934,
+            4.363183975219727
+          ],
+          "control": [
+            1.303605079650879,
+            0.7827991247177124
+          ],
+          "repeat": [
+            3.75547456741333,
+            3.4118950366973877
+          ],
+          "seed_a": 404,
+          "seed_b": 99281,
+          "scene_a": "portrait_large",
+          "scene_b": "cross_2048_type_99281",
+          "cells": 6674
+        }
+      },
+      "low_chroma": {
+        "maxima": {
+          "same": 2.7574884361690946,
+          "different": 2.5960706207487316,
+          "delta": 0.16141781542036293,
+          "rank": 7,
+          "orders": 36
+        },
+        "matched": {
+          "value": 3.0615625381469727,
+          "x": 1624,
+          "y": 1480,
+          "direction": "R\u2212G",
+          "direct": [
+            3.0615625381469727,
+            3.587031364440918
+          ],
+          "control": [
+            2.8993749618530273,
+            2.5826563835144043
+          ],
+          "seed_a": 404,
+          "seed_b": 404,
+          "scene_a": "portrait_large",
+          "scene_b": "cross_2048_fog_404",
+          "cells": 6434
+        },
+        "different": {
+          "value": 4.150937557220459,
+          "x": 1608,
+          "y": 1608,
+          "direction": "G\u2212R",
+          "direct": [
+            6.359375,
+            4.150937557220459
+          ],
+          "control": [
+            9.141874313354492,
+            2.888124942779541
+          ],
+          "seed_a": 7583,
+          "seed_b": 404,
+          "scene_a": "cross_2048_portrait_7583",
+          "scene_b": "cross_2048_type_404",
+          "cells": 1822
+        }
+      },
+      "low_texture": {
+        "maxima": {
+          "same": 1.7127005259195964,
+          "different": 2.0018661618232727,
+          "delta": -0.2891656359036763,
+          "rank": 35,
+          "orders": 36
+        },
+        "matched": {
+          "value": 2.8546838760375977,
+          "x": 1848,
+          "y": 1544,
+          "direction": "increase",
+          "direct": [
+            2.936306953430176,
+            2.8546838760375977
+          ],
+          "control": [
+            1.282928705215454,
+            0.994800329208374
+          ],
+          "seed_a": 404,
+          "seed_b": 404,
+          "scene_a": "portrait_large",
+          "scene_b": "cross_2048_fog_404",
+          "cells": 6434
+        },
+        "different": {
+          "value": 3.569027900695801,
+          "x": 1064,
+          "y": 1880,
+          "direction": "increase",
+          "direct": [
+            3.569027900695801,
+            6.153215408325195
+          ],
+          "control": [
+            2.3615071773529053,
+            6.161264419555664
+          ],
+          "seed_a": 404,
+          "seed_b": 99281,
+          "scene_a": "portrait_large",
+          "scene_b": "cross_2048_type_99281",
+          "cells": 6674
+        }
+      }
+    },
+    "pairs": [
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.7241999420252097,
+        "high_chroma": 0.2194962109008526,
+        "high_texture": 0.21990174692963002,
+        "medium_chroma": 0.23469882538268322,
+        "medium_texture": 0.19616383803545948,
+        "low_chroma": 0.21857918208793256,
+        "low_texture": 0.14942888024528483,
+        "high_mean_chroma": 0.1290821097876505,
+        "high_mean_texture": 0.17107081538253927,
+        "medium_mean_chroma": 0.12196156030380469,
+        "medium_mean_texture": 0.1303378548840314,
+        "low_mean_chroma": 0.1398828292988402,
+        "low_mean_texture": 0.10046796071614648,
+        "latent_smooth": 0.8717973001434898
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": 0.003527149784885702,
+        "high_chroma": -0.017933135636346385,
+        "high_texture": 0.04111939734960988,
+        "medium_chroma": -0.020771816441115632,
+        "medium_texture": 0.032403595908242024,
+        "low_chroma": -0.016092539347572443,
+        "low_texture": 0.05407506075230362,
+        "high_mean_chroma": -0.0077245346682712655,
+        "high_mean_texture": 0.05210072630610611,
+        "medium_mean_chroma": -0.01683862531384166,
+        "medium_mean_texture": 0.02549226223987447,
+        "low_mean_chroma": -0.0025755659051639886,
+        "low_mean_texture": 0.0323461658322216,
+        "latent_smooth": 0.004543811301281986
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": 0.0035618534101988864,
+        "high_chroma": 0.01571904553903172,
+        "high_texture": 0.02833889849936264,
+        "medium_chroma": 0.023623661285589636,
+        "medium_texture": 0.03625067503555167,
+        "low_chroma": -0.0003054862974678455,
+        "low_texture": 0.018040426756537758,
+        "high_mean_chroma": 0.021248566862228677,
+        "high_mean_texture": 0.0584768189556795,
+        "medium_mean_chroma": 0.026328237441173935,
+        "medium_mean_texture": 0.04146018441352151,
+        "low_mean_chroma": 0.003978545216800826,
+        "low_mean_texture": 0.023681500405036006,
+        "latent_smooth": 0.005038096155599855
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": 0.003716721462421745,
+        "high_chroma": 0.007873438720052672,
+        "high_texture": 0.01559795730963185,
+        "medium_chroma": 0.019805792035476107,
+        "medium_texture": 0.006808921624918776,
+        "low_chroma": 0.0360961260553786,
+        "low_texture": 0.10318878197099471,
+        "high_mean_chroma": -0.023945657999806795,
+        "high_mean_texture": -0.015373050943325856,
+        "medium_mean_chroma": -0.005977559667090046,
+        "medium_mean_texture": -0.044696284433151955,
+        "low_mean_chroma": 0.01367454603945579,
+        "low_mean_texture": 0.06447837646247734,
+        "latent_smooth": -0.0065915176001607205
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.6780596185867295,
+        "high_chroma": 0.10199719790199453,
+        "high_texture": 0.09223097519710102,
+        "medium_chroma": 0.1175761800957792,
+        "medium_texture": 0.09521875413224368,
+        "low_chroma": 0.09181604938144135,
+        "low_texture": 0.15824959907675554,
+        "high_mean_chroma": 0.056815828224877525,
+        "high_mean_texture": 0.002139775611906843,
+        "medium_mean_chroma": 0.03855691411131936,
+        "medium_mean_texture": 0.044070686784063555,
+        "low_mean_chroma": 0.06123496310034781,
+        "low_mean_texture": 0.18071847046613596,
+        "latent_smooth": 0.7401122891327181
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": -0.003089769525164313,
+        "high_chroma": 0.029637704909700493,
+        "high_texture": 0.025586799066230764,
+        "medium_chroma": 0.026690727655260087,
+        "medium_texture": 0.004019820109584718,
+        "low_chroma": 0.013581856614572977,
+        "low_texture": -0.018503230307887385,
+        "high_mean_chroma": 0.021532356992577988,
+        "high_mean_texture": -0.030154661025090766,
+        "medium_mean_chroma": 0.019995751668657753,
+        "medium_mean_texture": -0.05947622688277834,
+        "low_mean_chroma": 0.014197018743464757,
+        "low_mean_texture": -0.03927930910879777,
+        "latent_smooth": -0.01037439791590117
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": -0.0026657106950702994,
+        "high_chroma": 0.02353767857597936,
+        "high_texture": -0.002343147318262815,
+        "medium_chroma": -0.007024026478957604,
+        "medium_texture": -0.009501660119796793,
+        "low_chroma": 0.031354244295996626,
+        "low_texture": 0.018960436933184263,
+        "high_mean_chroma": -0.02400016394916235,
+        "high_mean_texture": 0.005639336767994624,
+        "medium_mean_chroma": -0.019955393708100698,
+        "medium_mean_texture": -0.003290267570898043,
+        "low_mean_chroma": -0.002020327036989318,
+        "low_mean_texture": 0.07941267501643404,
+        "latent_smooth": -0.017156583768053436
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": 0.00027933063908859134,
+        "high_chroma": -0.03150293651623777,
+        "high_texture": 0.15438741934165975,
+        "medium_chroma": -0.05604690360015591,
+        "medium_texture": 0.1448880629822168,
+        "low_chroma": -0.02941690963305041,
+        "low_texture": 0.20847334347763546,
+        "high_mean_chroma": -0.018137639656367735,
+        "high_mean_texture": 0.16999385027241234,
+        "medium_mean_chroma": -0.06504766653028235,
+        "medium_mean_texture": 0.17661295810069425,
+        "low_mean_chroma": -0.05812459929698077,
+        "low_mean_texture": 0.13403459139877927,
+        "latent_smooth": -0.007274326602345432
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.6126712724993766,
+        "high_chroma": 0.10584702168974026,
+        "high_texture": 0.10056366391678383,
+        "medium_chroma": 0.11624245576164047,
+        "medium_texture": 0.06959637136639127,
+        "low_chroma": -0.022613081845052563,
+        "low_texture": 0.040618925562306944,
+        "high_mean_chroma": 0.04047681907103295,
+        "high_mean_texture": 0.045941823160720215,
+        "medium_mean_chroma": 0.06267616897556248,
+        "medium_mean_texture": 0.009500723922321676,
+        "low_mean_chroma": -0.022918415381516306,
+        "low_mean_texture": 0.008895046530052872,
+        "latent_smooth": 0.6486399486208505
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.7719347796002175,
+        "high_chroma": 0.28391414023616884,
+        "high_texture": 0.1370732170568646,
+        "medium_chroma": 0.2832682330049563,
+        "medium_texture": 0.13521401536199137,
+        "low_chroma": 0.3537654405428951,
+        "low_texture": 0.17428858821227455,
+        "high_mean_chroma": 0.15931889617827888,
+        "high_mean_texture": 0.10561486115373818,
+        "medium_mean_chroma": 0.16336329478730915,
+        "medium_mean_texture": 0.13047915640283178,
+        "low_mean_chroma": 0.264827447256223,
+        "low_mean_texture": 0.18868335445696996,
+        "latent_smooth": 0.8876321985242263
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": -0.0009618812070339864,
+        "high_chroma": -0.005262584098783464,
+        "high_texture": 0.016377833005669914,
+        "medium_chroma": -0.0018254585824875585,
+        "medium_texture": 0.0048884522445088435,
+        "low_chroma": -0.0009017569218155009,
+        "low_texture": -0.009040760120705121,
+        "high_mean_chroma": 0.0029309710782790648,
+        "high_mean_texture": 0.012783104904367664,
+        "medium_mean_chroma": 0.0010537377850650153,
+        "medium_mean_texture": 0.021663921249220907,
+        "low_mean_chroma": 0.004742533711065292,
+        "low_mean_texture": 0.025632648996359357,
+        "latent_smooth": -0.0010100288981028734
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": 0.0028074370148106456,
+        "high_chroma": 0.0017320385533805718,
+        "high_texture": 0.007315225118907625,
+        "medium_chroma": 0.003214530631514001,
+        "medium_texture": 0.014508514984700238,
+        "low_chroma": 0.004120386112987858,
+        "low_texture": 0.015737669334579624,
+        "high_mean_chroma": 0.020721142821579306,
+        "high_mean_texture": -0.0019488864442994474,
+        "medium_mean_chroma": 0.015424021270313625,
+        "medium_mean_texture": 0.03504994714256083,
+        "low_mean_chroma": 0.007498240256737366,
+        "low_mean_texture": 0.028128099099019917,
+        "latent_smooth": 0.0030827432044905284
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": 0.002230971410547289,
+        "high_chroma": 0.0030565795139137794,
+        "high_texture": 0.08890397224372529,
+        "medium_chroma": 4.280117118513968e-05,
+        "medium_texture": 0.12853860320289132,
+        "low_chroma": -0.01322913612945494,
+        "low_texture": 0.08392093476473945,
+        "high_mean_chroma": -0.023055356741838368,
+        "high_mean_texture": 0.09090439529884861,
+        "medium_mean_chroma": -0.004111241895848305,
+        "medium_mean_texture": 0.14182853965581863,
+        "low_mean_chroma": -0.017535635361191168,
+        "low_mean_texture": 0.041546020029451486,
+        "latent_smooth": 0.011939630427790907
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.7805620555107377,
+        "high_chroma": 0.1970201498807026,
+        "high_texture": 0.20884332868672267,
+        "medium_chroma": 0.20591028165331093,
+        "medium_texture": 0.18958115173845191,
+        "low_chroma": 0.1308435037088937,
+        "low_texture": 0.16213335537389947,
+        "high_mean_chroma": 0.10389818703091966,
+        "high_mean_texture": 0.028517152642783733,
+        "medium_mean_chroma": 0.12785149039716012,
+        "medium_mean_texture": 0.06067636382461248,
+        "low_mean_chroma": 0.104562887886893,
+        "low_mean_texture": 0.150286540319434,
+        "latent_smooth": 0.8058612079415565
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": 0.00045329553187282604,
+        "high_chroma": -0.014986723419364377,
+        "high_texture": -0.0038670012854614346,
+        "medium_chroma": -0.01317266360809679,
+        "medium_texture": 0.010208975113445172,
+        "low_chroma": 0.0004157531697189493,
+        "low_texture": 0.05290176612121127,
+        "high_mean_chroma": -0.02323047072454656,
+        "high_mean_texture": 0.012398703966049439,
+        "medium_mean_chroma": -0.00427695224893808,
+        "medium_mean_texture": 0.04412212329581342,
+        "low_mean_chroma": -0.005783170808023776,
+        "low_mean_texture": 0.032622545846603145,
+        "latent_smooth": -0.008901767929417785
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": 0.0042191610139574965,
+        "high_chroma": 0.010534538629456299,
+        "high_texture": 0.17748901950086438,
+        "medium_chroma": 0.011739862582424723,
+        "medium_texture": 0.19653924293752717,
+        "low_chroma": 0.009736235464447685,
+        "low_texture": 0.18299444265134368,
+        "high_mean_chroma": 0.019886963445237233,
+        "high_mean_texture": 0.11507277983359121,
+        "medium_mean_chroma": 0.03238462953396306,
+        "medium_mean_texture": 0.11712486562881984,
+        "low_mean_chroma": -0.00015934542217237532,
+        "low_mean_texture": 0.03143832470076778,
+        "latent_smooth": -0.0066308859328012264
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": 0.0003610454375410705,
+        "high_chroma": -0.00436532836500762,
+        "high_texture": 0.1515153115427791,
+        "medium_chroma": -0.030244291535627497,
+        "medium_texture": 0.15186091893275683,
+        "low_chroma": -0.0027325441337418535,
+        "low_texture": 0.09018012141782754,
+        "high_mean_chroma": -0.0034411761084513475,
+        "high_mean_texture": 0.08802634648004298,
+        "medium_mean_chroma": -0.006690298367691042,
+        "medium_mean_texture": 0.09209035972856564,
+        "low_mean_chroma": 0.02099744552418328,
+        "low_mean_texture": 0.1141998723401114,
+        "latent_smooth": -0.013746954276172183
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.7504080729019384,
+        "high_chroma": 0.14663234566351724,
+        "high_texture": 0.20254866138365568,
+        "medium_chroma": 0.15177772428712535,
+        "medium_texture": 0.20284559201357738,
+        "low_chroma": 0.09110766928498251,
+        "low_texture": 0.17455652123765247,
+        "high_mean_chroma": 0.08624164593890642,
+        "high_mean_texture": 0.106368113694018,
+        "medium_mean_chroma": 0.09346409210121795,
+        "medium_mean_texture": 0.09712816522918824,
+        "low_mean_chroma": 0.09070482471053432,
+        "low_mean_texture": 0.09551865084713973,
+        "latent_smooth": 0.8115392793394594
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.7301266692332969,
+        "high_chroma": 0.3869475067305982,
+        "high_texture": 0.18799447677495648,
+        "medium_chroma": 0.41563777911109345,
+        "medium_texture": 0.17605152019865905,
+        "low_chroma": 0.3339868086446446,
+        "low_texture": 0.19359909982340823,
+        "high_mean_chroma": 0.20365615265768622,
+        "high_mean_texture": 0.1732199656542487,
+        "medium_mean_chroma": 0.22007729308129528,
+        "medium_mean_texture": 0.1406430194330921,
+        "low_mean_chroma": 0.24368339604276476,
+        "low_mean_texture": 0.12437864491649513,
+        "latent_smooth": 0.8666864938627503
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": 0.006553086796607478,
+        "high_chroma": 0.015150074186030952,
+        "high_texture": 0.127800473880355,
+        "medium_chroma": 0.01407714015177651,
+        "medium_texture": 0.09742197004435142,
+        "low_chroma": 0.011203796464813535,
+        "low_texture": 0.13611224201126612,
+        "high_mean_chroma": 0.029571546423125063,
+        "high_mean_texture": 0.10072281462223613,
+        "medium_mean_chroma": 0.020872455459768194,
+        "medium_mean_texture": 0.05885161724794324,
+        "low_mean_chroma": 0.02464857085555562,
+        "low_mean_texture": 0.08841885838903066,
+        "latent_smooth": 0.0012295276718295863
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": -0.00520064571823638,
+        "high_chroma": 0.008422246261912434,
+        "high_texture": 0.07335258468782269,
+        "medium_chroma": -0.0027600597045961805,
+        "medium_texture": 0.06059759646730466,
+        "low_chroma": -0.011030228058200173,
+        "low_texture": 0.11615140447113151,
+        "high_mean_chroma": 0.019435323951616554,
+        "high_mean_texture": 0.04165438401800416,
+        "medium_mean_chroma": 0.01458300329164408,
+        "medium_mean_texture": 0.02776719322497115,
+        "low_mean_chroma": -0.004821660351606533,
+        "low_mean_texture": 0.06579607611622436,
+        "latent_smooth": -0.004205287991961739
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": 0.013532757457520443,
+        "high_chroma": -9.766078407725044e-05,
+        "high_texture": 0.20809030970784326,
+        "medium_chroma": 0.011534063775762644,
+        "medium_texture": 0.23524980474357013,
+        "low_chroma": -0.005615636476916852,
+        "low_texture": 0.1545291880231054,
+        "high_mean_chroma": 0.012690163379452755,
+        "high_mean_texture": 0.19944497414018544,
+        "medium_mean_chroma": 0.01803731025325876,
+        "medium_mean_texture": 0.2021021217505647,
+        "low_mean_chroma": 0.0007507052197582522,
+        "low_mean_texture": 0.11717490808476869,
+        "latent_smooth": 0.001042168174729484
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.7234605855480318,
+        "high_chroma": 0.37906046452099845,
+        "high_texture": 0.46669833989763854,
+        "medium_chroma": 0.37533395055203894,
+        "medium_texture": 0.503836700106642,
+        "low_chroma": 0.3160417395970923,
+        "low_texture": 0.44037311245124794,
+        "high_mean_chroma": 0.1804136275506386,
+        "high_mean_texture": 0.42178479010611164,
+        "medium_mean_chroma": 0.1688490843376884,
+        "medium_mean_texture": 0.41265254492284426,
+        "low_mean_chroma": 0.19557420132751308,
+        "low_mean_texture": 0.2593751317926399,
+        "latent_smooth": 0.8288886486106343
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": 0.004686863215447468,
+        "high_chroma": 0.003337560446178867,
+        "high_texture": 0.2579090598968501,
+        "medium_chroma": 0.009972321352467471,
+        "medium_texture": 0.260106917438999,
+        "low_chroma": -0.003865831301425154,
+        "low_texture": 0.20608963255018037,
+        "high_mean_chroma": -0.0070672460596898825,
+        "high_mean_texture": 0.22501232104971025,
+        "medium_mean_chroma": 0.0023246638518601708,
+        "medium_mean_texture": 0.1942886374177442,
+        "low_mean_chroma": -0.005875499498802465,
+        "low_mean_texture": 0.1265719486327912,
+        "latent_smooth": 0.0056204504066301566
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": 0.002387949196430076,
+        "high_chroma": -0.0022152971844248263,
+        "high_texture": 0.1292819304514005,
+        "medium_chroma": -0.00023067810934548932,
+        "medium_texture": 0.08079499265870305,
+        "low_chroma": 0.007224883757900868,
+        "low_texture": 0.060106925578948665,
+        "high_mean_chroma": 0.009218175010305679,
+        "high_mean_texture": 0.10756680403343594,
+        "medium_mean_chroma": 0.005221130642197764,
+        "medium_mean_texture": 0.08806295582928962,
+        "low_mean_chroma": -0.0008072687735248982,
+        "low_mean_texture": 0.05075607029765767,
+        "latent_smooth": -0.0010561237945017493
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": 0.0032036223017422654,
+        "high_chroma": 0.0036186126574406494,
+        "high_texture": 0.24770887205784975,
+        "medium_chroma": 0.004145363494069512,
+        "medium_texture": 0.1887137590937662,
+        "low_chroma": -0.006421366428008701,
+        "low_texture": 0.06825714681136236,
+        "high_mean_chroma": -0.002277817073158957,
+        "high_mean_texture": 0.12457399322735702,
+        "medium_mean_chroma": 0.007139291195306188,
+        "medium_mean_texture": 0.06781647444978361,
+        "low_mean_chroma": 0.008515367095178571,
+        "low_mean_texture": -0.0013867920933739292,
+        "latent_smooth": -8.671775988840115e-05
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.6158872364903375,
+        "high_chroma": 0.22903907831441378,
+        "high_texture": 0.12258910841183256,
+        "medium_chroma": 0.2748136846958322,
+        "medium_texture": 0.08572242544043238,
+        "low_chroma": 0.21848055816927192,
+        "low_texture": 0.10613352683229342,
+        "high_mean_chroma": 0.062447214845465324,
+        "high_mean_texture": 0.06694752891053524,
+        "medium_mean_chroma": 0.06746753323280366,
+        "medium_mean_texture": 0.05224074670862116,
+        "low_mean_chroma": 0.04442112481003292,
+        "low_mean_texture": 0.10617629459940343,
+        "latent_smooth": 0.6968102970381798
+      }
+    ]
+  }
+]

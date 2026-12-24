@@ -1,0 +1,81 @@
+{
+  "evaluation_sha256": {
+    "axis_v1_1k_taiga": "94ccf7f80e4378a952aea5f0560eb75e7b1d4bc7f4d0ab00ccf1519ab660413b",
+    "taiga_holdout_4klsdb_1k": "beea2ac6df1e3bab34a6baf89cc2d1b3f478213e0a8b37ae845e9caf5b8e43f7"
+  },
+  "rgb_count": {
+    "photos": 19957,
+    "4klsdb": 5995,
+    "relaion": 17989,
+    "danbooru": 12000,
+    "prism": 8963
+  },
+  "shards": 749,
+  "unique": 64904,
+  "eligible_sha256": "8ec123141980ea0a029a9630edf1910615a8c9313529a42f4b6deeb9cbe8a51e",
+  "ay_sha256": "15ca87961ba7f9fefbf3b46fa65ac01ae065e3a4c70cde743291f0ebdac364d7",
+  "peak": {
+    "axis_v1_1k_taiga": {
+      "photos": 0.9658955335617065,
+      "4klsdb": 0.9442474842071533,
+      "relaion": 0.9478070735931396,
+      "danbooru": 0.9266436100006104,
+      "prism": 0.9472106695175171
+    },
+    "taiga_holdout_4klsdb_1k": {
+      "photos": 0.913493275642395,
+      "4klsdb": 0.9056732058525085,
+      "relaion": 0.914151668548584,
+      "danbooru": 0.8682334423065186,
+      "prism": 0.8977279663085938
+    }
+  },
+  "exact_collisions": 0,
+  "candidates": [
+    {
+      "path": "rgb_4klsdb_20k/001.npy",
+      "row": 415,
+      "name": "axis_v1_1k_taiga",
+      "reference": 255,
+      "flipped": false,
+      "similarity": 0.9539917707443237,
+      "gradient": 0.018389694392681122
+    },
+    {
+      "path": "rgb_4klsdb_20k/001.npy",
+      "row": 415,
+      "name": "axis_v1_1k_taiga",
+      "reference": 255,
+      "flipped": true,
+      "similarity": 0.964605450630188,
+      "gradient": 0.010414122603833675
+    },
+    {
+      "path": "rgb_4klsdb_20k/007.npy",
+      "row": 528,
+      "name": "axis_v1_1k_taiga",
+      "reference": 255,
+      "flipped": true,
+      "similarity": 0.9500617384910583,
+      "gradient": 0.07689083367586136
+    },
+    {
+      "path": "rgb_4klsdb_20k/008.npy",
+      "row": 384,
+      "name": "axis_v1_1k_taiga",
+      "reference": 255,
+      "flipped": false,
+      "similarity": 0.9658955335617065,
+      "gradient": 0.05373123660683632
+    },
+    {
+      "path": "rgb_4klsdb_20k/008.npy",
+      "row": 384,
+      "name": "axis_v1_1k_taiga",
+      "reference": 255,
+      "flipped": true,
+      "similarity": 0.9638115167617798,
+      "gradient": 0.05454142764210701
+    }
+  ]
+}

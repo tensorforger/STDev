@@ -1,0 +1,1186 @@
+{
+  "state_run_0067_wide_host16d": {
+    "4k": {
+      "allocated_mib": 42.32666015625,
+      "bias": 0.16862383374245837,
+      "gradient_mae": 0.0005965207237750292,
+      "height": 2160,
+      "latency_ms": 3484.681892208755,
+      "mae": 0.00031613255850970745,
+      "maximum": 1.494140625,
+      "psnr": 31.378703117370605,
+      "seam_gradient_mae": 0.0013459323672577739,
+      "seam_gradient_max": 1.494140625,
+      "width": 3840,
+      "workspace_mib": 8.20361328125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 42.32666015625,
+        "latency_ms": 3484.681892208755,
+        "workspace_mib": 8.20361328125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 42.32666015625,
+      "height": 4320,
+      "latency_ms": 1023.5430258326232,
+      "width": 7680,
+      "workspace_mib": 8.20361328125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 42.32666015625,
+        "latency_ms": 1023.5430258326232,
+        "workspace_mib": 8.20361328125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.1686236259411089,
+      "psnr": 31.378695964813232
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": false,
+    "pin": false,
+    "repeats": 1,
+    "run": "run_0067",
+    "seed": 917,
+    "sha256": "158b70b944db34d8cace67d2e6aed092ba0753165fb2023735100d7d3f6d760c",
+    "source": "flux",
+    "warmups": 0,
+    "weights_mib": 2.123046875
+  },
+  "state_run_0078_wide_host16d": {
+    "4k": {
+      "allocated_mib": 673.736328125,
+      "bias": 0.13538737344788387,
+      "gradient_mae": 0.2594296932220459,
+      "height": 2160,
+      "latency_ms": 2631.381193641573,
+      "mae": 0.18729184567928314,
+      "maximum": 14.56787109375,
+      "psnr": 30.669636726379395,
+      "seam_gradient_mae": 0.2577376663684845,
+      "seam_gradient_max": 7.2216796875,
+      "width": 3840,
+      "workspace_mib": 341.34423828125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 673.736328125,
+        "latency_ms": 2631.381193641573,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 673.736328125,
+      "height": 4320,
+      "latency_ms": 9446.02497620508,
+      "width": 7680,
+      "workspace_mib": 341.34423828125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 673.736328125,
+        "latency_ms": 9446.02497620508,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.13533344899769872,
+      "psnr": 30.66976547241211
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 1,
+    "run": "run_0078",
+    "seed": 917,
+    "sha256": "974d4a991a2d8ec78a1db314494ec388c1a71c0d97d48eaf3391245c49f771b5",
+    "source": "h3",
+    "warmups": 0,
+    "weights_mib": 332.39208984375
+  },
+  "state_run_0079_wide_host16d": {
+    "4k": {
+      "allocated_mib": 674.2724609375,
+      "bias": 0.22066278354031965,
+      "gradient_mae": 0.19718913733959198,
+      "height": 2160,
+      "latency_ms": 2753.1171501614153,
+      "mae": 0.13191276788711548,
+      "maximum": 14.94140625,
+      "psnr": 34.63561534881592,
+      "seam_gradient_mae": 0.19497275352478027,
+      "seam_gradient_max": 5.7275390625,
+      "width": 3840,
+      "workspace_mib": 341.34423828125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 674.2724609375,
+        "latency_ms": 2753.1171501614153,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 674.2724609375,
+      "height": 4320,
+      "latency_ms": 9566.344555001706,
+      "width": 7680,
+      "workspace_mib": 341.34423828125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 674.2724609375,
+        "latency_ms": 9566.344555001706,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.2204689642530866,
+      "psnr": 34.635560512542725
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 1,
+    "run": "run_0079",
+    "seed": 917,
+    "sha256": "aba834a32a99b417a75bcba9c78e92731286bf061186f6822f19af461851fb69",
+    "source": "flux",
+    "warmups": 0,
+    "weights_mib": 332.92822265625
+  },
+  "state_run_0082_wide_host16d": {
+    "4k": {
+      "allocated_mib": 1440.2490234375,
+      "bias": 0.13585409527877346,
+      "gradient_mae": 0.18201272189617157,
+      "height": 2160,
+      "latency_ms": 7264.123936183751,
+      "mae": 0.1275925487279892,
+      "maximum": 9.2138671875,
+      "psnr": 30.561506748199463,
+      "seam_gradient_mae": 0.18120595812797546,
+      "seam_gradient_max": 5.7275390625,
+      "width": 3840,
+      "workspace_mib": 341.34423828125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 1440.2490234375,
+        "latency_ms": 7264.123936183751,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 1440.2490234375,
+      "height": 4320,
+      "latency_ms": 27044.54790428281,
+      "width": 7680,
+      "workspace_mib": 341.34423828125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 1440.2490234375,
+        "latency_ms": 27044.54790428281,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.1358388367225416,
+      "psnr": 30.561485290527344
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 1,
+    "run": "run_0082",
+    "seed": 917,
+    "sha256": "c98a8c8b37ef1c84544b82d17a161dba24a30622daa22d81da8ba14983921454",
+    "source": "h3",
+    "warmups": 0,
+    "weights_mib": 1098.90478515625
+  },
+  "state_run_0083_wide_host16d": {
+    "4k": {
+      "allocated_mib": 1441.3564453125,
+      "bias": 0.19020057516172528,
+      "gradient_mae": 0.16480237245559692,
+      "height": 2160,
+      "latency_ms": 7110.865355003625,
+      "mae": 0.10818630456924438,
+      "maximum": 6.10107421875,
+      "psnr": 34.64686155319214,
+      "seam_gradient_mae": 0.16225850582122803,
+      "seam_gradient_max": 6.474609375,
+      "width": 3840,
+      "workspace_mib": 341.34423828125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 1441.3564453125,
+        "latency_ms": 7110.865355003625,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 1441.3564453125,
+      "height": 4320,
+      "latency_ms": 26690.13901334256,
+      "width": 7680,
+      "workspace_mib": 341.34423828125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 1441.3564453125,
+        "latency_ms": 26690.13901334256,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.19033851072890684,
+      "psnr": 34.64678764343262
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 1,
+    "run": "run_0083",
+    "seed": 917,
+    "sha256": "5aac539a5999eb2a4f6d7f2f169ac924d4686d032d9fdb2d5cefa33719159977",
+    "source": "flux",
+    "warmups": 0,
+    "weights_mib": 1100.01220703125
+  },
+  "state_run_0086_wide_host16d": {
+    "4k": {
+      "allocated_mib": 357.56787109375,
+      "bias": 0.20471204101340845,
+      "gradient_mae": 0.19477702677249908,
+      "height": 2160,
+      "latency_ms": 1123.2743416912854,
+      "mae": 0.14371883869171143,
+      "maximum": 4.482421875,
+      "psnr": 30.729656219482422,
+      "seam_gradient_mae": 0.19454070925712585,
+      "seam_gradient_max": 2.98828125,
+      "width": 3840,
+      "workspace_mib": 165.85546875
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 357.56787109375,
+        "latency_ms": 1123.2743416912854,
+        "workspace_mib": 165.85546875
+      }
+    ],
+    "8k": {
+      "allocated_mib": 357.56787109375,
+      "height": 4320,
+      "latency_ms": 6985.8799441717565,
+      "width": 7680,
+      "workspace_mib": 165.85546875
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 357.56787109375,
+        "latency_ms": 6985.8799441717565,
+        "workspace_mib": 165.85546875
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.20451701944693923,
+      "psnr": 30.729541778564453
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 1,
+    "run": "run_0086",
+    "seed": 917,
+    "sha256": "a002840a8608c4ce8d5b529af4b003480c389875975b55c22f78ab6e23653224",
+    "source": "h3",
+    "warmups": 0,
+    "weights_mib": 159.71240234375
+  },
+  "state_run_0087_wide_host16d": {
+    "4k": {
+      "allocated_mib": 358.31005859375,
+      "bias": 0.3605588525533676,
+      "gradient_mae": 0.14921803772449493,
+      "height": 2160,
+      "latency_ms": 1278.0838520266116,
+      "mae": 0.10705750435590744,
+      "maximum": 2.2412109375,
+      "psnr": 34.40013647079468,
+      "seam_gradient_mae": 0.15146206319332123,
+      "seam_gradient_max": 2.98828125,
+      "width": 3840,
+      "workspace_mib": 166.046875
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 358.31005859375,
+        "latency_ms": 1278.0838520266116,
+        "workspace_mib": 166.046875
+      }
+    ],
+    "8k": {
+      "allocated_mib": 358.31005859375,
+      "height": 4320,
+      "latency_ms": 6148.981877602637,
+      "width": 7680,
+      "workspace_mib": 166.046875
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 358.31005859375,
+        "latency_ms": 6148.981877602637,
+        "workspace_mib": 166.046875
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.3584575653076172,
+      "psnr": 34.39969778060913
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 1,
+    "run": "run_0087",
+    "seed": 917,
+    "sha256": "d382bfa37f9263024384eb6818b8ff198481d8aec502a67c735311ae3d46ddc9",
+    "source": "flux",
+    "warmups": 0,
+    "weights_mib": 160.26318359375
+  },
+  "state_run_0088_wide_host16d": {
+    "4k": {
+      "allocated_mib": 264.39794921875,
+      "bias": 0.12226463659317233,
+      "gradient_mae": 0.11659717559814453,
+      "height": 2160,
+      "latency_ms": 1329.9998450092971,
+      "mae": 0.07636114954948425,
+      "maximum": 2.7392578125,
+      "psnr": 30.606074333190918,
+      "seam_gradient_mae": 0.12028590589761734,
+      "seam_gradient_max": 2.98828125,
+      "width": 3840,
+      "workspace_mib": 195.67578125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 264.39794921875,
+        "latency_ms": 1329.9998450092971,
+        "workspace_mib": 195.67578125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 264.39794921875,
+      "height": 4320,
+      "latency_ms": 1438.7807832099497,
+      "width": 7680,
+      "workspace_mib": 195.67578125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 264.39794921875,
+        "latency_ms": 1438.7807832099497,
+        "workspace_mib": 195.67578125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.12219974320032634,
+      "psnr": 30.606114864349365
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": false,
+    "pin": false,
+    "repeats": 1,
+    "run": "run_0088",
+    "seed": 917,
+    "sha256": "8800782856fc623c9e478ca941b5e2123dc29429ddcaa095c4defb3ee4cd46d9",
+    "source": "h3",
+    "warmups": 0,
+    "weights_mib": 36.72216796875
+  },
+  "state_run_0089_wide_host16d": {
+    "4k": {
+      "allocated_mib": 264.7470703125,
+      "bias": 0.1523286011070013,
+      "gradient_mae": 0.10496756434440613,
+      "height": 2160,
+      "latency_ms": 582.126182038337,
+      "mae": 0.06609570235013962,
+      "maximum": 1.494140625,
+      "psnr": 34.42668676376343,
+      "seam_gradient_mae": 0.10860906541347504,
+      "seam_gradient_max": 1.494140625,
+      "width": 3840,
+      "workspace_mib": 196.48828125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 264.7470703125,
+        "latency_ms": 582.126182038337,
+        "workspace_mib": 196.48828125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 264.7470703125,
+      "height": 4320,
+      "latency_ms": 1211.735941004008,
+      "width": 7680,
+      "workspace_mib": 196.48828125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 264.7470703125,
+        "latency_ms": 1211.735941004008,
+        "workspace_mib": 196.48828125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.1522866400773637,
+      "psnr": 34.42659616470337
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": false,
+    "pin": false,
+    "repeats": 1,
+    "run": "run_0089",
+    "seed": 917,
+    "sha256": "cbd33c66841dce27af5a59d8437671bbf5be93feb3cc8dc183f5ff71e6e71191",
+    "source": "flux",
+    "warmups": 0,
+    "weights_mib": 36.2587890625
+  },
+  "state_run_0094_wide_host16d": {
+    "4k": {
+      "allocated_mib": 44.35009765625,
+      "bias": 0.2552115241996944,
+      "gradient_mae": 0.0098035279661417,
+      "height": 2160,
+      "latency_ms": 4442.382754758,
+      "mae": 0.005697738379240036,
+      "maximum": 1.494140625,
+      "psnr": 30.09864091873169,
+      "seam_gradient_mae": 0.010316201485693455,
+      "seam_gradient_max": 0.99609375,
+      "width": 3840,
+      "workspace_mib": 9.54248046875
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 44.35009765625,
+        "latency_ms": 4442.382754758,
+        "workspace_mib": 9.54248046875
+      }
+    ],
+    "8k": {
+      "allocated_mib": 44.35009765625,
+      "height": 4320,
+      "latency_ms": 1163.2182807661593,
+      "width": 7680,
+      "workspace_mib": 9.54248046875
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 44.35009765625,
+        "latency_ms": 1163.2182807661593,
+        "workspace_mib": 9.54248046875
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.2552455145632848,
+      "psnr": 30.0986385345459
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": false,
+    "pin": false,
+    "repeats": 1,
+    "run": "run_0094",
+    "seed": 917,
+    "sha256": "1e107a05ddd7d1982b3949bb063c24e97301d41afced1820512d5c8b7686b619",
+    "source": "h3",
+    "warmups": 0,
+    "weights_mib": 2.8076171875
+  },
+  "state_run_0188_wide_final": {
+    "4k": {
+      "allocated_mib": 673.736328125,
+      "bias": 0.0356896517041605,
+      "gradient_mae": 0.2838842272758484,
+      "height": 2160,
+      "latency_ms": 1377.3926044814289,
+      "mae": 0.1969618797302246,
+      "maximum": 17.431640625,
+      "psnr": 30.626089572906494,
+      "seam_gradient_mae": 0.276625394821167,
+      "seam_gradient_max": 11.2060546875,
+      "width": 3840,
+      "workspace_mib": 341.34423828125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 673.736328125,
+        "latency_ms": 1375.8285348303616,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 673.736328125,
+        "latency_ms": 1378.9566741324961,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 673.736328125,
+      "height": 4320,
+      "latency_ms": 5698.207003995776,
+      "width": 7680,
+      "workspace_mib": 341.34423828125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 673.736328125,
+        "latency_ms": 5718.00885302946,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 673.736328125,
+        "latency_ms": 5678.405154962093,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.0358171304105781,
+      "psnr": 30.626065731048584
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 2,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 2,
+    "run": "run_0188",
+    "seed": 917,
+    "sha256": "df4ab2cf4d8b980d5196795dffc9ee0907c4352dc4e0d1c4223ad7b7ffd7fd03",
+    "source": "h3",
+    "warmups": 1,
+    "weights_mib": 332.39208984375
+  },
+  "state_run_0188_wide_masked": {
+    "4k": {
+      "allocated_mib": 673.736328125,
+      "bias": 0.03320292635180522,
+      "gradient_mae": 0.2831282913684845,
+      "height": 2160,
+      "latency_ms": 1432.549862889573,
+      "mae": 0.1964353621006012,
+      "maximum": 13.9453125,
+      "psnr": 30.640647411346436,
+      "seam_gradient_mae": 0.27867618203163147,
+      "seam_gradient_max": 6.7236328125,
+      "width": 3840,
+      "workspace_mib": 341.34423828125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 673.736328125,
+        "latency_ms": 1435.2010637521744,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 673.736328125,
+        "latency_ms": 1429.8986620269716,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 673.736328125,
+      "height": 4320,
+      "latency_ms": 6029.762733262032,
+      "width": 7680,
+      "workspace_mib": 341.34423828125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 673.736328125,
+        "latency_ms": 6192.371846176684,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 673.736328125,
+        "latency_ms": 5867.153620347381,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.03356110908498522,
+      "psnr": 30.64052104949951
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 2,
+    "mask_partial": true,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 2,
+    "run": "run_0188",
+    "seed": 917,
+    "sha256": "df4ab2cf4d8b980d5196795dffc9ee0907c4352dc4e0d1c4223ad7b7ffd7fd03",
+    "source": "h3",
+    "warmups": 1,
+    "weights_mib": 332.39208984375
+  },
+  "state_run_0189_wide_final": {
+    "4k": {
+      "allocated_mib": 1441.3564453125,
+      "bias": 0.133696909470018,
+      "gradient_mae": 0.15726761519908905,
+      "height": 2160,
+      "latency_ms": 4470.300257438794,
+      "mae": 0.10057138651609421,
+      "maximum": 7.470703125,
+      "psnr": 34.66996431350708,
+      "seam_gradient_mae": 0.1549307256937027,
+      "seam_gradient_max": 2.490234375,
+      "width": 3840,
+      "workspace_mib": 341.34423828125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 1441.3564453125,
+        "latency_ms": 4493.795239832252,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 1441.3564453125,
+        "latency_ms": 4446.805275045335,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 1441.3564453125,
+      "height": 4320,
+      "latency_ms": 18247.910626465455,
+      "width": 7680,
+      "workspace_mib": 341.34423828125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 1441.3564453125,
+        "latency_ms": 18651.89085295424,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 1441.3564453125,
+        "latency_ms": 17843.93039997667,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.13314154552062973,
+      "psnr": 34.66975927352905
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 2,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 2,
+    "run": "run_0189",
+    "seed": 917,
+    "sha256": "9df755ce861a0114f4636f4a0f19baf7dd047c86d875b42cebadd474f6f51cd4",
+    "source": "flux",
+    "warmups": 1,
+    "weights_mib": 1100.01220703125
+  },
+  "state_run_0189_wide_masked": {
+    "4k": {
+      "allocated_mib": 1441.3564453125,
+      "bias": 0.14004537428263575,
+      "gradient_mae": 0.15759976208209991,
+      "height": 2160,
+      "latency_ms": 4473.9309987053275,
+      "mae": 0.10082600265741348,
+      "maximum": 6.97265625,
+      "psnr": 34.681971073150635,
+      "seam_gradient_mae": 0.15528604388237,
+      "seam_gradient_max": 3.486328125,
+      "width": 3840,
+      "workspace_mib": 341.34423828125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 1441.3564453125,
+        "latency_ms": 4538.279272150248,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 1441.3564453125,
+        "latency_ms": 4409.582725260407,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 1441.3564453125,
+      "height": 4320,
+      "latency_ms": 18819.925968069583,
+      "width": 7680,
+      "workspace_mib": 341.34423828125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 1441.3564453125,
+        "latency_ms": 18705.371698364615,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 1441.3564453125,
+        "latency_ms": 18934.48023777455,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.13967167324153706,
+      "psnr": 34.68174934387207
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 2,
+    "mask_partial": true,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 2,
+    "run": "run_0189",
+    "seed": 917,
+    "sha256": "9df755ce861a0114f4636f4a0f19baf7dd047c86d875b42cebadd474f6f51cd4",
+    "source": "flux",
+    "warmups": 1,
+    "weights_mib": 1100.01220703125
+  },
+  "state_run_0191_wide_final": {
+    "4k": {
+      "allocated_mib": 674.2724609375,
+      "bias": 0.21589954616501927,
+      "gradient_mae": 0.1933313012123108,
+      "height": 2160,
+      "latency_ms": 1692.3460133839399,
+      "mae": 0.12728625535964966,
+      "maximum": 8.902587890625,
+      "psnr": 34.67468738555908,
+      "seam_gradient_mae": 0.19003355503082275,
+      "seam_gradient_max": 5.7275390625,
+      "width": 3840,
+      "workspace_mib": 341.34423828125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 674.2724609375,
+        "latency_ms": 1695.2642388641834,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 674.2724609375,
+        "latency_ms": 1689.4277879036963,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 674.2724609375,
+      "height": 4320,
+      "latency_ms": 6891.7282950133085,
+      "width": 7680,
+      "workspace_mib": 341.34423828125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 674.2724609375,
+        "latency_ms": 6880.748447962105,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 674.2724609375,
+        "latency_ms": 6902.708142064512,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.21609854564303532,
+      "psnr": 34.67422962188721
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 2,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 2,
+    "run": "run_0191",
+    "seed": 917,
+    "sha256": "6df77ce01f1333d8278328aa7556c2063406ca22f3d241d3f4d4790db382fee3",
+    "source": "flux",
+    "warmups": 1,
+    "weights_mib": 332.92822265625
+  },
+  "state_run_0191_wide_masked": {
+    "4k": {
+      "allocated_mib": 674.2724609375,
+      "bias": 0.228171581402421,
+      "gradient_mae": 0.1942816823720932,
+      "height": 2160,
+      "latency_ms": 1768.4391119983047,
+      "mae": 0.12794221937656403,
+      "maximum": 10.147705078125,
+      "psnr": 34.6882963180542,
+      "seam_gradient_mae": 0.18932026624679565,
+      "seam_gradient_max": 5.478515625,
+      "width": 3840,
+      "workspace_mib": 341.34423828125
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 674.2724609375,
+        "latency_ms": 1765.4924830421805,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 674.2724609375,
+        "latency_ms": 1771.385740954429,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "8k": {
+      "allocated_mib": 674.2724609375,
+      "height": 4320,
+      "latency_ms": 7395.104628289118,
+      "width": 7680,
+      "workspace_mib": 341.34423828125
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 674.2724609375,
+        "latency_ms": 7411.913482937962,
+        "workspace_mib": 341.34423828125
+      },
+      {
+        "allocated_mib": 674.2724609375,
+        "latency_ms": 7378.295773640275,
+        "workspace_mib": 341.34423828125
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.22753452183678746,
+      "psnr": 34.68791723251343
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 2,
+    "mask_partial": true,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 2,
+    "run": "run_0191",
+    "seed": 917,
+    "sha256": "6df77ce01f1333d8278328aa7556c2063406ca22f3d241d3f4d4790db382fee3",
+    "source": "flux",
+    "warmups": 1,
+    "weights_mib": 332.92822265625
+  },
+  "state_run_0192_wide_final": {
+    "4k": {
+      "allocated_mib": 42.53466796875,
+      "bias": 0.29645917180459946,
+      "gradient_mae": 0.01754523068666458,
+      "height": 2160,
+      "latency_ms": 52.08810488693416,
+      "mae": 0.010308455675840378,
+      "maximum": 1.494140625,
+      "psnr": 30.07178544998169,
+      "seam_gradient_mae": 0.016675114631652832,
+      "seam_gradient_max": 0.99609375,
+      "width": 3840,
+      "workspace_mib": 8.59716796875
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 42.53466796875,
+        "latency_ms": 53.876036778092384,
+        "workspace_mib": 8.59716796875
+      },
+      {
+        "allocated_mib": 42.53466796875,
+        "latency_ms": 50.30017299577594,
+        "workspace_mib": 8.59716796875
+      }
+    ],
+    "8k": {
+      "allocated_mib": 42.53466796875,
+      "height": 4320,
+      "latency_ms": 222.16625465080142,
+      "width": 7680,
+      "workspace_mib": 8.59716796875
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 42.53466796875,
+        "latency_ms": 239.00401825085282,
+        "workspace_mib": 8.59716796875
+      },
+      {
+        "allocated_mib": 42.53466796875,
+        "latency_ms": 205.32849105075002,
+        "workspace_mib": 8.59716796875
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.29647371789906174,
+      "psnr": 30.071754455566406
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": false,
+    "pin": false,
+    "repeats": 2,
+    "run": "run_0192",
+    "seed": 917,
+    "sha256": "3bfafdec33b962d832eacd1a021825851dfb71fa17f88037b4ba8f9bc67b501b",
+    "source": "h3",
+    "warmups": 1,
+    "weights_mib": 1.9375
+  },
+  "state_run_0193_wide_final": {
+    "4k": {
+      "allocated_mib": 40.537109375,
+      "bias": 0.17704112426145002,
+      "gradient_mae": 0.0002389174042036757,
+      "height": 2160,
+      "latency_ms": 48.491670517250896,
+      "mae": 0.000127932449686341,
+      "maximum": 0.99609375,
+      "psnr": 31.281213760375977,
+      "seam_gradient_mae": 0.00024403800489380956,
+      "seam_gradient_max": 0.99609375,
+      "width": 3840,
+      "workspace_mib": 7.65478515625
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 40.537109375,
+        "latency_ms": 49.162586219608784,
+        "workspace_mib": 7.65478515625
+      },
+      {
+        "allocated_mib": 40.537109375,
+        "latency_ms": 47.82075481489301,
+        "workspace_mib": 7.65478515625
+      }
+    ],
+    "8k": {
+      "allocated_mib": 40.537109375,
+      "height": 4320,
+      "latency_ms": 181.01227143779397,
+      "width": 7680,
+      "workspace_mib": 7.65478515625
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 40.537109375,
+        "latency_ms": 182.6959140598774,
+        "workspace_mib": 7.65478515625
+      },
+      {
+        "allocated_mib": 40.537109375,
+        "latency_ms": 179.32862881571054,
+        "workspace_mib": 7.65478515625
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.17704105004668236,
+      "psnr": 31.281216144561768
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 4,
+    "offload_tokens": false,
+    "pin": false,
+    "repeats": 2,
+    "run": "run_0193",
+    "seed": 917,
+    "sha256": "75e46b20ce1d632e30e23e5c9f0652e93fa87ec891521db15493d1af34d421c6",
+    "source": "flux",
+    "warmups": 1,
+    "weights_mib": 0.88232421875
+  },
+  "state_run_0194_wide_final": {
+    "4k": {
+      "allocated_mib": 357.56787109375,
+      "bias": 0.1146595599129796,
+      "gradient_mae": 0.20769663155078888,
+      "height": 2160,
+      "latency_ms": 576.5948640182614,
+      "mae": 0.1494942605495453,
+      "maximum": 6.474609375,
+      "psnr": 30.65082311630249,
+      "seam_gradient_mae": 0.20767515897750854,
+      "seam_gradient_max": 2.552490234375,
+      "width": 3840,
+      "workspace_mib": 165.85546875
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 357.56787109375,
+        "latency_ms": 589.2781377770007,
+        "workspace_mib": 165.85546875
+      },
+      {
+        "allocated_mib": 357.56787109375,
+        "latency_ms": 563.9115902595222,
+        "workspace_mib": 165.85546875
+      }
+    ],
+    "8k": {
+      "allocated_mib": 357.56787109375,
+      "height": 4320,
+      "latency_ms": 2663.830457488075,
+      "width": 7680,
+      "workspace_mib": 165.85546875
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 357.56787109375,
+        "latency_ms": 2869.148761034012,
+        "workspace_mib": 165.85546875
+      },
+      {
+        "allocated_mib": 357.56787109375,
+        "latency_ms": 2458.512153942138,
+        "workspace_mib": 165.85546875
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.11359781376086175,
+      "psnr": 30.651090145111084
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 2,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 2,
+    "run": "run_0194",
+    "seed": 917,
+    "sha256": "54efa2c543eb44b2e926f13917441fe4d5a3f9900cb0e4e6e0d76b1873e550da",
+    "source": "h3",
+    "warmups": 1,
+    "weights_mib": 159.71240234375
+  },
+  "state_run_0194_wide_masked": {
+    "4k": {
+      "allocated_mib": 357.56787109375,
+      "bias": 0.07608923231600784,
+      "gradient_mae": 0.2070680558681488,
+      "height": 2160,
+      "latency_ms": 632.7553074806929,
+      "mae": 0.14919975399971008,
+      "maximum": 5.10498046875,
+      "psnr": 30.706405639648438,
+      "seam_gradient_mae": 0.20968304574489594,
+      "seam_gradient_max": 3.2373046875,
+      "width": 3840,
+      "workspace_mib": 165.85546875
+    },
+    "4k_calls": [
+      {
+        "allocated_mib": 357.56787109375,
+        "latency_ms": 644.2814217880368,
+        "workspace_mib": 165.85546875
+      },
+      {
+        "allocated_mib": 357.56787109375,
+        "latency_ms": 621.2291931733489,
+        "workspace_mib": 165.85546875
+      }
+    ],
+    "8k": {
+      "allocated_mib": 357.56787109375,
+      "height": 4320,
+      "latency_ms": 2759.068574057892,
+      "width": 7680,
+      "workspace_mib": 165.85546875
+    },
+    "8k_calls": [
+      {
+        "allocated_mib": 357.56787109375,
+        "latency_ms": 2673.2452190481126,
+        "workspace_mib": 165.85546875
+      },
+      {
+        "allocated_mib": 357.56787109375,
+        "latency_ms": 2844.8919290676713,
+        "workspace_mib": 165.85546875
+      }
+    ],
+    "core": 512,
+    "frame": "rgb_00.npy",
+    "full": {
+      "bias": 0.07620482181664556,
+      "psnr": 30.706701278686523
+    },
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "group": 2,
+    "mask_partial": true,
+    "offload_tokens": true,
+    "pin": true,
+    "repeats": 2,
+    "run": "run_0194",
+    "seed": 917,
+    "sha256": "54efa2c543eb44b2e926f13917441fe4d5a3f9900cb0e4e6e0d76b1873e550da",
+    "source": "h3",
+    "warmups": 1,
+    "weights_mib": 159.71240234375
+  }
+}

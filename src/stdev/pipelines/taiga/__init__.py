@@ -1,0 +1,1 @@
+"""Taiga image-decoder components."""

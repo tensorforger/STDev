@@ -45,6 +45,8 @@ Editing rules:
 | KVAE 3.0 2D → Ay RGB translation | trained | Axis v1 1k 1024², corrected four-step zero-start null HFF, compact EMA / raw patch FID 0.4794 / 0.4863 vs native 1.6984. | R2 `ayvae_kvae30_v1/{final,raw}.safetensors` | [RGB series](reports/ayvae/rgb_translators.md) |
 | dinac3_96 → Ay RGB translation | trained | Axis v1 1k 1024², corrected four-step zero-start null HFF, compact EMA / raw patch FID 3.0606 / 3.0766 vs native 0.6835. | R2 `ayvae_dinac3_v1/{final,raw}.safetensors` | [RGB series](reports/ayvae/rgb_translators.md) |
 | AyVAE compact translator release pairs | trained | Axis v1 1k 1024², EMA, null HFF, corrected 4 vs 1 call, RGB noise 1 and alpha noise 0. Median relative patch FID increase with distillation 6.3% High and 6.4% Medium. One-step High beats native patch FID on 8 of 11 sources, Medium on 6. | R2 base prefixes and `_rf4` siblings, each with `final.safetensors` and `raw.safetensors` | [Benchmarks and keys](reports/ayvae/translator_release.md) |
+| Taiga v1 · MiniMax-H3-Image decoder | trained | Axis v1 1k 1024², native means, BF16, no HFF, seed 917, RTX 5090 CUDA graphs. High 0188 EMA 2 calls (shift 2/3, correction 0.66, noise 1), Medium 0194 raw single call (noise 1), Low 0192 EMA direct. Patch FID 1.0694 / 1.1572 / 4.5290 at 95.48 / 23.16 / 0.230 ms vs stock 2.4689 at 45.87 ms. | R2 `taiga_h3_v1_{high,medium,low}` | [Taiga v1](reports/vaes/taiga.md) |
+| Taiga v1 · FLUX.2 decoder | trained | Axis v1 1k 1024², native means, BF16, no HFF, seed 917, RTX 5090 CUDA graphs. Raw High 0189 and Medium 0191 use 3 calls (shift 5/6, correction 0.40 / 0.55, noise 0.75 / 0.3), raw Low 0193 direct. Patch FID 0.3444 / 0.3675 / 4.0099 at 316.21 / 113.40 / 0.146 ms vs stock 0.7128 at 173.19 ms. | R2 `taiga_flux_v1_{high,medium,low}` | [Taiga v1](reports/vaes/taiga.md) |
 | AR09 local RGB VAE (8×, 32 channels) | research | Axis v1 1k roundtrip (1024², posterior means, no HFF), 30-minute fine-tunes 0103 and 0111 mean patch_fid 0.2788, PSNR 38.30 dB (FLUX.2 full 0.7150 / 36.57, small decoder 0.6811 / 36.53) | none published | [paired conversions and evaluation](reports/vaes/ar09_vae.md) |
 
 Rules for updating this table:
@@ -496,3 +498,17 @@ For one call use short RF, prune the resulting teacher into independent 9.89M an
 Tune Qwen Image 2.1 and FLUX.2 separately from the original base in parallel. Two calls fitted to teacher outputs score .8381 / .7261 at T1 (native 2.4406 / .6808). All five outputs cost 125.93 vs 240.06 GPU minutes including fitting. For one call each, use short Qwen RF and direct FLUX.2 with covariance correction (130.21), or short RF for both (135.04).
 
 These are proxy stage times. Production scale, generated inputs, corruption, HFF and alpha remain open. [Recipe](reports/ayvae/ar11_recipe.md) · [Results](reports/ayvae/ar11_pipeline.md) · [Log](research/ar11_ayvae/log.md#final-recipe).
+
+### 34. AR12 · Taiga image decoders (2026-12-23–24, 8× RTX 5090)
+
+Freeze the native encoder and cache clean full-frame means. Train the last Steppe prediction and Ay RGB renderer
+together on mixed scales and sources. Keep global context, mask partial windows and train Low separately against RGB.
+Use independent weights for each effort.
+
+Axis v1 1k at 1024², BF16 graphs, seed 917, no HFF. High / Medium / Low patch FID and batch-one median latency
+on H3 are 1.069 / 1.157 / 4.529 at 95.48 / 23.16 / 0.230 ms vs native 2.469 at 45.87 ms. FLUX.2 reaches
+0.344 / 0.367 / 4.010 at 316.21 / 113.40 / 0.146 ms vs 0.713 at 173.19 ms. Section 2 lists checkpoints and samplers.
+
+Start with Medium. Use High for best patch FID and Low for previews. A second 1,000 photos confirmed the ordering.
+FLUX.2 Medium trails stock on whole-image FID. Direct H3 samples can amplify grain. Recheck those tradeoffs on new
+encoders. [Selections](reports/vaes/taiga.md) · [Recipe](reports/vaes/taiga_recipe.md) · [Log](research/ar12_taiga/log.md#final-recipe).

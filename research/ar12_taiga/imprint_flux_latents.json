@@ -1,0 +1,522 @@
+[
+  {
+    "size": 1024,
+    "source": "flux",
+    "draws": [
+      {
+        "scene": "portrait",
+        "seed": 404,
+        "caption": "portrait",
+        "sha256": "9a663b911ea402533561b974eb2992e3c9feade811e89302baeded3e2ce84523"
+      },
+      {
+        "scene": "cross_1024_portrait_7583",
+        "seed": 7583,
+        "caption": "portrait",
+        "sha256": "7800caa9f2326616904465f98bf5ccc51095fd731140b40b16f18f6fd7c5c377"
+      },
+      {
+        "scene": "cross_1024_portrait_99281",
+        "seed": 99281,
+        "caption": "portrait",
+        "sha256": "e83ea5ba5904da33549219fdfad176eeca421b539a153050b058d9bc83c931fb"
+      },
+      {
+        "scene": "cross_1024_type_404",
+        "seed": 404,
+        "caption": "type",
+        "sha256": "6b3f60bb968c4e87be9448daa9750a22978a2e42a13220560e4f67481c21acec"
+      },
+      {
+        "scene": "type",
+        "seed": 7583,
+        "caption": "type",
+        "sha256": "90af244599a294ba4f6a615904758f164bafdcb06feeceb83bd8ecba0fa21303"
+      },
+      {
+        "scene": "cross_1024_type_99281",
+        "seed": 99281,
+        "caption": "type",
+        "sha256": "c44f1e79060f28b160972725bebb1fc73efeb660f10f2de96c6462c66f4feed5"
+      },
+      {
+        "scene": "cross_1024_fog_404",
+        "seed": 404,
+        "caption": "fog",
+        "sha256": "34b011f523fbbdd43ada73e6dac6314ef03715113af74052c832fe60a67bb57b"
+      },
+      {
+        "scene": "cross_1024_fog_7583",
+        "seed": 7583,
+        "caption": "fog",
+        "sha256": "e48d3650bf9bbac1bf01f2bae0dd7c8f467afee8c80ecb70ee1b607e4f7fef70"
+      },
+      {
+        "scene": "fog",
+        "seed": 99281,
+        "caption": "fog",
+        "sha256": "4ffe5e55ee78082138221fffa394af2f1078ce69f12648662567613734e0170e"
+      }
+    ],
+    "contrasts": {
+      "latent": {
+        "same": 0.5647585462059824,
+        "different": 0.001415612165927952,
+        "delta": 0.5633429340400544,
+        "rank": 1,
+        "orders": 36
+      }
+    },
+    "pairs": [
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.480746624111172
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": -0.0010005468265593582
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": 0.004751050122200823
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": 0.0007220896787623807
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.4410884887512607
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": 0.0019843290010334285
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": 0.0016003292676094504
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": -0.0017346643402997382
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.4985359828152713
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.6012740219649555
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": -0.003566211266420904
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": 0.0018964377443829972
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": 0.0015003682169067614
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.5735003896413509
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": 0.001418264934207864
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": -0.0008489147273873782
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": 0.001875917346692988
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.643308615058157
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.6197413125830262
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": -0.0018212199093718448
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": 0.003427374354025397
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": -0.002120104584134415
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.5708657654059305
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": 0.0031037894348055228
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": 0.003678280484991278
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": 0.010614450055257886
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.653765715522718
+      }
+    ]
+  },
+  {
+    "size": 2048,
+    "source": "flux",
+    "draws": [
+      {
+        "scene": "portrait_large",
+        "seed": 404,
+        "caption": "portrait",
+        "sha256": "7907c9d4b40cb3596baeab89102835288c2df0f9d328e8b3060506a5a02f537e"
+      },
+      {
+        "scene": "cross_2048_portrait_7583",
+        "seed": 7583,
+        "caption": "portrait",
+        "sha256": "ae5420fccbbeb197fce7d0788b9da4b623715c061da7804537e4e79817509402"
+      },
+      {
+        "scene": "cross_2048_portrait_99281",
+        "seed": 99281,
+        "caption": "portrait",
+        "sha256": "2f280dfc3a7805b908f61a8ca04f4d65386fcbc24441383f72e41c2d7c74fcd9"
+      },
+      {
+        "scene": "cross_2048_type_404",
+        "seed": 404,
+        "caption": "type",
+        "sha256": "a26c33f03f857c04c222a003abc7dfdb1f8ec77ce25f7998448ea35996873813"
+      },
+      {
+        "scene": "cross_2048_type_7583",
+        "seed": 7583,
+        "caption": "type",
+        "sha256": "083635b61ad68ebc3cbc4d581c3d1cf536d6aa95a8f6b5de7ae93a922d5ab281"
+      },
+      {
+        "scene": "cross_2048_type_99281",
+        "seed": 99281,
+        "caption": "type",
+        "sha256": "44a666212254729b869362319b174dbb55ea146d41a12556bc7a6fe7a71fccfe"
+      },
+      {
+        "scene": "cross_2048_fog_404",
+        "seed": 404,
+        "caption": "fog",
+        "sha256": "2fbf8579c11cf966929da85197f2b6aa30aeb8cd0935fca5f51389c8f2cfd54f"
+      },
+      {
+        "scene": "cross_2048_fog_7583",
+        "seed": 7583,
+        "caption": "fog",
+        "sha256": "ded6831a3bd562b32ddd016b128314b53c4edb41a73d21dd2fd6259011e374f6"
+      },
+      {
+        "scene": "cross_2048_fog_99281",
+        "seed": 99281,
+        "caption": "fog",
+        "sha256": "70d9fc53fe3d43cd09ed1d71417c0a050d42d51be04a23554ab2d5247059bcf2"
+      }
+    ],
+    "contrasts": {
+      "latent": {
+        "same": 0.7064976156174059,
+        "different": 0.0021673294864541265,
+        "delta": 0.7043302861309517,
+        "rank": 1,
+        "orders": 36
+      }
+    },
+    "pairs": [
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.6076980001171807
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": 0.0010713859721885387
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": 0.0008651993026892931
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": 0.0019180080413295523
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.560411713605471
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": 0.0021804547571010885
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": 0.001153641477107791
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": 0.001994205215083168
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "type",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.7091094235050026
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.7129537976341761
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": 0.001652932604732894
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": 0.0010901156841165226
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": 0.0013260514133391526
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.7109841671080722
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": 0.0028850881881915254
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": 0.000484014356202557
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": 0.002751210884040549
+      },
+      {
+        "prompt_a": "portrait",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.801362504649805
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 404,
+        "latent": 0.7701207790765323
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 7583,
+        "latent": 0.0034195786612042068
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 404,
+        "seed_b": 99281,
+        "latent": 0.001668724686258317
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 404,
+        "latent": 0.002453648338478972
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 7583,
+        "latent": 0.6784934946733278
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 7583,
+        "seed_b": 99281,
+        "latent": 0.003625986232068828
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 404,
+        "latent": 0.002541114513014333
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 7583,
+        "latent": 0.005930570429026989
+      },
+      {
+        "prompt_a": "type",
+        "prompt_b": "fog",
+        "seed_a": 99281,
+        "seed_b": 99281,
+        "latent": 0.8073446601870855
+      }
+    ]
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "flux": {
+    "portrait": [
+      ["Eye and cheek", 530, 357, 2, "Compare the glint, lower lashes and curved ridges under the eye. The ridges are present in stock."]
+    ],
+    "portrait_large": [
+      ["Eye and brow", 1025, 735, 1, "Check the loose brow hairs, catchlight shape and fine lines below the eye."],
+      ["Gray background", 1711, 332, 2, "Look for a repeating pattern in the smooth background and compare it with stock."]
+    ],
+    "type": [
+      ["Fine print", 512, 517, 2, "Inspect the small letters below TAIGA and the gaps between pine needles."],
+      ["Shadow", 829, 743, 1, "Look for banding along the shadow and changes in the grain of the wood."]
+    ],
+    "neon": [
+      ["Illuminated sign", 107, 243, 2, "Inspect the narrow strokes in the lettering and the red border."],
+      ["Pavement", 1096, 608, 2, "Compare the edge of a blue reflection against the dark road."]
+    ],
+    "fog_large": [
+      ["Sun", 1032, 736, 2, "Look for a rim around the sun and color discontinuities in the mist."],
+      ["Boats", 1044, 1004, 1, "Check the edges of both boats and their reflections. Both boats are in stock."]
+    ]
+  },
+  "h3": {
+    "portrait": [
+      ["Eye and cheek", 538, 343, 2, "Inspect the catchlight and small skin texture below the eye."],
+      ["Wall by the shirt", 704, 880, 2, "Compare the wall texture with the re-encoded stock control, then check whether it changes with the second Taiga seed."],
+      ["Shirt", 805, 982, 2, "Compare fine thread patterns at the bottom of the frame."]
+    ],
+    "portrait_large": [
+      ["Eye and lashes", 307, 667, 1, "Inspect the reflected highlights, iris and lower eyelashes."],
+      ["Gray wall", 1671, 732, 2, "Use the re-encoded stock view at the same location to compare the fine texture."]
+    ],
+    "type": [
+      ["Fine print", 512, 500, 2, "Compare the small letters below TAIGA with the shape in stock."],
+      ["Pine needles", 512, 623, 2, "Inspect separation and alignment of the fine lines."],
+      ["Backdrop", 752, 208, 1, "Check for new color spots in the plain background."]
+    ],
+    "neon": [
+      ["Illuminated sign", 318, 283, 1, "Compare the warm lettering and its glow above the shop."],
+      ["Overhead wires", 708, 194, 1, "Compare the continuity of the wires against the dark sky."]
+    ]
+  }
+}

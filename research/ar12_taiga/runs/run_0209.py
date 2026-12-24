@@ -1,0 +1,43 @@
+from interface import Experiment, Plan
+
+
+class Run(Experiment):
+    plan = Plan(
+        number=209,
+        source="flux",
+        label="No velocity · RGB 6e-06",
+        effort="high",
+        parent=101,
+        initial=None,
+        checkpoint="model",
+        architecture="transport_v10",
+        network={"calls": 4, "correction": 0.55, "noise": 1.0, "readout": "high", "shift": 1.25},
+        trainer="distribution_v1",
+        options={
+            "smoke_steps": 24,
+            "alignment": 64,
+            "maximum_pixels": 524288,
+            "gradient_calls": 1,
+            "prewarm_all": True,
+            "crop_alignment": 256,
+            "representation": "dino",
+            "distribution": 0.2,
+            "critic": "features",
+            "critic_rate": 2.5e-05,
+            "adversarial": 0.01,
+            "jitter": 16,
+            "pixel": 0.65,
+            "donor": "h3",
+            "fit_sha256": "7ab150cda965d0e4b5eacab278c773428209dc6eb7b76b6fd2aca4c85ef5d3f0",
+            "context_sha256": "aecfe7784231d69a66b825c1cdd39e670eed08041ae985b0d6f564e2a5b75355",
+            "translator_sha256": "08f26d387df1a57cd386c5372a2e356aa345a89164934986ad771f61e3243337",
+        },
+        seconds=1800,
+        rate=6e-06,
+        warmup=256,
+        batch=8,
+        crop=256,
+        perceptual=0.25,
+        gram=0.6,
+        seed=18617,
+    )

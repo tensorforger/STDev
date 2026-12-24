@@ -13,6 +13,10 @@ generation and decoder latency.
 The [Steppe–AyVAE production guide](pipelines/ayvae.md#production-pretrain) covers
 the 48-hour RGBA base, hourly Axis panels, pause controls, R2 recovery and TensorBoard.
 
+For a frozen image encoder with three new RGB decoders, follow
+[Taiga](pipelines/taiga.md). It uses full-frame native posterior means,
+supervised regions, independent effort levels and a shared tiled inference API.
+
 ## Stages
 
 | Stage | Wall time (8x RTX 5090) | GPU split | Launcher | Output |

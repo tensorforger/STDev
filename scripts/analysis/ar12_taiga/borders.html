@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiga · Image edges</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f2d;--muted:#546e68;--green:#116450;--line:#cfded8;--paper:#f2f6f3;--copper:#995029}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+main{max-width:1260px;margin:0 auto;padding:20px clamp(10px,3vw,34px) 42px}
+header,.row,.toolbar,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{font-size:14px;font-weight:670;color:var(--green);border-bottom:1px solid var(--line);padding-bottom:15px}
+h1{font-size:clamp(24px,4vw,32px);margin:18px 0 6px;letter-spacing:-.7px;line-height:1.2}
+p{margin:6px 0 12px;max-width:94ch;color:var(--muted)}
+section,article,details{background:white;border:1px solid var(--line);border-radius:12px;min-width:0}
+.toolbar{margin:19px 0 16px;padding:14px;align-items:end;gap:12px}
+label{display:block;min-width:0;font-size:12px;font-weight:600;color:var(--muted);flex:1 1 116px}
+label.wide{flex:1.8 1 148px}
+select,button{margin-top:4px;min-height:37px;border-radius:6px;box-shadow:none;background:#fff;border:1px solid #bbcec6;color:var(--ink);padding:6px 10px;font:inherit;font-size:14px}
+select{width:100%}
+button{cursor:pointer;color:var(--green);font-weight:600}
+button:hover{background:#e0f2e9}
+#samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+article{overflow:hidden}
+article .row{padding:10px 12px 8px;font-size:14px}
+article span{font-size:13px}
+article:nth-child(2) .row{color:var(--copper)}
+article:last-child .row{color:var(--green)}
+canvas{display:block;max-width:100%;width:100%;image-rendering:pixelated;margin:auto}
+canvas.vertical{width:auto;max-height:46vh}
+#overview{margin-top:10px;max-width:100%;cursor:crosshair;image-rendering:auto;width:100%}
+#position{width:100%;accent-color:var(--green);margin:10px 0;height:20px}
+#strip{padding:10px 14px;margin-top:12px}
+#strip p,#note{font-size:13px;margin-bottom:4px}
+#caption{color:var(--green);font-weight:600}
+#average{padding:12px 15px;border-left:3px solid var(--green);background:#e5efe9;margin:12px 0}
+summary{cursor:pointer;color:var(--green);font-weight:650}
+details{padding:13px;margin-top:14px}
+details p:last-child{margin-bottom:2px}
+h2{font-size:18px;margin:0 0 8px}
+#message{color:#a33112}
+@media(max-width:680px){#samples{gap:5px}article .row{display:block;padding:6px;font-size:12px}article .row span{display:block;font-size:11px}label.wide{flex-basis:126px}body{font-size:14px}#strip{padding:8px}.toolbar{padding:9px;gap:8px}button,select{font-size:13px;padding:6px}header{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>TAIGA &nbsp; / &nbsp; AR12 &nbsp; / &nbsp; Boundary test</span><button id="save">Full table ↓</button></header>
+<h1>When the image ends inside a window</h1>
+<p>Compare the last 16 pixels of a 1056 × 1056 image. The earlier decoder copied the last row or column into the rest of a 64-pixel window. The revised decoder uses only the real image. The weights, latent and texture seed are identical.</p>
+<section class="toolbar">
+<label>Encoder<select id="source"><option value="h3">MiniMax H3</option><option value="flux">FLUX.2</option></select></label>
+<label>Input<select id="study"><option value="draws">Generated</option><option value="photos">Photo</option></select></label>
+<label class="wide">Scene<select id="scene"></select></label>
+<label>Effort<select id="effort"><option value="medium">Medium</option><option value="high">High</option></select></label>
+<label>Edge<select id="edge"><option value="bottom">Bottom</option><option value="right">Right</option></select></label>
+<label>Field of view<select id="scale"><option value="96">96 px</option><option value="160" selected>160 px</option><option value="320">320 px</option><option value="528">528 px</option></select></label>
+</section>
+<div id="message" role="alert"></div>
+<div id="samples">
+<article><div class="row"><b id="ref">Stock</b><span>Reference</span></div><canvas aria-label="Reference border"></canvas></article>
+<article><div class="row"><b>Earlier</b><span id="old"></span></div><canvas aria-label="Replicated windows"></canvas></article>
+<article><div class="row"><b>Revised</b><span id="revised"></span></div><canvas aria-label="Valid keys only"></canvas></article>
+</div>
+<section id="strip">
+<div class="row"><b id="caption">Location</b><button id="max">Largest change</button></div>
+<canvas id="overview" aria-label="Reference strip and crop position"></canvas>
+<input type="range" id="position" min="0" max="1055" value="528" aria-label="Move along the selected edge">
+<p id="direction"></p>
+</section>
+<div id="average"></div>
+<p id="note"></p>
+<details><summary>How to read this comparison</summary>
+<p>The number above each crop measures the <b>entire selected edge</b>, excluding 64 pixels at each end. It is the mean absolute RGB difference over the outermost 16 pixels minus the difference 32–63 pixels in, on a scale of 0–255. Values near zero mean that the outer band has similar error to the inner band. Content changes can also increase the difference.</p>
+<p>Generated samples come from Klein 4B at four steps and H3 Image at six steps. The reference is the stock decoder applied to the exact same sample. Only the second group has ground-truth pixels, taken from original Axis photos at this auxiliary size. There is no training on these inputs. All crops come from lossless PNGs. Photo scores use the unrounded RGB values.</p>
+<p>The viewer opens at the largest sum of absolute changes between the two Taiga outputs over a 96-pixel span of the outer 16 pixels. Use the overview to inspect other positions. The controls keep all three crops aligned. Low has no transformer windows and is unchanged. The download includes aligned controls and all seven photo sizes.</p>
+</details>
+</main>
+<script>
+"use strict";
+const payload=__TAIGA_DATA__;
+const $=id=>document.getElementById(id);
+const field=id=>$(id).value;
+const canvases=Array.from(document.querySelectorAll("article canvas"));
+const score=x=>(x>=0?"+":"")+x.toFixed(2);
+const names={type:"Tea label",portrait:"Portrait",linework:"Illustration",fog:"Fog"};
+const group=()=>payload.data[field("source")][field("study")];
+let frames=[],axis=0,active=0;
+function orient(image,right){
+  const sheet=document.createElement("canvas");
+  sheet.width=1056;sheet.height=96;
+  const c=sheet.getContext("2d");
+  if(right)c.transform(0,1,1,0,0,0);
+  c.drawImage(image,0,0);
+  return sheet
+}
+function largest(){
+  const parts=frames.slice(1).map(e=>e.getContext("2d").getImageData(0,80,1056,16).data);
+  let sums=new Float64Array(1057),best=-1,pos=528;
+  for(let i=0;i<1056;i++){
+    let val=0;
+    for(let j=0;j<16;j++)for(let k=0;k<3;k++){
+      let p=(1056*j+i)*4+k;val+=Math.abs(parts[0][p]-parts[1][p])
+    }
+    sums[i+1]=sums[i]+val;
+    if(i>=95&&sums[i+1]-sums[i+1-96]>best){best=sums[i+1]-sums[i+1-96];pos=i+1-48}
+  }
+  $("position").value=pos;
+  draw()
+}
+function draw(){
+  if(frames.length!==3)return;
+  const length=+field("scale"),start=Math.min(1056-length,Math.max(0,+field("position")-length/2));
+  canvases.forEach((can,i)=>{
+    can.classList.toggle("vertical",!!axis);
+    can.style.width=axis?"min(100%, "+(46*96/length)+"vh)":"";
+    can.width=axis?96:length;can.height=axis?length:96;
+    const c=can.getContext("2d");
+    if(axis)c.transform(0,1,1,0,0,0);
+    c.drawImage(frames[i],start,0,length,96,0,0,length,96)
+  });
+  const ov=$("overview");ov.width=1056;ov.height=96;
+  const c=ov.getContext("2d");
+  c.drawImage(frames[0],0,0);c.fillStyle="rgba(8,22,27,.52)";c.fillRect(0,0,start,96);c.fillRect(start+length,0,1056,96);
+  c.strokeStyle="#ffd169";c.lineWidth=4;c.strokeRect(start+2,2,length-4,92);
+  $("caption").textContent=(axis?"Right edge · y ":"Bottom edge · x ")+start+"–"+(start+length-1);
+  $("direction").textContent=axis?"The strip maps the right edge from top to bottom. Click a point or move the slider. The crops above keep the original orientation.":"Click the bottom edge or move the slider. The crops above show the last 96 rows at the same position."
+}
+function scenes(reset){
+  const old=reset?0:$("scene").selectedIndex;
+  $("scene").replaceChildren(...group().rows.map((r,i)=>new Option(names[r.name.replace("border_","")]||r.name,String(i))));
+  $("scene").selectedIndex=Math.max(0,old);
+  load()
+}
+async function load(){
+  document.body.dataset.ready="0";$("message").textContent="";
+  const g=group(),row=g.rows[+field("scene")],level=field("effort"),turn=++active;
+  const ids=["before_"+level,"after_"+level],right=field("edge")==="right",index=right?1:0;
+  try{
+    const next=await Promise.all(["target",...ids].map(async k=>{
+      const im=new Image();im.src=row.files[k][field("edge")];await im.decode();return orient(im,right)
+    }));
+    if(active!==turn)return;
+    frames=next;axis=index;
+    const gen=field("study")==="draws";
+    $("ref").textContent=gen?"Stock":"Original";
+    $("old").textContent=score(row.stats[ids[0]][index]);
+    $("revised").textContent=score(row.stats[ids[1]][index]);
+    $("note").textContent=(gen?"Generated inputs use the same latent as stock. The score measures departure from stock.":"The photo score measures reconstruction error against the original image.")+" Each score subtracts the error farther inside the image. Units are RGB levels.";
+    $("average").textContent="Mean across "+g.rows.length+(gen?" prompts":" photos")+" on the "+field("edge")+" edge · "+score(g.averages[ids[0]][index])+" earlier → "+score(g.averages[ids[1]][index])+" revised.";
+    largest();document.body.dataset.ready="1"
+  }catch(e){$("message").textContent="Failed to load the image strips. "+String(e)}
+}
+$("source").onchange=()=>scenes(false);
+$("study").onchange=()=>scenes(true);
+for(const id of ["scene","effort","edge"])$(id).onchange=load;
+$("overview").onclick=e=>{$("position").value=1056*e.offsetX/e.currentTarget.clientWidth;draw()};
+$("position").oninput=draw;$("scale").onchange=draw;$("max").onclick=largest;
+$("save").onclick=()=>{const a=document.createElement("a");a.download="taiga_borders.md";a.href=URL.createObjectURL(new Blob([payload.report],{type:"text/plain;charset=utf-8"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+scenes(true)
+</script>
+</body>
+</html>

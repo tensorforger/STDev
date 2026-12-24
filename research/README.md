@@ -28,6 +28,7 @@ Skills: `.agents/skills/autoresearch` (run a phase), `.agents/skills/research-qu
 | `ar09_vae` | RGB VAE, stride 8, 32 channels, local decode | paused after 43 rounds | [Joint training](ar09_vae/log.md#final-recipe-and-open-questions) · [Frozen encoders](../reports/vaes/ar09_frozen_decoders.md) · [Unfreezing and decoder transfer](../reports/vaes/ar09_responses.md) · [Decoder distillation](../reports/vaes/ar09_distillation.md) |
 | `ar10_rgba` | Local RGB and alpha VAEs | done (7 rounds) | [Production handoff](ar10_rgba/handoff.md) · [Final recipe](ar10_rgba/log.md#ar10-summary-after-seven-rounds) · [Benchmarks](../reports/vaes/ar10_rgba.md#2026-12-14--ar10-summary-after-seven-rounds) |
 | `ar11_ayvae` | AyVAE upscalers, compression and source translation | done (15 rounds) | [Training recipe](../reports/ayvae/ar11_recipe.md) · [Final results](ar11_ayvae/log.md#final-recipe) · [Protocol](ar11_ayvae/instruction.md) |
+| `ar12_taiga` | Taiga · frozen H3 Image and FLUX.2 decoders | done (216 runs) | [Final recipe](ar12_taiga/log.md#final-recipe) · [Selected decoders](../reports/vaes/taiga.md) · [Training](../reports/vaes/taiga_recipe.md) · [Protocol](ar12_taiga/instruction.md) |
 
 Older logs (ar01-ar05) mention the previous layout (`autoresearch_N`, `trained_models/`, `raw_results/`,
 `src/stdev/<x>_upscalers/`); map them with `docs/storage.md` ("Old paths").

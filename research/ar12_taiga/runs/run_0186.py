@@ -1,0 +1,43 @@
+from interface import Experiment, Plan
+
+
+class Run(Experiment):
+    plan = Plan(
+        number=186,
+        source="h3",
+        label="Low image phase ×4",
+        effort="low",
+        parent=180,
+        initial=132,
+        checkpoint="model",
+        architecture="supported_v1",
+        network={"depth": 2, "kernel": 5, "direct": True, "branch": 64},
+        trainer="image_phase_v1",
+        options={
+            "smoke_steps": 24,
+            "alignment": 64,
+            "crop_alignment": 256,
+            "maximum_pixels": 1048576,
+            "prewarm_all": True,
+            "critic": "features",
+            "critic_rate": 2.5e-05,
+            "adversarial": 0.01,
+            "jitter": 16,
+            "phase": 4.0,
+            "representation": "dino",
+            "distribution": 0.2,
+            "token_ratio": 0.35,
+            "basis": "direct",
+            "margin": 0,
+            "image_phase": True,
+            "save_interval": 3600,
+        },
+        seconds=720,
+        rate=0.00016,
+        warmup=384,
+        batch=16,
+        crop=256,
+        perceptual=0.25,
+        gram=0.6,
+        seed=76601,
+    )

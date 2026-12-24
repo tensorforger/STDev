@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiga · Generated samples</title>
+<style>
+:root{--ink:#132e2a;--quiet:#566f67;--rule:#d6e1da;--paper:#f3f5f3;--accent:#006d5a;--dark:#122e2d;--soft:#e4f2ec;--pad:clamp(10px,2.8vw,46px);color-scheme:light}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}button,select{color:inherit;font:inherit;border:1px solid #c5d3cf;background:white;padding:7px 11px;border-radius:7px;cursor:pointer;min-height:36px;max-width:100%}button:hover,select:hover{border-color:var(--accent)}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #34b1d9;outline-offset:2px}button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:white}button:disabled{opacity:.55;cursor:default}a{color:inherit;text-underline-offset:3px}header{background:var(--dark);color:white}.wrap{max-width:2120px;padding:0 var(--pad);margin:auto}.line,.bar,.controls,.row,.stats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar{height:58px;justify-content:space-between}.brand{font-size:19px;font-weight:670;letter-spacing:-.4px}.tag{font-size:11px;letter-spacing:1px;font-weight:690;text-transform:uppercase}.tag.soft{background:#244743;color:#caf0d9;border-radius:4px;padding:3px 8px}.bar a{font-size:13px;color:#d9e8e1}.mainhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:20px 0 12px;flex-wrap:wrap}h1{font-size:clamp(22px,2vw,30px);line-height:1.2;letter-spacing:-.8px;margin:0}h2{font-size:17px;margin:0 0 8px}p{margin:6px 0;color:var(--quiet)}small{color:var(--quiet)}.strip{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:3px 1px 8px}.strip button{padding:0;flex:0 0 auto;width:95px;overflow:hidden;font-size:11.5px;font-weight:600;border:2px solid transparent}.strip img{display:block;width:100%;height:55px;object-fit:cover}.strip span{display:block;padding:4px 1px}.strip button:hover{border-color:#a3b8ae}.strip button[aria-pressed=true]{border-color:var(--dark)}.row{justify-content:space-between;gap:8px;padding:12px 0}.controls{gap:5px}.controls label{color:var(--quiet);font-size:12px}.controls select,.controls button{font-size:13px}.controls .plain{padding:6px 9px}.board{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 5px 18px rgba(16,49,34,.03)}.board>.row{padding:10px 14px}.title{font-weight:680;font-size:16px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule)}figure{margin:0;background:#fff;min-width:0}figcaption{padding:10px 12px;border-top:1px solid var(--rule);display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:14px;font-weight:660}figcaption span{font-size:12px;color:var(--quiet);font-weight:500}figcaption a{text-decoration:none}figcaption a:hover{text-decoration:underline}canvas{background:#111a1c;display:block;width:100%;height:clamp(280px,26.5vw,560px);cursor:zoom-in;touch-action:none}.magnified canvas{cursor:grab}.moving canvas{cursor:grabbing}.stats{padding:8px 12px;justify-content:space-between;font-size:12px;gap:5px;min-height:36px}.stats span{color:var(--quiet)}.stats strong{font-weight:620}.hint{font-size:12px}.notice{color:#a3440d;padding:10px;display:none}.study{margin-top:15px;padding:15px 17px;background:#fff;border:1px solid var(--rule);border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:25px}summary{cursor:pointer;font-weight:650}details{background:white;padding:12px 16px;border:1px solid var(--rule);border-radius:10px;margin:15px 0 25px}.legend{font-size:13px;line-height:1.6}.summary{color:var(--accent);font-weight:620}#prompt{max-width:82ch}#key{font-size:12px;color:var(--quiet)}#coordinates{font-variant-numeric:tabular-nums}.focus-label{font-size:13px}.review{padding:10px 14px;background:var(--soft);font-size:13px;color:var(--accent)}[hidden]{display:none!important}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}canvas{height:min(44vw,38vh)}.study{grid-template-columns:1fr;gap:10px}.mainhead{margin-top:13px}.bar{height:50px}}
+@media(max-width:600px){body{font-size:13px}.brand{font-size:16px}.tag{font-size:10px}#back{font-size:11px}.bar{gap:2px}.controls select,.controls button{font-size:12px;padding:5px 7px;min-height:32px}.strip button{width:73px;font-size:10px}.strip img{height:41px}.board>.row{padding:7px}.stats{padding:5px 7px;font-size:10px;min-height:26px;gap:2px}.stats .grad,.keyboard{display:none}figcaption{font-size:12px;padding:6px 7px;gap:2px}figcaption span,#key{font-size:10px}.study{padding:12px}.title{font-size:14px}.bar .tag.soft{display:none}.review{padding:8px}.focus-label{font-size:11.5px}.hint{font-size:11px}.row{padding:8px 0}}
+canvas{image-rendering:pixelated;width:round(down,100%,1px);height:round(down,clamp(280px,26.5vw,560px),1px)}@media(max-width:1000px){canvas{height:round(down,min(44vw,38vh),1px)}}
+#crossbar{padding:10px 12px;border:1px solid var(--rule);background:#fff;border-radius:10px;margin:0 0 12px}#crossbar .hint{flex:1 1 160px}#crossbar label{display:flex;align-items:center;gap:8px}#crossbar button{min-width:80px}
+[hidden]{display:none!important}
+
+#repeated{width:100%;border-top:1px solid var(--rule);padding-top:10px}
+#repeated .controls{margin-bottom:4px}#repeated select{max-width:100%}
+#regions{margin-bottom:0}#regions .controls{margin:14px 0 9px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;white-space:nowrap}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule)}th{color:var(--quiet);font-size:12px}
+td:first-child,th:first-child{text-align:left;padding-left:4px}tr[aria-current="true"]{background:var(--soft)}
+td button{font-size:inherit;min-height:32px;padding:4px 10px;font-weight:650;color:var(--accent)}
+#regions .hint{margin:8px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><div class="line"><span class="brand">Taiga</span><span class="tag soft">AR12</span><span class="tag">Generation check</span></div><a id="back" href="taiga.html">Decoder trials ↗</a></div></header>
+<main class="wrap">
+<div class="mainhead"><div><h1>One sampled latent, four decoders</h1><p id="sub"></p></div><div class="controls" id="models"></div></div>
+<div id="crossbar" class="controls" hidden>
+<button id="compareSeeds" aria-pressed="false">Compare generator seeds</button>
+<div id="choices" class="controls" hidden>
+<label>Prompt <select id="caption"></select></label>
+<label>Seed <select id="generator"></select></label>
+<label>Size <select id="resolution"></select></label>
+</div>
+<span class="hint" id="how"></span>
+<div id="repeated" hidden>
+<div class="controls">
+<label>Strongest shared change <select id="criterion">
+<option value="high_chroma">High · color</option><option value="high_texture">High · texture</option>
+<option value="medium_chroma">Medium · color</option><option value="medium_texture">Medium · texture</option>
+<option value="low_chroma">Low · color</option><option value="low_texture">Low · texture</option>
+</select></label>
+<select id="matching" aria-label="Seed pairing"><option value="matched">Same seed</option><option value="different">Different seeds</option></select>
+<button id="leftMatch"></button><button id="rightMatch"></button>
+</div>
+<div id="pairNote" class="hint"></div>
+</div>
+</div>
+<div id="strip" class="strip" aria-label="Prompt selection"></div>
+<div class="row"><div class="controls"><button id="prev" aria-label="Previous scene">←</button><button id="next" aria-label="Next scene">→</button><span class="title" id="scene"></span><span id="key"></span></div>
+<div class="controls"><label for="mode">Show</label><select id="mode"><option value="direct">Sampled latent</option><option value="control">Re-encoded stock</option><option value="repeat">Second decoder seed</option></select></div></div>
+<section class="board">
+<div class="row">
+<div class="controls" id="zoom"><button data-zoom="0">Fit</button><button data-zoom="1">1×</button><button data-zoom="2">2×</button><button data-zoom="4">4×</button><button data-zoom="8">8×</button><button id="center">Center</button></div>
+<div class="controls"><label for="spot">Inspect</label><select id="spot"><option value="">Choose a region</option></select><button id="blink" title="Hold to replace all four panes with stock">Hold for stock</button></div>
+</div>
+<div id="board" class="grid"></div>
+<div id="error" class="notice" role="alert"></div>
+<div id="focus" hidden class="review"></div>
+<div class="row"><span class="hint">Click to zoom. Drag to pan all panes together. <span class="keyboard">Use ← → for scenes and hold Space for stock.</span></span><span class="hint" id="coordinates"></span></div>
+</section>
+<div class="study"><section><h2>Prompt</h2><div id="prompt"></div><p class="legend" id="sampler"></p></section><section><h2>What to look for</h2><div class="legend" id="explain"></div><p id="context" class="legend"></p></section></div>
+
+<details id="regions">
+<summary>Find the largest differences across scenes</summary>
+<div class="controls">
+<label for="tier">Effort</label><select id="tier"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+<label for="metric">Rank by</label><select id="metric"><option value="flat">Smooth color</option><option value="texture">Extra texture</option><option value="checker">Checker pattern</option><option value="chroma">Local color</option><option value="cell">Block shift</option></select>
+</div>
+<p class="hint">Pick a scene to examine its strongest change on the generated input. The control peak may occur elsewhere in that frame. A high value marks a place to check visually. Thin edges and reflections can also produce large differences.</p>
+<div class="scroll"><table><thead><tr><th>Scene</th><th>Size</th><th>Peak · 0–255</th><th>Control peak</th><th>Bias</th><th>Edge ratio</th><th>Seed MAE</th></tr></thead><tbody id="ranked"></tbody></table></div>
+</details>
+<details><summary>How to read the comparisons</summary>
+<p>Each row of panels uses identical full-frame codes with the native decoder and three independent Taiga weights. There is no ground-truth image for a text prompt. Differences from stock locate regions for review. They do not assign correctness.</p>
+<p>“Re-encoded stock” runs the original generated stock image through the frozen native encoder once, takes its clean posterior mean, then feeds that mean to all four decoders. Compare the same region in both views. A change that disappears after this step is worth investigating, although re-encoding also removes some image detail. “Second decoder seed” holds the generator output fixed and changes only Taiga’s internal noise. Low is deterministic.</p>
+<p>Bias is the average absolute shift of the three whole-image channel means on the 0–255 scale. Edge strength is the RMS horizontal gradient relative to stock. The region picker measures local color change on 16 × 16 areas at 8-pixel intervals. It removes a 9 × 9 neighborhood average of the difference vectors, then takes the largest minus the smallest RGB component. Smooth areas require a pooled stock standard deviation below six levels. The third option locates the largest absolute change of a single channel mean. A bright edge or a thin letter can produce a large value.</p>
+<p>For extra texture and small checker patterns, the picker uses nonoverlapping 16 × 16 cells that are smooth in both stock versions. Extra texture locates the largest increase in horizontal and vertical gradient RMS. The checker test measures the change in the alternating diagonal component of each 2 × 2 block, averaged within a cell. Both tests use the saved byte images. The second seed compares against the first seed for High and Medium. In all views Low uses the matching stock reference.</p>
+<p>With seed comparisons enabled, the shared changes use 16 × 16 regions smooth in both stock versions of each scene. Each pair is scored by the smaller of the two changes at the same coordinates. Color measures the same signed channel difference in each image after removing a local background. Texture measures an increase in gradient RMS. The displayed region maximizes this smaller change over nine matched pairs or 18 pairs with different seeds. Their maxima alone cannot establish a seed effect.</p>
+<p>Use the links in the panel titles to open the original-size PNGs. All views show lossless files. At 1× each source pixel occupies one CSS pixel. Higher zoom uses nearest-neighbor display.</p></details>
+</main>
+<script>
+"use strict";
+const data=__TAIGA_DATA__;
+const $=id=>document.getElementById(id), levels=["stock","high","medium","low"], labels=["Stock","High","Medium","Low"], generators={h3:"MiniMax-H3-Image",flux:"FLUX.2 Klein 4B"};
+let families=Object.keys(data.samples),source=families[0],scene=0,current,zoom=0,center=[0,0],shown=[],token=0,blink=false,drag=null;
+const display=name=>name==="portrait_plain"?"Portrait · grain omitted":name.split("_").map(s=>s[0].toUpperCase()+s.slice(1)).join(" ");
+const available=families.every(f=>data.samples[f].filter(r=>r.crossed&&r.crossed!=="portrait_plain").length===18);
+const grainStudy=families.every(f=>data.samples[f].filter(r=>r.crossed==="portrait_plain").length===6);
+let crossed=false;
+function familyRows(){
+  const items=data.samples[source];
+  if(!crossed)return items.filter(row=>!row.extra);
+  return items.filter(row=>row.crossed).sort((a,b)=>a.width-b.width||a.generator_seed-b.generator_seed||a.crossed.localeCompare(b.crossed))
+}
+function jump(){
+  const index=familyRows().findIndex(row=>row.width===+$("resolution").value&&row.generator_seed===+$("generator").value&&row.crossed===$("caption").value);
+  if(index<0)throw Error("Missing seed comparison");
+  change(index,true)
+}
+function commonRegion(){
+  const record=crossed&&current.crossed!=="portrait_plain"&&data.shared?.[source]?.[current.width]?.[$("criterion").value];
+  $("repeated").hidden=!record;
+  if(!record)return;
+  const found=record[$("matching").value];
+  for(const [id,side] of [["leftMatch","a"],["rightMatch","b"]]){
+    const index=familyRows().findIndex(row=>row.name===found["scene_"+side]);
+    const entry=familyRows()[index],button=$(id);
+    button.textContent=display(entry.crossed)+" · "+entry.generator_seed+" ↗";
+    button.setAttribute("aria-pressed",String(entry===current));
+    button.onclick=()=>{
+      change(index,true);setZoom(2);move(found.x,found.y)
+    };
+  }
+  const detail=found.direction==="increase"?"extra edge RMS":found.direction+" shift";
+  const pair=values=>values.map(v=>v.toFixed(2)).join(" / ");
+  $("pairNote").textContent="Use the two prompt buttons to compare the same smooth cell at ("+found.x+", "+found.y+"). "+detail+" against stock in levels · first draw "+pair(found.direct)+" · control "+pair(found.control)+(found.repeat?" · second draw "+pair(found.repeat):"")+".";
+}
+$("criterion").onchange=$("matching").onchange=commonRegion;
+function updateChoices(){
+  $("crossbar").hidden=!available;
+  if(!available)return;
+  $("compareSeeds").setAttribute("aria-pressed",String(crossed));
+  $("compareSeeds").textContent=crossed?"Back to scenes":"Compare generator seeds";
+  $("choices").hidden=!crossed;
+  $("how").textContent=crossed?"Change the prompt or generator seed to inspect the same location. The decoder draws are independent.":"Inspect three prompts with the same three generator seeds at 1024² and 2048².";
+  if(grainStudy)$("how").textContent=crossed
+    ?"Select the two portrait prompts to compare a request for soft film grain with the same caption without that phrase. Generator and decoder seeds match within each pair. The framing can change."
+    :"Inspect three prompts at matched seeds, plus portraits with the request for grain removed.";
+  $("strip").hidden=crossed;
+  commonRegion();
+  if(!crossed)return;
+  for(const [field,id] of [["crossed","caption"],["generator_seed","generator"],["width","resolution"]]){
+    const control=$(id), options=new Set(familyRows().map(r=>r[field]));
+    control.replaceChildren();
+    for(const value of options)control.add(new Option(field==="crossed"?display(value):value+(field==="width"?"²":""),value));
+    control.value=current[field];control.onchange=jump
+  }
+}
+$("compareSeeds").onclick=()=>{
+  crossed=!crossed;
+  const target=familyRows().find(row=>row.name===current.name)||familyRows().find(row=>row.prompt===current.prompt&&row.width===current.width)||familyRows().find(row=>row.name==="portrait");
+  chooseModel(source,target.name,true)
+};
+const inlineFiles=new Map();
+function url(r,k){
+  const key=r.base+k+".png";
+  if(!data.inline?.[key])return key;
+  if(!inlineFiles.has(key)){
+    const decoded=atob(data.inline[key].split(",")[1]),bytes=new Uint8Array(decoded.length);
+    for(let i=0;i<decoded.length;i++)bytes[i]=decoded.charCodeAt(i);
+    inlineFiles.set(key,URL.createObjectURL(new Blob([bytes],{type:"image/png"})))
+  }
+  return inlineFiles.get(key)
+}
+
+function review(){
+  const tier=$("tier").value, metric=$("metric").value;
+  const items=familyRows().map((r,i)=>({row:r,id:i,data:r.efforts[tier]}))
+    .filter(x=>x.data.direct[metric]).sort((a,b)=>b.data.direct[metric].magnitude-a.data.direct[metric].magnitude);
+  $("ranked").replaceChildren();
+  for(const {row,id,data:stats} of items){
+    const tr=document.createElement("tr"),go=document.createElement("button");
+    tr.setAttribute("aria-current",String(row===current));
+    go.textContent=crossed?display(row.crossed)+" · "+row.generator_seed:display(row.name);
+    go.onclick=()=>{
+      $("mode").value="direct";change(id);
+      $("spot").value=tier+"_"+metric;look();
+      $("spot").focus({preventScroll:true});
+      document.querySelector(".board").scrollIntoView({block:"center"})
+    };
+    tr.insertCell().append(go);
+    for(const text of [row.width+" × "+row.height,stats.direct[metric].magnitude.toFixed(2),stats.control[metric]?.magnitude.toFixed(2)||"—",stats.direct.bias.toFixed(2),stats.direct.gradient_ratio.toFixed(3)+"×",stats.repeat?stats.repeat.mae.toFixed(2):"—"])tr.insertCell().textContent=text;
+    $("ranked").append(tr)
+  }
+  if(!items.length)$("ranked").insertRow().insertCell().textContent="No positive change measured."
+}
+$("tier").onchange=$("metric").onchange=review;
+function chooseModel(next,identifier,keep=false){
+  source=next;
+  const index=familyRows().findIndex(x=>x.name===identifier);
+  scene=index<0?0:index;
+  $("models").replaceChildren();
+  for(const family of families){const b=document.createElement("button");b.textContent=generators[family];b.setAttribute("aria-pressed",family===source);b.onclick=()=>chooseModel(family,current.name,true);$("models").append(b)}
+  $("strip").replaceChildren();
+  for(const [i,r] of familyRows().entries()){
+    const b=document.createElement("button"),im=document.createElement("img"),t=document.createElement("span");
+    im.src=url(r,"stock"); im.alt="";im.loading="lazy"; t.textContent=display(r.name);b.title=display(r.name);
+    b.append(im,t);b.onclick=()=>change(i);$("strip").append(b)
+  }
+  change(scene,keep)
+}
+function change(index,keep=false){
+  const rows=familyRows(),old=current;
+  scene=(index+rows.length)%rows.length;current=rows[scene];
+  const same=(keep||crossed)&&old?.width===current.width&&old?.height===current.height;
+  if(!same){zoom=0;center=[current.width/2,current.height/2]}
+  updateChoices();review();
+  document.querySelectorAll("#strip button").forEach((b,i)=>b.setAttribute("aria-pressed",i===scene));
+  const selected=$("strip").children[scene],left=selected.offsetLeft-$("strip").offsetLeft;
+  if(left<$("strip").scrollLeft || left+selected.offsetWidth>$("strip").scrollLeft+$("strip").clientWidth)$("strip").scrollLeft=Math.max(0,left-$("strip").clientWidth/2+selected.offsetWidth/2);
+  $("scene").textContent=crossed?display(current.crossed)+" · "+current.generator_seed:display(current.name);
+  $("key").textContent=current.width+" × "+current.height+"  ·  "+(scene+1)+" of "+rows.length;
+  $("sub").textContent=(data.stage==="preview"?"Interim weights":"Selected weights")+" · "+generators[source]+" · "+current.steps+" sampling steps";
+  $("prompt").textContent=current.prompt;
+  $("mode").options[2].disabled=!current.repeat;
+  if(!current.repeat&&$("mode").value==="repeat")$("mode").value="direct";
+  try{history.replaceState(null,"","#"+source+"/"+current.name+(crossed?"/cross":""))}catch(e){}
+  setMode()
+}
+async function setMode(){
+  const mode=$("mode").value;
+  const iteration=++token;
+  $("error").style.display="none";$("focus").hidden=true;
+  $("board").replaceChildren();shown=[];
+  $("spot").length=1;
+  for(const [n,point] of (current.landmarks||[]).entries()){
+    $("spot").add(new Option("Look at "+point.label.toLowerCase(),"detail_"+n))
+  }
+  for(const [i,key] of levels.entries()){
+    const file=key+(mode==="control"?"_mean":mode==="repeat"&&i>0&&i<3?"_repeat":"");
+    const box=document.createElement("figure"), title=document.createElement("figcaption"),link=document.createElement("a"),extra=document.createElement("span"),canvas=document.createElement("canvas"),info=document.createElement("div");
+    link.href=url(current,file);link.textContent=labels[i]+" ↗";link.target="_blank";link.rel="noopener";
+    extra.textContent=i===0?"Native":"#"+current.weights[key].run.slice(-4);
+    title.append(link,extra);box.append(title,canvas,info);info.className="stats";
+    canvas.setAttribute("aria-label",labels[i]+" reconstruction");
+    canvas.onpointerdown=startDrag;canvas.onpointermove=moveDrag;canvas.onpointerup=endDrag;canvas.onpointercancel=cancelDrag;
+    canvas.onwheel=wheel;
+    if(i===0)info.innerHTML="<span>Comparison reference</span>";
+    else if(mode==="repeat"&&key!=="low")info.innerHTML="<span>Seed change</span><strong>"+current.efforts[key].repeat.mae.toFixed(2)+" levels MAE</strong>";
+    else{
+      const d=current.efforts[key][mode==="control"?"control":"direct"];
+      info.innerHTML="<span>Bias <strong>"+d.bias.toFixed(2)+"</strong></span><span class='grad'>Edges <strong>"+d.gradient_ratio.toFixed(3)+"×</strong></span>"
+    }
+    if(i>0){
+       const d=current.efforts[key][mode==="control"?"control":mode==="repeat"&&key!=="low"?"repeat":"direct"];
+       for(const [kind,label] of [["flat","smooth color"],["chroma","local color"],["cell","block shift"],["texture","extra texture"],["checker","checker pattern"]]){
+          if(!d[kind])continue;
+          const opt=document.createElement("option");opt.value=key+"_"+kind;opt.textContent=labels[i]+" · "+label;$("spot").add(opt)
+       }
+    }
+    $("board").append(box);
+    const img=new Image();img.src=link.href;shown.push({img,canvas});
+  }
+  $("spot").value="";
+  const seed=mode==="repeat"?current.second_seed:current.seed;
+  $("sampler").textContent="Generator seed "+current.generator_seed+" · Taiga seed "+seed+" · High noise "+current.weights.high.network.noise+" · Medium noise "+current.weights.medium.network.noise+" · BF16 · No HFF";
+  $("explain").textContent=mode==="control"?"The stock output was re-encoded to a clean posterior mean. All four decoders use that same mean. Look for color spots or texture changes that persist at this position.":mode==="repeat"?"High and Medium use another draw of decoder noise. Stock and Low are unchanged. Inspect whether the same local difference appears again.":"The actual generator output goes straight to all four decoders. Compare skin, lettering, smooth gradients and thin structures. Use Inspect to visit landmarks and the largest measured changes from stock.";
+  $("context").textContent="The original latent and the mean of the re-encoded stock image differ by "+current.reprojection_rms.toFixed(3)+" RMS in normalized latent units.";
+  document.body.dataset.ready="0";
+  try{
+    await Promise.all(shown.map(x=>x.img.decode()));
+    if(iteration!==token)return;
+    if(shown.some(x=>x.img.naturalWidth!==current.width||x.img.naturalHeight!==current.height))throw Error("Unexpected image dimensions");
+    document.body.dataset.ready="1";draw()
+  }catch(e){if(iteration!==token)return;$("error").textContent="Unable to load the PNGs. Keep the generated folder beside this page."; $("error").style.display="block"}
+}
+function draw(){
+  if(!shown.length||!shown.every(x=>x.img.naturalWidth))return;
+  const W=current.width,H=current.height;
+  for(const [i,{canvas,img}] of shown.entries()){
+    const w=canvas.clientWidth,h=canvas.clientHeight,ctx=canvas.getContext("2d");
+    const z=zoom||Math.min(...shown.map(x=>Math.min(x.canvas.clientWidth/W,x.canvas.clientHeight/H)));
+    const clamp=(x,span,side)=>side*z<=span?Math.round((side*z-span)/2):Math.max(0,Math.min(Math.round(x*z-span/2),Math.round(z*side-span)));
+    const ox=clamp(center[0],w,W),oy=clamp(center[1],h,H);
+    canvas.width=w;canvas.height=h;ctx.imageSmoothingEnabled=z<1;ctx.imageSmoothingQuality="high";
+    ctx.drawImage(blink?shown[0].img:img,-ox,-oy,Math.round(W*z),Math.round(H*z));
+    if(i===0)$("coordinates").textContent=zoom?"Center  "+Math.round(center[0])+", "+Math.round(center[1])+"  ·  "+zoom+"×":"Full frame"
+  }
+  $("board").classList.toggle("magnified",zoom>0);
+  for(const b of document.querySelectorAll("[data-zoom]"))b.setAttribute("aria-pressed",+b.dataset.zoom===zoom)
+}
+function setZoom(value){
+  zoom=value;
+  if(!zoom)center=[current.width/2,current.height/2];
+  move(...center)
+}
+function move(x,y){
+  const clamp=(pos,size,screen)=>!zoom||screen>=zoom*size?size/2:Math.min(size-screen/zoom/2,Math.max(screen/zoom/2,pos));
+  center=[clamp(x,current.width,shown[0].canvas.clientWidth),clamp(y,current.height,shown[0].canvas.clientHeight)];draw()
+}
+function point(e){
+ const r=e.currentTarget.getBoundingClientRect(), z=zoom||Math.min(r.width/current.width,r.height/current.height);
+ return [center[0]+(e.clientX-r.x-r.width/2)/z,center[1]+(e.clientY-r.y-r.height/2)/z]
+}
+function startDrag(e){
+ if(e.button!==0||drag)return;
+ $("spot").value="";$("focus").hidden=true;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,center:[...center],moving:false,point:point(e)};
+ e.currentTarget.setPointerCapture(e.pointerId)
+}
+function moveDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moving&&Math.hypot(dx,dy)<4)return;
+ drag.moving=true;
+ if(zoom){$("board").classList.add("moving");move(drag.center[0]-dx/zoom,drag.center[1]-dy/zoom)}
+}
+function cancelDrag(){drag=null;$("board").classList.remove("moving")}
+function endDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ if(!drag.moving){setZoom(!zoom?1:Math.min(8,zoom*2));move(...drag.point)}
+ cancelDrag()
+}
+function wheel(e){
+ if(e.ctrlKey||!zoom)return;
+ e.preventDefault();
+ const p=point(e);setZoom(e.deltaY<0?Math.min(zoom*2,8):zoom===1?0:zoom/2);
+ if(zoom)move(...p)
+}
+function look(){
+ const key=$("spot").value;if(!key){$("focus").hidden=true;return}
+ if(key.startsWith("detail_")){
+   const point=current.landmarks[Number(key.split("_")[1])];
+   setZoom(point.zoom);move(point.x,point.y);
+   $("focus").textContent=point.note+" ("+point.x+", "+point.y+")";
+   $("focus").hidden=false;return
+ }
+ const [level,kind]=key.split("_"),mode=$("mode").value, r=current.efforts[level][mode==="control"?"control":mode==="repeat"&&level!=="low"?"repeat":"direct"][kind];
+ setZoom(kind==="cell"?1:kind==="checker"?4:2);move(r.x,r.y);
+ $("focus").textContent=$("spot").selectedOptions[0].textContent+" · "+Math.round(r.magnitude*10)/10+" levels around ("+r.x+", "+r.y+"). Inspect the surrounding texture before judging this region.";
+ $("focus").hidden=false
+}
+function hold(on){blink=on;$("blink").setAttribute("aria-pressed",on);draw()}
+$("prev").onclick=()=>change(scene-1);
+$("next").onclick=()=>change(scene+1);
+$("mode").onchange=async()=>{
+  const prev=$("spot").value;
+  const before=current;
+  await setMode();
+  if(current===before&&prev.startsWith("detail_")){
+    $("spot").value=prev;
+    if($("spot").value)look()
+  }
+};
+$("spot").onchange=look;
+$("center").onclick=()=>{$("spot").value="";$("focus").hidden=true;move(current.width/2,current.height/2)};
+$("blink").onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);hold(true)};
+$("blink").onpointerup=$("blink").onpointercancel=()=>hold(false);
+window.addEventListener("blur",()=>{hold(false);cancelDrag()});
+window.addEventListener("keydown",e=>{
+ if(e.target.tagName==="SELECT"||e.metaKey||e.altKey||e.ctrlKey)return;
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();change(scene+(e.key==="ArrowLeft"?-1:1))}
+ if(e.code==="Space"){e.preventDefault();if(!e.repeat)hold(true)}
+});
+window.addEventListener("keyup",e=>{if(e.code==="Space")hold(false)});
+window.addEventListener("resize",draw);
+for(const b of document.querySelectorAll("[data-zoom]"))b.onclick=()=>setZoom(+b.dataset.zoom);
+$("back").hidden=!data.dashboard;
+const [family,id,study]=location.hash.slice(1).split("/");
+crossed=available&&(study==="cross"||id?.startsWith("cross_")||id?.startsWith("clean_"))||false;
+chooseModel(families.includes(family)?family:families[0],id);
+</script>
+</body>
+</html>

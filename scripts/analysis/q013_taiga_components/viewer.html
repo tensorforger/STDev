@@ -1,0 +1,138 @@
+<style>
+#q013{--qgreen:#086f60;--qviolet:#5451b5;--qink:#1d3534;--qmuted:#506865;--qline:#dce5df;--qbad:#a04418;display:block;background:#fff;color:var(--qink);border:1px solid var(--qline);border-radius:13px;margin:0 0 18px;overflow:hidden;box-shadow:0 2px 3px #15392a05;font:14px/1.5 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+#q013 *{box-sizing:border-box}
+#q013 summary{padding:14px 18px;cursor:pointer;color:var(--qgreen);font-size:15px;line-height:1.5;font-weight:660}
+#q013 summary::marker{color:var(--qgreen)}
+#q013 summary small{display:inline-block;font-weight:500;margin-left:9px;color:var(--qmuted)}
+#q013 .qbody{padding:0 18px 16px}
+#q013 .qbody p{margin:4px 0 10px;max-width:93ch}
+#q013 .qbody .qnote{font-size:12px;color:var(--qmuted);margin:8px 0 0;max-width:115ch}
+#q013 .qbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+#q013 .qbar label{font-size:13px;font-weight:550;color:var(--qmuted);display:flex;gap:5px;align-items:center}
+#q013 select{cursor:pointer;margin:0 0 0 3px;padding:6px 10px;border:1px solid #cadad1;color:var(--qink);background:#fff;border-radius:7px;line-height:1.4;font:inherit}
+#q013 .qpanels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+#q013 .qpanel{min-width:0}
+#q013 .qpanel h3{color:var(--source);font-size:16px;font-weight:670;margin:8px 0}
+#q013 .qpanel h4{font:600 12px/1.5 system-ui,sans-serif;margin:12px 0 4px;color:var(--qmuted)}
+#q013 .qline{display:grid;align-items:center;grid-template-columns:minmax(134px,1.35fr) minmax(46px,1fr) minmax(66px,.63fr) minmax(66px,.66fr);column-gap:8px;border-top:1px solid #e5ece9;padding:8px 0;font-size:13px}
+#q013 .qline>span:nth-last-child(-n+2){text-align:right}
+#q013 .qline.qcaption{font-size:11px;color:var(--qmuted);padding:3px 0 4px;border:0}
+#q013 .qmeter{height:10px;position:relative;background:#f2f6f4;border-radius:3px}
+#q013 .qmeter:before{content:"";position:absolute;left:var(--origin);height:16px;top:-3px;border-left:1px solid #859994}
+#q013 .qmeter i{position:absolute;left:var(--start);background:var(--source);width:var(--size);height:10px;border-radius:2px}
+#q013 .qdelta{color:var(--source)}
+#q013 .qnegative .qmeter i{background:var(--qbad)}
+#q013 .qnegative .qdelta{color:var(--qbad)}
+#q013 .qem{font-weight:700}
+#q013 .qcontrast{padding:10px 12px;background:#f2f6f4;border-radius:9px;display:grid;gap:5px;margin:12px 0 5px;font-size:13px}
+#q013 .qcontrast div{display:flex;gap:12px;justify-content:space-between}
+#q013 .qcontrast strong{font-weight:620;white-space:nowrap}
+#q013 .qbody [hidden]{display:none}
+@media(max-width:940px){#q013 .qpanels{grid-template-columns:1fr;gap:10px}}
+@media(max-width:550px){#q013 summary{padding:12px}#q013 summary small{display:block;margin:3px 0 0 17px}#q013 .qbody{padding:0 12px 12px}#q013 .qline{font-size:12px;grid-template-columns:minmax(95px,1.3fr) minmax(25px,.8fr) 57px 55px;column-gap:4px}#q013 .qline.qcaption{font-size:10px}#q013 .qcontrast{font-size:12px;padding:8px}#q013 .qcontrast div{gap:5px;flex-wrap:wrap}#q013 .qbar{align-items:flex-start}#q013 .qbody p{font-size:13px}}
+</style>
+<details id="q013" __OPEN__>
+<summary>Which Taiga weights should we fine-tune?<small>Q013 · __STATUS__</small></summary>
+<div class="qbody">
+<p>__FINDING__</p>
+<p class="qnote">The starting pair is a Steppe base translator and the original Ay High RGB decoder. Both native encoders stay frozen. Each trained arm uses the same 5,600 updates, examples, crops, noise schedule and RGB losses. This follow-up is separate from the original AR12 frontier.</p>
+<div id="q013-results" hidden>
+<div class="qbar">
+<label>Data <select id="q013-dataset" aria-label="Follow-up dataset"></select></label>
+<label>Metric <select id="q013-metric" aria-label="Follow-up metric">
+<option value="patch_fid">Patch FID ↓</option><option value="psnr">PSNR ↑</option><option value="alex_lpips">AlexNet LPIPS ↓</option>
+<option value="fid">Whole FID ↓</option><option value="color_shift_32">Color error ↓</option>
+</select></label>
+<label id="q013-more-label"><input type="checkbox" id="q013-more"> Show component swaps</label>
+</div>
+<div class="qpanels" id="q013-plots" aria-live="polite"></div>
+<p class="qnote" id="q013-explanation"></p>
+<p class="qnote">Bold marks the best displayed score. Positive gain means better than the original pair. Contrast rows show the additional gain from joint training over the named alternative. The ± values give one paired standard error over images, using local sensitivity for patch FID. They exclude variation across training runs.</p>
+<p class="qnote">Each set contains 1,000 photos at 1024 × 1024. Use raw final weights in BF16, four corrected calls with shift 1.25, correction 0.55 and unit noise, seed 917, no HFF. Patch FID uses 16,000 patches of 256 × 256. PSNR uses dB. Color error uses ΔE00 on 32-pixel block means.</p>
+</div>
+</div>
+</details>
+<script>
+(()=>{
+  const data=__RESULTS__;
+  const ids=id=>document.getElementById('q013-'+id);
+  const sets=Object.keys(data);
+  if(!sets.length) return;
+  const labels={
+    original:"Original pair",translator:"Translator only",decoder:"Ay decoder only",joint:"Both together",
+    translator_fast:"Translator at 2e−5",separate:"Trained separately",
+    joint_translator:"Joint translator + original decoder",joint_decoder:"Original translator + joint decoder"
+  };
+  const main=Object.keys(labels).slice(0,4), extras=Object.keys(labels).slice(5);
+  const decimals={patch_fid:4,psnr:3,fid:4,alex_lpips:5,color_shift_32:4};
+  const make=(tag,cls,txt)=>{
+    const node=document.createElement(tag);
+    if(cls) node.className=cls;
+    if(txt!==undefined) node.textContent=txt;
+    return node;
+  };
+  const signed=(v,d)=>(v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(d);
+  for(const set of sets) ids("dataset").add(new Option(set==="axis"?"Axis v1 1k":"Reserved 4KLSDB",set));
+  ids("results").hidden=false;
+  function draw(){
+    const group=data[ids("dataset").value], metric=ids("metric").value;
+    const precision=decimals[metric], sign=metric==="psnr"?1:-1;
+    const sources=["h3","flux"], more=ids("more").checked;
+    const extra=extras.filter(k=>sources.every(s=>group[s].scores[k]));
+    ids("more-label").hidden=!extra.length;
+    const rate=sources.every(s=>group[s].scores.translator_fast)?["translator_fast"]:[];
+    const keys=[...main,...rate,...(more?extra:[])];
+    const change=(s,k)=>{
+      const records=group[s].scores;
+      const base=records.original[metric];
+      const delta=sign*(records[k][metric]-base);
+      return metric==="psnr"?delta:delta*100/base;
+    };
+    const values=sources.flatMap(s=>keys.map(k=>change(s,k)));
+    const low=Math.min(0,...values), high=Math.max(0,...values);
+    const fraction=x=>100*(x-low)/Math.max(1e-9,high-low);
+    const plots=ids("plots");
+    plots.replaceChildren();
+    for(const s of sources){
+      const panel=make("div","qpanel");
+      panel.style.setProperty("--source",s==="h3"?"var(--qgreen)":"var(--qviolet)");
+      panel.style.setProperty("--origin",fraction(0)+"%");
+      panel.append(make("h3",null,s==="h3"?"MiniMax-H3-Image":"FLUX.2"));
+      const cap=make("div","qline qcaption");
+      for(const text of ["Tuned weights","Gain","Score",metric==="psnr"?"Gain (dB)":"Gain (%)"]) cap.append(make("span",null,text));
+      panel.append(cap);
+      const best=Math.max(...keys.map(k=>change(s,k)));
+      for(const key of keys){
+        if(key==="translator_fast") panel.append(make("h4",null,"Higher learning rate with frozen Ay decoder"));
+        if(key===extra[0]) panel.append(make("h4",null,"Component swaps after training"));
+        const val=group[s].scores[key][metric], gain=change(s,key);
+        const row=make("div","qline"+(gain<0?" qnegative":"")+(gain===best?" qem":""));
+        const meter=make("span","qmeter"), bar=make("i");
+        bar.style.setProperty("--start",Math.min(fraction(0),fraction(gain))+"%");
+        bar.style.setProperty("--size",Math.abs(fraction(gain)-fraction(0))+"%");
+        meter.append(bar);
+        row.append(make("span",null,labels[key]),meter,make("span",null,val.toFixed(precision)),
+          make("span","qdelta",key==="original"?"—":signed(gain,metric==="psnr"?3:1)));
+        panel.append(row);
+      }
+      const tests=make("div","qcontrast");
+      tests.append(make("b",null,"Joint training gain in score units"));
+      for(const k of ["translator","decoder",...rate,...(more && extra.includes("separate")?["separate"]:[])]){
+        const comp=group[s].comparisons[k+"_to_joint"];
+        if(!comp) continue;
+        const row=make("div"), diff=comp[metric];
+        const delta=diff?sign*diff.difference:sign*(group[s].scores.joint[metric]-group[s].scores[k][metric]);
+        row.append(make("span",null,"vs "+labels[k].toLowerCase()),make("strong",null,signed(delta,precision)+(diff?" ± "+diff.se.toFixed(precision):"")));
+        tests.append(row);
+      }
+      panel.append(tests);
+      plots.append(panel);
+    }
+    ids("explanation").textContent=more && extra.length?
+      "The matched arms use peak LR 6e−6. The extra translator uses 2e−5. The separately trained pair combines the two single-component runs. Each other swap restores one component of the joint model to its original weights.":
+      "The three matched arms use peak LR 6e−6. With the decoder frozen, RGB gradients still reach the translator through the final sampling call. Only the translator-only arm was tested at the higher rate.";
+  }
+  for(const id of ["more","dataset","metric"]) ids(id).addEventListener("change",draw);
+  draw();
+})();
+</script>

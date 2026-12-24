@@ -1,0 +1,1227 @@
+{
+  "phase": "AR12 · complete",
+  "summary": "216 training runs and 698 Axis measurements. Medium cuts decode time by 49.5% on H3 and 34.5% on FLUX.2 while improving patch FID. Both Low models score below 5. See the reserved photos and generator checks for limitations.",
+  "questions": [
+    [
+      "answered",
+      "Reference frontier",
+      "Four calls into Ay High lead the reference set. H3 reaches 1.584 at 218.7 ms. The 502M FLUX.2 flow reaches 0.512 at 668.5 ms. Both use unit noise."
+    ],
+    [
+      "answered",
+      "Transfer across encoders",
+      "H3 transfer from the 502M FLUX.2 predictor cut training-independent RGB error in half but missed the smaller H3 flow on patch FID. Extra capacity helped FLUX.2 at equal time."
+    ],
+    [
+      "answered",
+      "High without a translator",
+      "An opposite-source translator, 512 paired examples and one hour each of velocity and RGB training reach 1.448 on H3 and 0.489 on FLUX.2. A same-source starting point still helps."
+    ],
+    [
+      "answered",
+      "New encoders",
+      "From 512 paired images and the Ay WiT alone, Medium gives 2.485 on H3 and 0.627 on FLUX.2 after 50 minutes. H3 is close to stock within image sampling error. FLUX.2 beats stock by about six local standard errors."
+    ],
+    [
+      "answered",
+      "DINOv2 transfer",
+      "For a newly transferred WiT, start with the DINOv2 token critic. It wins on mean LPIPS and whole FID on both sources. Add moments for H3 if optimizing patch FID."
+    ],
+    [
+      "answered",
+      "Joint tuning",
+      "Joint training improves Medium patch FID by 15–16% over its initial weights and raises PSNR on both. It improves PSNR on High too, but hurts patch FID."
+    ],
+    [
+      "answered",
+      "High detail",
+      "Two-call tuning nearly matches four calls on patch FID. The graph is 26% faster on H3 and 22% faster on FLUX.2. PSNR falls by 0.025 and 0.036 dB."
+    ],
+    [
+      "answered",
+      "FLUX.2 detail",
+      "With real context around the training crop, 0105 beats stock by 0.094 dB overall. The highest-detail fifth still loses 0.041 dB but has closer matched patch features on 63% of images."
+    ],
+    [
+      "answered",
+      "Medium threshold",
+      "H3 0032 at 34.1 ms beats stock on both FIDs and PSNR. H3 0044 and FLUX.2 0045 beat stock on patch FID and latency at about 7 ms. FLUX.2 trails on whole-image FID."
+    ],
+    [
+      "answered",
+      "Global context",
+      "For FLUX.2 #0089, a 256² pooled descriptor loses 9.15 dB. Localizing only the spatial map loses 0.82 dB. Replacing the spatial map with its global mean loses 0.44 dB on H3 and 0.55 dB on FLUX.2. Retain both across tiles."
+    ],
+    [
+      "answered",
+      "Perceptual loss",
+      "VGG critics plus DINOv2 feature statistics win on both sources. The DINOv2 term also improves whole-image FID, with a PSNR cost of about 0.12 dB."
+    ],
+    [
+      "answered",
+      "Repeating patterns",
+      "On all 1,000 images, the phase penalty reduces the repeating luma error from 1.19 to 0.22 levels on H3 and 0.83 to 0.23 on FLUX.2. Patch FID changes by less than a local standard error on each."
+    ],
+    [
+      "answered",
+      "Supervision",
+      "The Medium teacher raises Low PSNR by 0.126 dB on H3 and 0.180 dB on FLUX.2. It worsens patch FID on both. Keep direct supervision from the original images."
+    ],
+    [
+      "answered",
+      "Speed",
+      "Keep both residual skips on H3. Halving the next stage gives 4.86 at 0.300 ms. FLUX.2 tolerates removing both blocks when the trunk and 4× head remain. That gives 4.41 at 0.191 ms."
+    ],
+    [
+      "answered",
+      "Scale",
+      "With host state, H3 High / Medium / Low peak at 674 / 358 / 43 MiB and FLUX.2 at 1,441 / 674 / 41 MiB for both tested landscape resolutions. Both Medium models improve mean PSNR on 16 real 4K photos."
+    ],
+    [
+      "answered",
+      "Training crop size",
+      "At a fixed pixel count per batch, 256² gives four times as many image draws as 512². It lowers patch FID by 0.131 on H3 and 0.033 on FLUX.2 on average during a 40-minute WiT transfer."
+    ],
+    [
+      "answered",
+      "DINOv2 discriminator",
+      "The token critic improves High patch FID by 5.1% on H3 and 4.3% on FLUX.2. PSNR falls by 0.072 and 0.061 dB versus the matched continuations."
+    ],
+    [
+      "answered",
+      "Inference kernels",
+      "High falls from 196–198 ms to 129–130 ms. The patch FID shifts are smaller than a local standard error. Low reaches 0.441 ms on H3 and 0.319 ms on FLUX.2."
+    ],
+    [
+      "answered",
+      "Training crop boundaries",
+      "A 64-pixel border raises PSNR by 0.180 dB on FLUX.2 and 0.029 dB on H3. It improves FLUX.2 patch FID by 0.0084 and costs 0.0166 on H3 after equal time."
+    ],
+    [
+      "answered",
+      "Two-call Medium",
+      "H3 reaches 1.1866 at 39.35 ms. On FLUX.2 the two-call WiT loses 0.527 dB against the one-call readout and nearly doubles its latency for just 0.0067 lower patch FID."
+    ],
+    [
+      "answered",
+      "Shortening the sampler",
+      "At two calls, use time 0.4 and correction 0.77 on 0078/79. Both gain 0.15 dB over the original two-call setting. H3 still loses 0.132 patch FID relative to four calls, FLUX.2 loses 0.015."
+    ],
+    [
+      "answered",
+      "Longer feature averaging",
+      "Keep retention 0.97. At fixed time, 0.995 tied on H3 patch FID and raised the FLUX.2 score by 0.0038 ± 0.0012."
+    ],
+    [
+      "answered",
+      "Larger High predictor",
+      "After continuing a 502M predictor the FLUX.2 score reaches 0.3658 at 36.87 dB. The one transferred to H3 improves but still trails the 103M model."
+    ],
+    [
+      "answered",
+      "Width at fixed initialization",
+      "Doubling width at equal time increases PSNR by 0.019 and 0.039 dB but hurts patch FID by 2.74% and 1.05%. Only the separately pretrained 502M model wins, on FLUX.2."
+    ],
+    [
+      "answered",
+      "Medium capacity",
+      "With more than 3× the parameters the wider direct decoder gains 0.068 dB on H3 and 0.024 dB on FLUX.2. The 19M direct decoder stays competitive for patch FID at 5.5 ms. One call to the flow makes a much larger difference on H3."
+    ],
+    [
+      "answered",
+      "Low input projection",
+      "All eight previews are faster on Axis, with less than 0.0002 change in patch FID. H3 0094 reaches 0.342 ms at 4.861 and FLUX.2 0067 reaches 0.298 ms at 3.994."
+    ],
+    [
+      "answered",
+      "Backpropagation through two calls",
+      "Keep the final-call gradient. Two calls improve FLUX.2 PSNR by 0.083 dB and both whole-image FIDs, but cost updates and add 0.0453 H3 patch FID at equal time."
+    ],
+    [
+      "answered",
+      "Highly textured FLUX.2 images",
+      "The strongest fifth gains 0.105 dB over stock with 0115. It matches patch features better on 74.5% of those images. With a two-call WiT instead, 0113 loses 1.131 dB versus stock."
+    ],
+    [
+      "answered",
+      "Training from a Taiga donor",
+      "One hour of RGB training at 6e−6 with a frozen projection falls short. The staged route with the opposite translator is better by 2.64 dB on H3 and 7.97 dB on FLUX.2."
+    ],
+    [
+      "answered",
+      "Three calls instead of four",
+      "Keep the last prediction at 5/17 with a shift of 5/6. Three calls match four on patch FID and PSNR on both 0078 and 0079 while saving 9–15 ms."
+    ],
+    [
+      "answered",
+      "Texture noise",
+      "Lower noise preserves more pixels. At 0.75 the gain ranges from 0.017 to 0.076 dB. H3 patch FID favors unit noise. FLUX.2 is close, with a small gain on the one-call readout."
+    ],
+    [
+      "answered",
+      "Predictor depth",
+      "Keep 16 layers for this predictor. At similar latency, one full prediction beats two half-depth calls by 0.543 H3 and 0.165 FLUX.2 patch FID."
+    ],
+    [
+      "answered",
+      "Photo weighting",
+      "Favor 74% base draws for Low and one-call Medium. That gives about 78% of supervised pixels. Keep the four multiscale streams. Results on High vary with the loss and gradient schedule."
+    ],
+    [
+      "answered",
+      "Float8 inference",
+      "Quantizing projections cuts latency 8–31%, with a patch FID cost of 0.005–0.026. Keep BF16 weights and make FP8 optional. Scales use eight training frames."
+    ],
+    [
+      "answered",
+      "Three calls on larger models",
+      "Yes on 0115. Three calls with a final time of 5/17 give 0.3672 in 313 ms, compared with 0.3658 in 414 ms for four. H3 0114 loses 0.0143. The small models keep their quality on both."
+    ],
+    [
+      "answered",
+      "Feature covariance width",
+      "Keep 64 channels per group on High. Try 128 on Low and one-call Medium. Wider groups also improve LPIPS on 87% of FLUX.2 Low images."
+    ],
+    [
+      "answered",
+      "Three calls during training",
+      "At 30 minutes the three-call FLUX.2 model ties the four-call version on patch FID and improves PSNR. Try both predictor sizes for longer, including a full decay schedule."
+    ],
+    [
+      "answered",
+      "Final Low width",
+      "At 32 channels the quality cost varies from 5% to 26%. Use 0172 and 0179 as qualifying references while training the faster 0174 and 0175 for longer."
+    ],
+    [
+      "answered",
+      "More calls after two-call training",
+      "Extra calls lost fidelity on 48 training crops with the original shift. Retiming to the same last prediction time recovered much of the loss. Two calls with a smaller correction still gave the best joint PSNR and LPIPS on three of four starts."
+    ],
+    [
+      "answered",
+      "Two-call correction",
+      "Lowering 0.77 to 0.55 reduces LPIPS on 85–93% of the images in each trial. Patch FID worsens on H3 and improves slightly on FLUX.2."
+    ],
+    [
+      "answered",
+      "Low phase errors",
+      "Retain the batch reduction. Try an intermediate weight of 2 to balance grid suppression and patch FID in the faster Low candidates."
+    ],
+    [
+      "answered",
+      "FLUX.2 Medium fidelity",
+      "Unit-noise 0191 has 0.01265 LPIPS on Axis, closer to stock at 0.01247 than the 0.01293 of its parent. The increase over stock shrinks by about 61%."
+    ],
+    [
+      "answered",
+      "Sampling variation",
+      "Three seeds move Axis patch FID by at most 0.0049. RGB variance across seeds accounts for 8.46% and 5.52% of H3 reconstruction MSE on High and Medium. For FLUX.2 it is 1.03% and 0.46%."
+    ],
+    [
+      "answered",
+      "Transfer a preview",
+      "This works on FLUX.2. Using H3 0094 as donor gives 2.558. On H3, using FLUX.2 0065 gives 5.574, behind the matched continuation at 4.608."
+    ],
+    [
+      "answered",
+      "Transfer one-call Medium",
+      "A useful first decoder at about 22 ms. The best transferred H3 and FLUX.2 reach 2.619 and 0.819 patch FID. All four lose PSNR on every Axis image to 0128/29 with source-specific training."
+    ],
+    [
+      "answered",
+      "Frame correction during transfer",
+      "FLUX.2 improves patch FID by 0.061 ± 0.008. H3 ties on patch FID and loses 0.087 dB. The mean color error rises in both spaces."
+    ],
+    [
+      "answered",
+      "Generated latents",
+      "Klein High and Medium preserve text and faces and slightly smooth grain. H3 adds fine texture, particularly on the shirt, hair and fog. Changing the decoder seed has little effect on mean smooth-region texture. Low softens detail on both sources."
+    ],
+    [
+      "answered",
+      "Seed-specific defects",
+      "On 2048² images the same generator seed increases local color-error correlation between prompts by 0.225 on H3 High and 0.083 on Klein High. The strongest shared color changes are small. A fine pattern is visible on H3, without an obvious repeated color blotch."
+    ],
+    [
+      "answered",
+      "Long-run sampling",
+      "Extra evaluations of the flow increase the H3 patch FID. On FLUX.2, three calls already capture most of the gain. The final report shows the selected noise scales and corrections."
+    ],
+    [
+      "answered",
+      "Requested grain",
+      "Yes. In three H3 portrait pairs at 2048² the High excess over stock falls from 2.81 to 1.19 RGB gradient levels when omitting the grain request. Klein High reduces grain with either wording."
+    ],
+    [
+      "answered",
+      "Remove starting noise",
+      "Across eight 1 MP pilot images the projection explains 1.8–14.3% of the squared latent change after stock re-encoding. Removing it reduces High texture but increases the absolute difference from the original stock output in all eight. Keep the original samples."
+    ],
+    [
+      "answered",
+      "Learning the High alignment",
+      "Yes for a direct transfer. Learning the base improves patch FID by 2.5% on H3 and 8.0% on FLUX.2. PSNR improves on 987 and 975 Axis images respectively."
+    ],
+    [
+      "answered",
+      "Incomplete windows",
+      "Exclude artificial keys and stop depthwise convolutions at the real edge. At 1056² the bottom-edge excess error on eight photos falls from 6.42 to −0.06 RGB levels for H3 Medium and from 3.99 to 0.03 for FLUX.2 Medium."
+    ],
+    [
+      "answered",
+      "Tile boundaries on generated images",
+      "The H3 High peak follows textile structure across two core sizes. High changes over 16 levels are more common near some joins. No continuous line was visible in the inspected crop. FLUX.2 stays below 16 levels for all three configurations."
+    ],
+    [
+      "answered",
+      "Individual reconstructions",
+      "H3 Medium beats native PSNR and LPIPS together on 991 Axis images. FLUX.2 Medium does so on 387 and loses more than 1 dB on seven images across all three draws. The counts on the reserved set are 1,000 and 593 joint wins."
+    ],
+    [
+      "answered",
+      "Is a velocity stage necessary?",
+      "For these transfers, include it. With the same fit and 30 minutes of RGB training, a 30-minute velocity stage improved PSNR on all 1,000 Axis images at both rates and on both sources. At 2e−5 LPIPS improved on all images too."
+    ],
+    [
+      "answered",
+      "Numerical precision and tiling",
+      "The largest difference is sensitive to arithmetic. A 768-pixel core still changes the original H3 thread by 57.65 levels in optimized BF16. FP32 reduces the change at that pixel below 0.001 for both grids. Full-frame pixels also change with precision."
+    ],
+    [
+      "answered",
+      "Does the color issue extend to other images?",
+      "Yes for FLUX.2 Medium. Regional variation in RGB error rises while the frame average improves. On the most textured fifth only 44 of 200 Axis photos and 43 of 200 reserved photos have lower error in the block means. H3 improves at all four scales in aggregate."
+    ],
+    [
+      "open",
+      "Transfer beyond two encoders",
+      "Which initialization and inference settings work on a third latent space, with no native Steppe translator?"
+    ],
+    [
+      "open",
+      "H3 grain on generated inputs",
+      "Can training preserve fine detail without amplifying the pattern that some generated codes carry into smooth areas?"
+    ],
+    [
+      "answered",
+      "How to allocate a fixed transfer budget",
+      "For a new encoder start with the velocity objective. At equal 30-minute cost it beats direct RGB. At an hour the best tested schedule spends the second half on joint RGB training, improving PSNR by 1.089 and 0.849 dB over continuing velocity."
+    ],
+    [
+      "answered",
+      "Does the renderer adapt to the earlier velocity stage?",
+      "Yes. Keep the predictor and renderer together. At both RGB rates and in each exchange direction all 37 crops per source had higher LPIPS after the swap."
+    ]
+  ],
+  "experiments": [
+    [
+      "0000–0007",
+      "Scored",
+      "Whole-image context",
+      "20 minutes on 4KLSDB. Window 256 leads both sources at 6.189 and 1.831 patch FID. Increasing the Gram weight from 0.6 to 2.4 hurt the convolutional models."
+    ],
+    [
+      "0008–0015",
+      "Scored",
+      "Texture and distribution losses",
+      "VGG feature critics lead at 4.246 on H3 and 1.258 on FLUX.2. Matched continuations reach 5.006 and 1.453. The RGB critic and wavelet plus quantile loss did not improve both encoders."
+    ],
+    [
+      "0004–0009",
+      "Scored",
+      "Two training-set calibrations",
+      "Matching edge energy and subtracting a fitted grid bias each hurt patch FID on all six decoders. Flat regions gained noise after the grid correction."
+    ],
+    [
+      "0016–0021",
+      "Scored",
+      "Low-effort capacity",
+      "Two short residual blocks beat two attention blocks on both quality and speed. FLUX.2 crosses the target at 0.81 ms. H3 still needs more capacity."
+    ],
+    [
+      "0016–0021",
+      "Scored",
+      "Fixed-shape CUDA graphs",
+      "Graph replay reduces FLUX.2 Low to 0.594 ms, including input and output copies. It retains 84 MiB for its private pool."
+    ],
+    [
+      "0022–0029",
+      "Scored",
+      "Transferring an AyVAE readout",
+      "Transfer cut patch FID by 32% on H3 and 37% on FLUX.2. Shared shifts pushed both ahead of stock at 6.7× and 24.3× the speed. Check fine detail and phase error before release."
+    ],
+    [
+      "0026–0029",
+      "Scored",
+      "Fixed-shape Medium",
+      "Graph replay puts both models below 6.7 ms. Patch FID stays within 0.001 of the eager result."
+    ],
+    [
+      "0008–0013",
+      "Scored",
+      "Paired check of feature critics",
+      "Across 1,000 images the patch FID gains exceed 10 times the local standard error. PSNR improves on only 1 H3 and 4 FLUX.2 images."
+    ],
+    [
+      "0030–0037",
+      "Scored",
+      "Combined one-pass decoder",
+      "Joint training wins over RGB-only tuning in all four pairs. It cuts patch FID by 15–16% for Medium. The pretrained High models still win on patch FID."
+    ],
+    [
+      "0038–0045",
+      "Scored",
+      "Matching feature statistics",
+      "DINOv2 feature statistics lower patch FID by 12% vs continued training. Stronger VGG critics gain 3–4%. Matching VGG statistics gives inconsistent changes."
+    ],
+    [
+      "0046–0051",
+      "Scored",
+      "Faster previews",
+      "Ay Preview transfer wins in 30 minutes using 512 paired training examples for initialization. It beats growing a trained smaller network by 16% on H3 and 14% on FLUX.2."
+    ],
+    [
+      "H3",
+      "Scored",
+      "Video decoders on still images",
+      "Repeating one clean native code five times gives 8.487 patch FID for the original H3 video decoder and 3.354 for Lovart MT. Each takes over 1,200 ms per image."
+    ],
+    [
+      "0044–0051",
+      "Scored",
+      "Accelerated previews",
+      "At 1024², a fused BF16 graph keeps H3 under 1 ms at 3.636 patch FID and FLUX.2 under 0.5 ms at 1.999. Each retains a 64 MiB graph pool."
+    ],
+    [
+      "0038–0045",
+      "Scored",
+      "Independent DINOv2 replay",
+      "Gains in patch FID exceed ten local standard errors on both encoders. PSNR drops on almost every image. The paired checks show the full comparison."
+    ],
+    [
+      "0032",
+      "Scored",
+      "H3 noise sweep",
+      "1.25 gives the best patch FID at 1.597. Raising the noise to 1.45 or 1.65 gives 1.631 or 1.775 and reduces PSNR."
+    ],
+    [
+      "0052–0059",
+      "Scored",
+      "High at multiple resolutions",
+      "At equal time the last-call RGB objective gives the best patch FID on both. H3 1.240 at 197.7 ms and FLUX.2 0.438 at 195.5 ms. Both improve PSNR over the velocity-only control."
+    ],
+    [
+      "0044–0051",
+      "Scored",
+      "Measuring repeating patterns",
+      "On 128 training crops, the periodic part of the VGG gradient is 5–11 times larger than the DINOv2 component with the current shifts and weights."
+    ],
+    [
+      "Transfer",
+      "Verified",
+      "New code layouts",
+      "A paired encoder calibration reproduced both Low and Medium initial outputs exactly. Four synthetic layouts with 4–32 channels also passed gradient and tiling tests. Additional encoders still need training."
+    ],
+    [
+      "0056–0057",
+      "Scored",
+      "Sampling and noise",
+      "Four calls at unit noise win. Two calls score 1.314 and 0.465 in 138 ms. One call scores 1.821 and 0.508. A zero start costs 0.251 on H3 and just 0.004 on FLUX.2."
+    ],
+    [
+      "References",
+      "Scored",
+      "Video decoders on H3 Image",
+      "All 57 reference measurements are ready. Lovart MT leads the additional video set at 3.354 patch FID. Sol-H3 and CrispVAE exceed 8."
+    ],
+    [
+      "0056–0057",
+      "Scored",
+      "High tile memory",
+      "On two 4K photos with 512-pixel tiles and host offload, High used 467 MiB temporary VRAM on both. The 8K mosaic stayed below 1 GiB of total PyTorch allocations."
+    ],
+    [
+      "0060–0067",
+      "Scored",
+      "Reducing preview latency",
+      "At 40 minutes the small Ay transfer reaches 4.936 on H3 and 1.961 on FLUX.2. A Medium teacher improves PSNR but costs 3.2% and 5.3% in patch FID. Only FLUX.2 passes with the single 8× projection."
+    ],
+    [
+      "0056–0057",
+      "Scored",
+      "High vs stock on individual images",
+      "H3 improves PSNR on 98.6% of images and FLUX.2 on 38.3%. Mean distances to matching Inception patches fall on 99.7% and 72.9%. FLUX.2 loses fidelity mainly on textured images."
+    ],
+    [
+      "Transfer",
+      "Verified",
+      "Cross-encoder High initialization",
+      "On 64 held-out training examples, 512 paired images explain 59% and 68% of donor context variation. Before tuning, both directions lose over 11 dB vs matched initial weights on 32 diagnostic crops."
+    ],
+    [
+      "Transfer",
+      "Verified",
+      "Portable training on new codes",
+      "All 12 CUDA checks passed. Four synthetic layouts and both real encoders with 64,904 eligible training rows support repeated graph capture, parameter updates and reloading. The two High stages can use different objectives."
+    ],
+    [
+      "0046–0067",
+      "Verified",
+      "Reducing depth",
+      "Forty smaller model layouts passed gradient and tiled checks. The fastest FLUX.2 layout took 0.166 ms on training means. It still needs training and a full Axis evaluation."
+    ],
+    [
+      "0068–0075",
+      "Scored",
+      "Medium loss and transfer",
+      "512-pair transfer alone gives 2.485 on H3 and 0.627 on FLUX.2. More training with larger crops and the full mix improves PSNR by about 0.2 dB and costs about 2% on patch FID."
+    ],
+    [
+      "0032–0075",
+      "Verified",
+      "Optimized CUDA graphs",
+      "Training screens reduced High latency by 35–36%. Separate full Axis runs confirmed these gains. The color and texture checks include any changes caused by BF16 rounding."
+    ],
+    [
+      "0056–0057",
+      "Verified",
+      "True neighbors for training crops",
+      "On the same 64 training crops, adding 64 pixels of context removes over 98% of the MSE increase on both models. Testing training on the center only."
+    ],
+    [
+      "Export",
+      "Verified",
+      "Portable BF16 weights",
+      "All 12 test checkpoints reload after export, including four synthetic input layouts. The decoder takes normalized posterior means with the native channel count."
+    ],
+    [
+      "Low",
+      "Verified",
+      "Portable preview compression",
+      "Seven independent fits match the original training projections. A shorter Low decoder can now be initialized from a progressive Taiga adaptation using just the training means."
+    ],
+    [
+      "0056–0057",
+      "Verified",
+      "Matched High initialization",
+      "Both portable initializations reproduce all 528 starting tensors and the exact trainable parameter sets of the first High RGB runs. No native or Ay means are needed for initialization with a matching base translator."
+    ],
+    [
+      "0076–0083",
+      "Scored",
+      "Restoring detail at High",
+      "DINOv2 critics take the 103M flows to 1.1600 on H3 and 0.4047 on FLUX.2. Image tuning of the 502M flows gives 1.3387 and 0.3935, respectively. FLUX.2 also gains 0.30 dB over stock."
+    ],
+    [
+      "CUDA",
+      "Scored",
+      "Optimized graphs",
+      "34 full replays. High is about a third faster and one-pass Medium runs in 22 ms. After correcting the layout of a native branch, 0050 reaches 3.636 at 0.717 ms on H3 and 0051 reaches 1.397 at 0.756 ms on FLUX.2."
+    ],
+    [
+      "0068–0075",
+      "Verified",
+      "Per-image comparisons",
+      "The phase penalty reduces periodic error by 82% on H3 and 72% on FLUX.2. Raising the DINOv2 term to 0.4 helps H3 patch FID but lowers PSNR on both encoders."
+    ],
+    [
+      "0056–0057",
+      "Verified",
+      "Fitting a two-call schedule",
+      "On 32 training crops the best fit gains 0.045 dB on H3 and 0.062 dB on FLUX.2 over the default two calls. Six and eight calls lose PSNR and LPIPS against the original four."
+    ],
+    [
+      "Inputs",
+      "Verified",
+      "Both encoder caches",
+      "64,904 unique training images in 749 shards. No exact matches against Axis or the separate photo evaluation. Three training photos share a broad light-to-dark pattern with Axis #0255, with low edge similarity."
+    ],
+    [
+      "0056–0057 · 0070–0071",
+      "Verified",
+      "Spatial feature statistics",
+      "Pooling changes the training direction very little. Matching local feature spread produces consistent gradients on H3 and weak agreement on FLUX.2. Keep the standard DINOv2 token loss."
+    ],
+    [
+      "Medium",
+      "Verified",
+      "Portable one-call and two-call training",
+      "The released route reproduces all 389 tensors per encoder. On two synthetic layouts the folded predictor and the dynamic predictor with the same WiT agree within 0.0000005 in FP32."
+    ],
+    [
+      "0084–0091",
+      "Scored",
+      "Medium capacity and spatial features",
+      "One-call patch FID drops by 21% on H3 and 17% on FLUX.2. An extra connection to the native means helps FLUX.2 by 0.067 dB. Doubling direct decoder width and depth has little effect on patch FID."
+    ],
+    [
+      "Training",
+      "Verified",
+      "Portable export and tiling",
+      "24 raw and averaged packages from 12 preflight jobs. They match the training decoder after BF16 conversion. The largest tiled FP32 difference is below 0.000001 on 144 × 208 inputs."
+    ],
+    [
+      "Width",
+      "Verified",
+      "Scaling High from matched weights",
+      "A 16-layer predictor with twice as many heads and hidden features preserves the original output within 0.000008 on the FP32 checks. The identical starting features get distinct gradients."
+    ],
+    [
+      "High",
+      "Verified",
+      "Portable 502M initialization",
+      "A matching FLUX.2 quality checkpoint reproduces all 648 tensors for 0059. The cross-encoder route can also fit this predictor on new layouts. Both pass the CPU training input checks."
+    ],
+    [
+      "0076–0083",
+      "Verified",
+      "Sensitivity to the noise draw",
+      "On 32 diagnostic crops the token critic increases gradient strength on both encoders. For 0078 and 0079 the noise draw accounts for 13.5% and 2.5% of squared error, respectively."
+    ],
+    [
+      "0078–0079 · 0083",
+      "Verified",
+      "Sampler fit after further training",
+      "All five High checkpoints favor a shift of 2/3 for two calls. The fitted corrections drop to 0.770 on H3 and 0.766 on FLUX.2 after adding the token critic. Test both 0.86 and 0.77 on full frames."
+    ],
+    [
+      "0092–0097",
+      "Scored",
+      "Low capacity at the cutoff",
+      "H3 4× reaches 4.861 at 0.365 ms. A wider intermediate stage costs 13% for 0.033 lower patch FID. All zero-block FLUX.2 variants miss the cutoff, scoring 8.91 to 23.60."
+    ],
+    [
+      "0098–0099",
+      "Scored",
+      "Starting High from another encoder",
+      "The transferred flow reaches 2.093 on H3 and 0.638 on FLUX.2 in one hour. Both beat native patch FID and trail starting from a translator trained for the same source."
+    ],
+    [
+      "0056–0057 · 0078–0079",
+      "Scored",
+      "Two-call schedules",
+      "Training-only calibration improves two-call patch FID from 1.315 to 1.293 on H3 and 0.440 to 0.420 on FLUX.2 for 0078/79. Compare directly after adapting to two calls."
+    ],
+    [
+      "0060 · 0064–0065",
+      "Verified",
+      "Narrower Low channels",
+      "A 32 to 24 channel reduction on the last stage of H3 changes RGB by 0.70 levels RMS on 64 training crops. The eight reduced models all pass gradient and tiling checks. Timing is pending."
+    ],
+    [
+      "0060 · 0067 · 0070–0071 · 0078–0079 · 0086–0091",
+      "Verified",
+      "Which features need the whole frame?",
+      "On 128 separate photos, local conditioning at 256² hurts every FLUX.2 image. On H3 this costs the High model 0.32 dB and changes the spatial Medium by only 0.02 dB."
+    ],
+    [
+      "0056–0057 · 0078–0079 · 0082–0083",
+      "Verified",
+      "Truncating the sampler gradient",
+      "Compared six sets of weights and the full conditioning map on 16 training crops. The final two calls recover most of the direction from all four, including for the 502M predictor."
+    ],
+    [
+      "0078–0079 · 0086–0089",
+      "Verified",
+      "Matching individual patches",
+      "Group images by edge strength and compare their corresponding Inception patches. On the strongest edges, one-call Medium lowers matching distance by 16% on H3 and increases it by 8% on FLUX.2."
+    ],
+    [
+      "0100–0101",
+      "Scored",
+      "Image tuning after cross-encoder transfer",
+      "One hour of RGB tuning after opposite-source velocity training closes about three quarters of the gap. Raw patch FID is 1.448 and 0.489."
+    ],
+    [
+      "0102–0107",
+      "Scored",
+      "Real borders and a shorter sampler",
+      "Two calls reach 1.115 and 0.402 at 91.7 and 96.5 ms. True context around the training crop improves FLUX.2 to 0.394 at 36.66 dB and costs 0.017 patch FID on H3."
+    ],
+    [
+      "0078–0079",
+      "Verified",
+      "Reconstruction seed sensitivity",
+      "Three unit-noise seeds span 1.1601–1.1615 on H3 and 0.4044–0.4060 on FLUX.2 across all 1,000 images."
+    ],
+    [
+      "0078–0079",
+      "Verified",
+      "Transfer both Taiga High decoders to the other encoder",
+      "Fit a new linear baseline and context projection on 512 training pairs. Before RGB training, the transferred models have 21.96 dB on H3 and 22.17 dB on FLUX.2 over 32 diagnostic crops."
+    ],
+    [
+      "0056–0057 · 0078–0079 · 0082–0083",
+      "Verified",
+      "Time of the last velocity prediction",
+      "At three calls, using shift 5/6 in place of 1.25 improved both PSNR and VGG LPIPS on the diagnostic crops for all six models."
+    ],
+    [
+      "0078–0079 · 0082–0083 · 0086–0087",
+      "Scored",
+      "E4M3 training crop check",
+      "Rounding the predictor's input and output projections cost 0.017–0.075 dB on 16 crops. The largest RMS change was 1.54 levels on H3. GPU timings and full-image quality are separate tests."
+    ],
+    [
+      "0078–0079 · 0086–0087",
+      "Scored",
+      "Rank matching patches directly",
+      "A half mixture of ranking and hinge improves the critic’s paired decisions by 0.7–1.5 percentage points and raises RGB gradient magnitude by 28–40%. This tests the critic on training crops."
+    ],
+    [
+      "0060 · 0067 · 0092–0097",
+      "Scored",
+      "Combine context with input packing",
+      "All eight Low benchmarks get faster. H3 0094 takes 0.342 ms and FLUX.2 0067 takes 0.298 ms. Patch FID moves less than 0.0002."
+    ],
+    [
+      "0108–0111",
+      "Scored",
+      "Expand High or strengthen its critic",
+      "Doubling predictor width hurts patch FID on both. Twice the DINOv2 critic weight buys 0.0062 patch FID on H3 and costs 0.050 dB. On FLUX.2 it costs 0.038 dB with no patch FID gain."
+    ],
+    [
+      "0112–0113",
+      "Scored",
+      "WiT after two calls",
+      "Two calls with the lighter WiT reach 1.1866 at 39.35 ms on H3 and 0.5078 at 38.90 ms on FLUX.2. The latter loses 0.527 dB against the one-call model."
+    ],
+    [
+      "0114–0115",
+      "Scored",
+      "Continue the 502M predictors",
+      "The 502M predictor gains another 7.4% on both after an hour. FLUX.2 leads on both FIDs and PSNR at 0.3658, 0.692 and 36.87 dB. H3 trails the smaller model."
+    ],
+    [
+      "0065 · 0067 · 0092–0097",
+      "Scored",
+      "Narrow individual Low layers",
+      "Training-only screens show about 16–19% lower latency with 64-channel residuals for 0094 and 0067. Going to 48 costs more RGB error with no speed benefit."
+    ],
+    [
+      "0092–0097",
+      "Scored",
+      "Render pixels inside the final convolution",
+      "Seven timing blocks on training examples favor a direct RGB projection. It saves up to 16% on the 8× heads. A full-set check will use a fixed configuration for each output shape."
+    ],
+    [
+      "0032–0033 · 0086–0087 · 0105–0106",
+      "Verified",
+      "Calibrate the texture noise",
+      "At 0.75, PSNR improved on 256 training crops for all six decoders. The crop FID estimate also fell for H3 High 0106 and FLUX.2 Medium 0087."
+    ],
+    [
+      "0086–0087 · 0105–0106",
+      "Scored",
+      "Lower inference noise",
+      "A scale of 0.75 improves PSNR on four decoders. Patch FID worsens on H3 by 0.0575 and 0.0182. FLUX.2 gains 0.0020 and 0.0003."
+    ],
+    [
+      "0082–0083",
+      "Verified",
+      "Tile a 502M predictor",
+      "At 4K the 512-pixel core reduced temporary memory from about 10 GiB to 400–407 MiB. Two photos. The 8K mosaic took about 37 seconds with at most 2.19 GiB total GPU memory."
+    ],
+    [
+      "0078–0079 · 0086–0087 · 0092–0093",
+      "Verified",
+      "Compare three timing blocks",
+      "Stock graphs took 44.74 ms on H3 and 172.52 ms on FLUX.2. One-call Taiga reached 22.42 and 22.49 ms. Three shuffled timing blocks on one GPU per encoder."
+    ],
+    [
+      "0116–0123",
+      "Scored",
+      "Source mixture and crop size",
+      "Base photos at 256² win on both. Optimized H3 reaches 2.0558 patch FID at 4.85 ms and FLUX.2 0.5588 at 4.81 ms. Both beat stock. FLUX.2 loses 1.10 dB."
+    ],
+    [
+      "0102–0103 · 0110–0111",
+      "Scored",
+      "Time before and after learning-rate decay",
+      "The 30-minute raw weights all trail the parents on patch FID. The H3 continuations gain 0.048 and 0.054 after decay. FLUX.2 gains 0.014 and 0.006."
+    ],
+    [
+      "0112–0113 · depth",
+      "Scored",
+      "Recover detail after removing layers",
+      "On 32 separate training crops the eight-layer models recover 2.415 dB for H3 and 2.11 dB for FLUX.2 with fitted gates and WiT inputs. Full-set evaluation follows retraining."
+    ],
+    [
+      "0124–0127",
+      "Scored",
+      "Gradient reach and feature history",
+      "Backpropagating through two calls cuts updates by 13–14% and raises H3 patch FID by 3.9%. Longer DINOv2 averaging brings no clear gain."
+    ],
+    [
+      "0128–0129",
+      "Scored",
+      "Token critic for Medium",
+      "One call at about 22 ms gives 1.2361 on H3 and 0.4899 on FLUX.2. On FLUX.2 it beats the two-call WiT 0113 on both patch FID and PSNR."
+    ],
+    [
+      "0130–0131",
+      "Scored",
+      "Compact previews",
+      "The compact previews reach 4.6076 and 3.4109, both under 5. Compare speed with narrower variants at matching kernel settings."
+    ],
+    [
+      "0060 · 0067 · 0092–0097",
+      "Scored",
+      "Write RGB in the last convolution",
+      "On 1,000 images all patch FID changes are below 0.001. H3 0094 reaches 0.332 ms, FLUX.2 0067 reaches 0.274 ms."
+    ],
+    [
+      "0078–0079 · 0082–0083 · 0086–0087",
+      "Verified",
+      "E4M3 matrix timings",
+      "The one-call readout saves 22–23% on training images. Full four-call BF16 gate fusion saves about 1.3%. Verify quality before recommending lower precision."
+    ],
+    [
+      "0106 · 0115",
+      "Verified",
+      "Long training memory",
+      "A 64-pixel margin on 0115 fits at 256² with batches of two or three. A 512² supervision crop exceeds VRAM. Two gradient calls fit at batch eight on 0106."
+    ],
+    [
+      "0000–0147",
+      "Verified",
+      "Reuse a training recipe",
+      "Matched all 100 supported schedules to the original loader, from ordered crops to sampling probabilities. Open Training steps on a point for the command and recipe number."
+    ],
+    [
+      "Ref · 10 graphs",
+      "Scored",
+      "Captured stock and external decoders",
+      "H3 stock 2.4689 at 44.97 ms, FLUX.2 stock 0.7128 at 172.43 ms. TAEH3 14.8231 at 5.46 ms and TAEF2 2.2523 at 7.16 ms. Select graph variants for matched comparisons."
+    ],
+    [
+      "0132–0135",
+      "Scored",
+      "Keep the skips, compress the branches",
+      "Halving branch width costs 0.40 H3 and 0.64 FLUX.2 patch FID. H3 narrowly misses 5. FLUX.2 reaches 4.05 at 0.219 ms."
+    ],
+    [
+      "0136–0139",
+      "Scored",
+      "Shorter Low decoders",
+      "Half-width upsampling gives H3 4.860 at 0.300 ms. On FLUX.2, 0137 trades two residual blocks for a 4× head and achieves 4.410 at 0.191 ms."
+    ],
+    [
+      "0078 · 0079",
+      "Scored",
+      "Three-call sampler",
+      "At shift 5/6, H3 reaches 1.1555 at 108.5 ms and FLUX.2 0.4034 at 114.2 ms. Both recover the PSNR lost by shortening at the original shift."
+    ],
+    [
+      "0060–0131",
+      "Verified",
+      "Write RGB directly into the result",
+      "The last projection matches all test pixels on alternating CUDA streams. On both compact previews the graph pool drops from 42 to 22 MiB. Each call still returns independent RGB."
+    ],
+    [
+      "0130–0139",
+      "Scored",
+      "Fused Low inference",
+      "Global input packing and a final projection into fresh storage give at most about 0.0001 patch FID change on all ten trials."
+    ],
+    [
+      "0140–0145",
+      "Scored",
+      "Separate the DINOv2 losses",
+      "The token critic lowers patch FID by 7.9% and 9.7% against VGG alone. Adding moments helps H3 by a further 0.0671 but raises FLUX.2 by 0.0095. The gains overlap."
+    ],
+    [
+      "0146–0147",
+      "Scored",
+      "Pair each critic example",
+      "Ranking lowers periodic error. It costs 0.095 and 0.035 dB, worsens H3 patch FID by 0.0355 and gives an uncertain 0.0047 improvement on FLUX.2."
+    ],
+    [
+      "0067 · 0078–0079 · 0082–0083 · 0086–0089 · 0094",
+      "Verified",
+      "Keep large-frame state in CPU RAM",
+      "Peak allocation stays within rounding across 4K and 8K on ten packages. The 502M flow and renderer peak at 1,441 MiB. Pinned copies preserve every pixel at fixed grouping and reduce latency."
+    ],
+    [
+      "0106–0107 · 0112–0113",
+      "Scored",
+      "Increase the number of calls",
+      "On 48 training crops, retiming reduces the penalty for extra calls. Keeping two and lowering the correction from 0.77 to 0.55 works better on average."
+    ],
+    [
+      "0106–0107 · 0112–0113",
+      "Scored",
+      "Lower the two-call correction",
+      "Improves LPIPS and whole FID in all four cases. H3 loses up to 0.0368 patch FID. FLUX.2 gains at most 0.0032."
+    ],
+    [
+      "0086–0089 · 0105–0106 · 0112–0115 · 0128–0129",
+      "Scored",
+      "Original-image checks",
+      "One-call WiT lowers H3 LPIPS on 99.8% of images and FLUX.2 LPIPS on 25.1%. FLUX.2 benefits on smooth images and loses on textured ones. Select a result to jump to its paired checks."
+    ],
+    [
+      "H3 · FLUX.2",
+      "Verified",
+      "Native 4K controls",
+      "Native H3 tiles use 1,093 MiB peak and average 30.15 dB. Full-frame FLUX.2 uses 14,349 MiB and averages 36.39 dB. Both return RGB to the CPU. See the 4K checks for the matched photos."
+    ],
+    [
+      "0148–0151",
+      "Scored",
+      "Preserve native detail",
+      "Feeding native features to WiT raises PSNR 0.005 dB on H3 and 0.035 on FLUX.2. LPIPS improves on 67% and 84% of images respectively. FLUX.2 patch FID rises 0.0047."
+    ],
+    [
+      "0152–0155",
+      "Scored",
+      "Reduce predictor depth",
+      "Retaining 12 of 16 predictor layers costs 17–18% patch FID. At 8 layers, the two-call model reaches 23 ms but loses over a decibel versus the full one-call path."
+    ],
+    [
+      "0102–0105 · 0110–0111 · 0114–0115",
+      "Scored",
+      "Matched three-call schedules",
+      "0105 preserves 0.394 patch FID at 108 ms. On 0115, dropping one call saves 101 ms and costs 0.0013 ± 0.0009."
+    ],
+    [
+      "0086–0087 · 0105–0106 · 0112–0115 · 0128–0129",
+      "Scored",
+      "FP8 on full images",
+      "The ten replays are all faster and all lose quality. H3 0112 costs 28.1 ms at 1.192 patch FID. FLUX.2 0115 reaches 0.390 in 163 ms with two calls."
+    ],
+    [
+      "0172–0179",
+      "Verified",
+      "Narrow 4× projection",
+      "On training frames the new 16 and 32 channel projections save 10–16 microseconds with identical output. Retain the hidden 2× projection unchanged."
+    ],
+    [
+      "Finalists",
+      "Verified",
+      "Seed variation within images",
+      "On Axis, H3 High changes by 4.31 RGB levels RMS across draws. The RMS change drops to 0.37 on 32 × 32 means. FLUX.2 High changes by 0.72 and 0.11 respectively."
+    ],
+    [
+      "0156–0163",
+      "Scored",
+      "Give more weight to the base photos",
+      "At 74% base photo draws, one-call patch FID falls 3.4% and 2.7%. Low gains 4.5% and 5.8%, with better LPIPS on 76% and 90% of images. High gains with two gradient calls but ties with longer averaging."
+    ],
+    [
+      "Low transfer",
+      "Scored",
+      "Match the donor's channel gain and bias",
+      "Before tuning, the final affine fit gives 3.21 dB on H3 and 1.57 dB on FLUX.2 over input projection fits alone. Checked on 37 separate training photos."
+    ],
+    [
+      "0164–0165 · 0168–0171",
+      "Scored",
+      "Larger DINOv2 covariance groups",
+      "Larger DINOv2 groups hurt High patch FID by 1.0–1.9%. Both Low models improve by 0.3–0.4%. One-call H3 improves 0.47%, FLUX.2 ties."
+    ],
+    [
+      "0166–0167",
+      "Scored",
+      "Train for three calls",
+      "Shift 5/6 allows 6% more training updates. Three calls tie four on FLUX.2 patch FID, gaining 0.070 dB. H3 loses 0.029 dB. Both still trail the initial patch FID before LR decay."
+    ],
+    [
+      "0128–0129",
+      "Verified",
+      "Which input matters at transfer?",
+      "On 64 training photos, restoring the exact donor base gives 8.68 and 6.96 dB over a fully transferred one-call model. Restoring the direct native input alone gives less than 0.11 dB."
+    ],
+    [
+      "0105 · 0115",
+      "Verified",
+      "LPIPS across the two FLUX.2 flows",
+      "At three calls the 502M model improves LPIPS over 103M on 962 images. It beats stock LPIPS on 589, with lower average error. The fastest-changing textures still favor stock."
+    ],
+    [
+      "0172–0173",
+      "Scored",
+      "Low continuation at 64 channels",
+      "Both pass. Another 18 minutes lowers patch FID from 5.009 to 4.922 on H3 and from 4.410 to 4.159 on FLUX.2. Both improve PSNR on over 90% of images."
+    ],
+    [
+      "0174–0177",
+      "Scored",
+      "Narrow the 4× projection",
+      "32 channels before RGB give 5.189 in 0.233 ms on H3 and 5.233 in 0.146 ms on FLUX.2. At 16 channels both exceed 7.2 patch FID."
+    ],
+    [
+      "0178–0179",
+      "Scored",
+      "Change the earlier features",
+      "H3 with two 32-channel branches scores 5.71. A FLUX.2 variant with one residual block reaches 4.259 at 0.181 ms and leads among passing candidates."
+    ],
+    [
+      "0105–0115",
+      "Rejected",
+      "Fused residual normalization",
+      "A new fused kernel saved 1–5 ms per full image but changed some pixels by 9–26 levels. Retain the existing optimized graph."
+    ],
+    [
+      "0128–0129",
+      "Verified",
+      "Correcting transferred bases",
+      "Regressing a gain and bias from the full latent frame improved the starting PSNR on 36/37 further training images in both directions. Test whether the gains survive tuning."
+    ],
+    [
+      "0130–0139 · 0172–0179",
+      "Verified",
+      "Low timing on one GPU per encoder",
+      "Five randomized blocks of 31 decodes confirm both speed wins for the smaller 32-channel designs. Select the Low candidates by repeated timing under the quality cutoff."
+    ],
+    [
+      "0180–0183",
+      "Scored",
+      "Strength of the Low phase penalty",
+      "Quadrupling the weight cuts the periodic error by 76% on H3 and 58% on FLUX.2. On FLUX.2 it improves LPIPS on 74% of images, at a cost of 0.128 patch FID."
+    ],
+    [
+      "0184–0187",
+      "Scored",
+      "Measure each image separately",
+      "Per-image averaging improves PSNR slightly but leaves more coherent grid error in every case. The larger penalty costs extra patch FID on H3."
+    ],
+    [
+      "0132–0179",
+      "Verified",
+      "Feature kernels on trained weights",
+      "Fusing the FLUX.2 input convolution saves 2–3 µs on the two 32-channel candidates. The H3 kernel changes output values. Keep the timed implementation."
+    ],
+    [
+      "0188–0189",
+      "Scored",
+      "High · 175 minutes",
+      "Both gain in patch FID. The two-call H3 model scores 1.069 and the three-call FLUX.2 model 0.345 in raw BF16 on Axis. Compare multiple samplers on the final weights."
+    ],
+    [
+      "0190–0191",
+      "Scored",
+      "Medium · 175 minutes",
+      "The two-call H3 model reaches 1.105 in raw BF16. Three-call FLUX.2 scores 0.368 and gains 0.15 dB over stock. Its LPIPS gap shrinks to 0.00018 on the optimized graph."
+    ],
+    [
+      "0192–0193",
+      "Scored",
+      "Low · 175 minutes",
+      "Both 32-channel final stages recover enough quality. H3 0192 EMA scores 4.529 at 0.235 ms and FLUX.2 0193 raw scores 4.010 at 0.148 ms in the initial GPU graph tests."
+    ],
+    [
+      "0194–0195",
+      "Scored",
+      "Medium · 60 minutes",
+      "With one call, raw graph results are 1.157 at 22.7 ms on H3 and 0.461 at 23.9 ms on FLUX.2. H3 gains in color and PSNR against the two-call decoder. FLUX.2 loses 0.66 dB to its three-call alternative."
+    ],
+    [
+      "0196–0197",
+      "Scored",
+      "RGB adaptation directly from existing Taiga weights",
+      "Starting directly from the opposite Taiga fails. Four calls after one hour of RGB training score 3.506 on H3 and 2.322 on FLUX.2. Both trials lose to the staged transfer on all 1,000 images by PSNR."
+    ],
+    [
+      "0198–0199",
+      "Scored",
+      "Can a preview transfer in 30 minutes?",
+      "With 512 native code pairs and 30 minutes of RGB training, transferred Low scores 5.574 at 0.332 ms on H3 and 2.558 at 0.328 ms on FLUX.2. Only the FLUX.2 preview clears 5."
+    ],
+    [
+      "Two samplers",
+      "Verified",
+      "Generated inputs",
+      "16 direct samples per generator, including four larger images. Klein High and Medium differ from stock by 2.45 RGB levels on average. The actual BF16 VAE input path changes their outputs by only 0.14 and 0.16 levels. Inspect H3 texture on generated latents."
+    ],
+    [
+      "0078–0079",
+      "Verified",
+      "High frame adjustment",
+      "The 32-channel full-frame correction also improves four-call transfers before RGB tuning. It gains 2.18 dB on H3 and 1.54 dB on FLUX.2 over 37 further training crops."
+    ],
+    [
+      "0128–0129",
+      "Verified",
+      "Frame adjustment across sources",
+      "On 256 mixed training images, adjusting the base adds 1.86 dB at initialization for H3 and 2.26 dB for FLUX.2. Every tested size and source gains on average."
+    ],
+    [
+      "Seed check",
+      "Verified",
+      "Same seed, different prompt",
+      "At 2048² the same seed adds 0.71 and 0.70 to high-frequency latent correlation for H3 and Klein. Compare the same locations in the generated gallery. The extra smooth-region texture correlation is 0.096 on H3 High and −0.002 on Klein High."
+    ],
+    [
+      "0106 · 0115",
+      "Verified",
+      "When texture follows the latent",
+      "On smooth H3 portrait regions High has 6.93 levels of gradient RMS, 6.91 at zero noise and 4.22 after re-encoding. The Klein pilots show no similar increase over stock."
+    ],
+    [
+      "0188–0195",
+      "Scored",
+      "Sampler changes after training",
+      "21 additional checks of the final raw weights, including longer trajectories that preserve the last prediction time. Measure the full Axis set and compare paired images."
+    ],
+    [
+      "0106 · 0115",
+      "Verified",
+      "Suppressing extra grain",
+      "Mild filtering cuts H3 smooth-region gradients from 6.94 to 4.85 levels in the generated portrait. It worsens AlexNet LPIPS on 73 of 74 training crop and decoder pairs. Keep the original RGB outputs."
+    ],
+    [
+      "Photo details",
+      "Verified",
+      "Earlier H3 color cases",
+      "After the boundary correction, both larger H3 models beat native PSNR on all six difficult photographs at 1 and 4 MP. FLUX.2 Medium beats stock on two at 1 MP and five at 4 MP."
+    ],
+    [
+      "0100/01 · 0196/97",
+      "Verified",
+      "Swap the RGB decoder",
+      "Swapping the RGB layers between the two transfer routes hurts AlexNet LPIPS on every one of 37 training crops in each direction on both encoders. Each learned renderer works best with its own predicted field."
+    ],
+    [
+      "0098–0101",
+      "Verified",
+      "Early velocity checkpoints",
+      "On 37 training crops the first 30 minutes of velocity training add 9.96 dB on H3 and 11.07 dB on FLUX.2. The next 30 minutes add 0.43 and 0.76 dB. Both tuned RGB heads improve as the frozen readouts become less accurate."
+    ],
+    [
+      "Portrait pair",
+      "Verified",
+      "Portrait prompt without a grain request",
+      "Omitting the grain request reduces H3 High excess texture on smooth cells at both sizes. The average falls by 1.47 RGB levels at 1024² and 1.62 levels at 2048². A second decoder seed closely reproduces the effect."
+    ],
+    [
+      "Generator noise",
+      "Verified",
+      "Isolate the projection onto the initial draw",
+      "H3 0106 and Klein 0115 on four prompts each. On the H3 portrait, High texture in smooth cells drops from 6.93 to 6.47 after removing this component and to 4.22 after full re-encoding. Klein is already smoother than stock."
+    ],
+    [
+      "Seven settings",
+      "Scored",
+      "Refine the H3 time grid and FLUX.2 noise",
+      "H3 0188 EMA with second-call shift 0.60 or 0.74, or correction 0.55 or 0.66. Reduce noise to 0.625 or 0.30 in raw 0191 and to 0.50 in raw 0189. Keep all other settings fixed."
+    ],
+    [
+      "0191 · 0189",
+      "Scored",
+      "Reduce correction and noise together",
+      "On FLUX.2, test correction 0.4 with noise 0.75 on High and both 0.5 and 0.75 on Medium. Compare them with the same weights at the training settings and each change individually."
+    ],
+    [
+      "Six packages",
+      "Verified",
+      "Independent confirmation",
+      "On 1,000 reserved photos after selection, High / Medium / Low reach 0.968 / 1.050 / 3.114 on H3 and 0.361 / 0.380 / 3.216 on FLUX.2. Stock scores 2.217 and 0.766. All 24 private files matched their original digests."
+    ],
+    [
+      "0190–0195",
+      "Verified",
+      "Extra noise checks and repeated timing",
+      "Compare the last H3 noise settings, then test the four Medium designs and eight Low trials. Five shuffled blocks on one GPU per encoder compare each candidate to stock."
+    ],
+    [
+      "0200–0203",
+      "Scored",
+      "Transfer one-call Medium",
+      "With a donor from the other encoder, 30 minutes of RGB tuning gives 2.619 on H3 and 0.819 on FLUX.2. Both take about 22 ms and both trail stock on patch FID."
+    ],
+    [
+      "0204–0207",
+      "Scored",
+      "Learn the fitted High projection",
+      "Learning the fitted 3×3 base reduces patch FID from 3.121 to 3.043 on H3 and 2.049 to 1.884 on FLUX.2. Neither reaches stock after 30 minutes."
+    ],
+    [
+      "155 calls",
+      "Verified",
+      "Deployment timing",
+      "Five randomized blocks of 31 synchronized calls per method. Against captured native graphs, H3 Medium is 1.98× faster and FLUX.2 Medium is 1.53× faster. Low takes 0.230 and 0.146 ms respectively."
+    ],
+    [
+      "16 px edge",
+      "Verified",
+      "Mask partial windows",
+      "Seven aspect ratios and sizes on eight real photos plus eight additional generator draws. Suppressing out-of-frame keys and ending the depthwise convolutions at the image boundary fixes the large bottom and right errors. All aligned controls are unchanged."
+    ],
+    [
+      "Two kits",
+      "Verified",
+      "Portable decoder packages",
+      "Extracted both runtimes and checked all 12 reference decodes with the included native generator inputs, seed and weights. All reference files matched."
+    ],
+    [
+      "4K and 8K",
+      "Verified",
+      "Large frames with masked edges",
+      "At 4K, Medium gains 0.471 dB over native H3 and 0.193 dB over native FLUX.2. With all image state in host memory, the 4K and 8K peak GPU allocations match to 0.1 MiB."
+    ],
+    [
+      "18 draws",
+      "Verified",
+      "Where tiles differ",
+      "162 full vs tiled comparisons. No Klein pixel changes by more than 16 levels. The worst H3 High pixel stays on the same textile thread with 512 and 384 px cores."
+    ],
+    [
+      "2,000 images",
+      "Scored",
+      "Individual outcomes",
+      "Inspect wins against stock by Axis image category under the selected models. H3 High improves AlexNet LPIPS on every image in both sets. FLUX.2 Medium improves mean PSNR in every Axis category but trails stock on LPIPS for four."
+    ],
+    [
+      "Repeated losses",
+      "Verified",
+      "Difficult Axis originals",
+      "FLUX.2 Medium has seven repeated losses larger than 1 dB. Changes in squared error of 32² block averages account for 98.5% of their combined excess squared error. The car paint and blurred flower background show tone changes."
+    ],
+    [
+      "0208–0215",
+      "Scored",
+      "Short velocity stage before RGB",
+      "At 2e−5 RGB peak, adding 30 minutes of velocity training cuts patch FID from 3.256 to 1.540 on H3 and 1.072 to 0.531 on FLUX.2. PSNR improved on every image with either learning rate."
+    ],
+    [
+      "0098/99 · replay",
+      "Scored",
+      "Matched transfer budgets",
+      "After a common 30 minutes of velocity training, 30 minutes of RGB at 2e−5 beats a further 30 minutes of velocity by 26.1% on H3 and 16.5% on FLUX.2 in patch FID."
+    ],
+    [
+      "Two grids",
+      "Verified",
+      "Arithmetic at tile boundaries",
+      "Changing H3 High textile arithmetic from optimized BF16 to FP16 reduced the 512-pixel tile peak from 70.78 to 4.72 RGB levels. FP32 gave 0.011. Moving the tile boundary alone left a large change."
+    ],
+    [
+      "2,000 images",
+      "Verified",
+      "Error by spatial scale",
+      "H3 Medium reduces the error of 32 × 32 block averages on 982 Axis and 997 reserved images. FLUX.2 Medium does so on 356 and 387. Its gain in fine detail still reduces overall squared error on both sets."
+    ],
+    [
+      "0208–0215 · swaps",
+      "Verified",
+      "RGB renderer swaps",
+      "Exchanging the RGB renderers between direct and staged adaptation increased LPIPS in all 296 crop comparisons. The average PSNR losses were 2.25–2.95 dB on H3 and 7.16–9.40 dB on FLUX.2."
+    ]
+  ],
+  "started": "2026-12-23T13:22:06Z",
+  "deadline": "2026-12-24T13:22:06Z",
+  "selections": {
+    "h3": {
+      "high": "run_0188/ema/bfloat16_correction0.66_optimized_graph",
+      "medium": "run_0194/bfloat16_optimized_graph",
+      "low": "run_0192/ema/bfloat16_context_rgb_optimized_graph"
+    },
+    "flux": {
+      "high": "run_0189/bfloat16_noise0.75_correction0.4_optimized_graph",
+      "medium": "run_0191/bfloat16_noise0.3_optimized_graph",
+      "low": "run_0193/bfloat16_context_rgb_optimized_graph"
+    }
+  },
+  "selected": "2026-12-24T11:25:47+00:00"
+}

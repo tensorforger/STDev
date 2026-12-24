@@ -1,0 +1,28 @@
+from interface import Experiment, Plan
+
+
+class Run(Experiment):
+    plan = Plan(
+        number=36,
+        source="h3",
+        label="Folded high · all",
+        parent=34,
+        architecture="bridge_v1",
+        trainer="bridge_v1",
+        network={"readout": "high", "noise": 1.0},
+        options={
+            "mix": {"photos": 1.0},
+            "tune": "all",
+            "alignment": 64,
+            "critic": "features",
+            "critic_rate": 2.5e-05,
+            "adversarial": 0.01,
+            "smoke_steps": 24,
+        },
+        effort="high",
+        batch=8,
+        seed=12773,
+        seconds=1500,
+        rate=2e-05,
+        warmup=160,
+    )

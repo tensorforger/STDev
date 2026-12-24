@@ -1,0 +1,1028 @@
+[
+  {
+    "trial": {
+      "device": "cpu",
+      "diffusers": "0.43.0",
+      "dtype": "bfloat16",
+      "generator": "MiniMaxAI/MiniMax-H3-Image",
+      "guidance": null,
+      "height": 1024,
+      "name": "portrait",
+      "prompt": "Editorial close-up photograph of a 43-year-old female violin maker wearing a green work shirt in her workshop. Her face fills the frame. A tiny silver hoop earring, a few freckles and windblown strands of brown hair, warm indirect side light on her cheek, sharp hazel eyes, smooth dark gray background. Natural skin texture, soft film grain.",
+      "revision": "8ced60068623def5b74b4d10558117cb61d6482d",
+      "seed": 404,
+      "source": "h3",
+      "steps": 6,
+      "torch": "2.14.1+cu130",
+      "transformers": "5.27.1",
+      "width": 1024,
+      "sha256": "7c9ce87260c1f7ddebd6425bb4d78817cfaa47c09ad3b81eb11dfae9bfc8bab1"
+    },
+    "stage": "selected",
+    "seed": 917,
+    "stock": {
+      "sha256": "5bb2809698c3989033f719ece2243f277fefedef1dd9a1d05f3d4136b2f93b35"
+    },
+    "high": {
+      "sha256": "df4ab2cf4d8b980d5196795dffc9ee0907c4352dc4e0d1c4223ad7b7ffd7fd03",
+      "network": {
+        "calls": 2,
+        "correction": 0.66,
+        "noise": 1.0,
+        "readout": "high",
+        "shift": 0.6666666666666666
+      },
+      "run": "run_0188",
+      "checkpoint": "ema",
+      "steps": 74472,
+      "capture": {
+        "optimized": true,
+        "fused_context": false,
+        "fused_rgb": false
+      }
+    },
+    "stats": {
+      "delta_rms": 0.1882394403219223,
+      "initial_coefficient": 0.2351042926311493,
+      "coefficient": 0.024987012147903442,
+      "projection_rms": 0.024921568110585213,
+      "fraction": 0.017527883785212098,
+      "high_pass_match": 0.6232998985899616,
+      "high_pass_other": -0.0016260066457248225,
+      "residual_match": 0.13239291751707466,
+      "residual_other": 0.00563383790189447
+    },
+    "tests": {
+      "direct": {
+        "smooth_cells": 1932,
+        "stock_edges": 3.852098398401131,
+        "smooth_edges": 6.974027402703253,
+        "stock_alternating": 0.06323494558234725,
+        "smooth_alternating": 0.0667485107913932,
+        "residual_alternating": 0.09168804543336255,
+        "texture": {
+          "x": 40,
+          "y": 840,
+          "magnitude": 8.658151626586914
+        },
+        "checker": {
+          "x": 872,
+          "y": 88,
+          "magnitude": 0.3609989285469055
+        },
+        "stock_change": 0.0,
+        "high_from_stock": 5.759568691253662,
+        "high_from_matching": 5.759568691253662,
+        "stock_png": "b8dbaff616e1c6d0e52f0beba3bd078485d4e097b5f4c06df0e52b2017d48108",
+        "high_png": "daada146dcdea025ae8b2bb21f59e4cdc33e6ff9470f07615be9719e16505e26"
+      },
+      "aligned": {
+        "smooth_cells": 1932,
+        "stock_edges": 3.8549675327891917,
+        "smooth_edges": 6.533265138727481,
+        "stock_alternating": 0.07276347557222243,
+        "smooth_alternating": 0.06132196378666073,
+        "residual_alternating": 0.09455534448309526,
+        "texture": {
+          "x": 40,
+          "y": 840,
+          "magnitude": 7.409732818603516
+        },
+        "checker": {
+          "x": 792,
+          "y": 984,
+          "magnitude": 0.36695194244384766
+        },
+        "stock_change": 2.343839645385742,
+        "high_from_stock": 5.8686323165893555,
+        "high_from_matching": 5.50424861907959,
+        "stock_png": "8792205139446186afc83550d5bfd4b125dbf4c0db84cfff58dd78649ffdd959",
+        "high_png": "7c7ad34d7f41b59b3f18cfd47b68ba9a7a6c7a026d5caec98bc7f187b1a47dbf"
+      },
+      "unrelated": {
+        "smooth_cells": 1932,
+        "stock_edges": 3.8949669966303504,
+        "smooth_edges": 7.21342254955331,
+        "stock_alternating": 0.06162625827017131,
+        "smooth_alternating": 0.07138838338390867,
+        "residual_alternating": 0.09371411900796933,
+        "texture": {
+          "x": 40,
+          "y": 840,
+          "magnitude": 8.580437660217285
+        },
+        "checker": {
+          "x": 920,
+          "y": 552,
+          "magnitude": 0.3197721540927887
+        },
+        "stock_change": 2.32723331451416,
+        "high_from_stock": 6.216841697692871,
+        "high_from_matching": 5.921266078948975,
+        "stock_png": "98b9e7a8466dbde7657874d4e32071b62fc1ba1e704505e777a6e951ae6e8c1e",
+        "high_png": "0596f6c955a0a7bc18b873da43cdcb7235d6a9f99e7205c38b4edcbd68af41e5"
+      },
+      "remainder": {
+        "smooth_cells": 1932,
+        "stock_edges": 3.162261632939231,
+        "smooth_edges": 4.881068564966515,
+        "stock_alternating": 0.0457584066633642,
+        "smooth_alternating": 0.0450375293726579,
+        "residual_alternating": 0.06412406836508545,
+        "texture": {
+          "x": 24,
+          "y": 472,
+          "magnitude": 5.029548645019531
+        },
+        "checker": {
+          "x": 456,
+          "y": 744,
+          "magnitude": 0.21376386284828186
+        },
+        "stock_change": 3.666762113571167,
+        "high_from_stock": 5.235489845275879,
+        "high_from_matching": 5.098875045776367,
+        "stock_png": "8af32e97fb21b405362f6e1d33e71cfb8e7cfa42d29719a8f588c93d25258ec3",
+        "high_png": "2f73472d66ab231d44f8c0d612ff8bfe504edc49c6ac9c3759d71eece2296263"
+      },
+      "control": {
+        "smooth_cells": 1932,
+        "stock_edges": 3.0168454647491942,
+        "smooth_edges": 4.215039726307056,
+        "stock_alternating": 0.04708346287588218,
+        "smooth_alternating": 0.03816316543102165,
+        "residual_alternating": 0.06100253749028276,
+        "texture": {
+          "x": 56,
+          "y": 8,
+          "magnitude": 3.2969541549682617
+        },
+        "checker": {
+          "x": 616,
+          "y": 552,
+          "magnitude": 0.1739049106836319
+        },
+        "stock_change": 2.838489055633545,
+        "high_from_stock": 4.460971355438232,
+        "high_from_matching": 4.544886112213135,
+        "stock_png": "1866444b6786ea44202bcaa717560fc708bd8a2dea95f66160ef3559bcc7aa85",
+        "high_png": "68883e2dfd708d876759c38e9ea7a6c99395acc1fed76b6502372468221475a2"
+      }
+    }
+  },
+  {
+    "trial": {
+      "device": "cpu",
+      "diffusers": "0.43.0",
+      "dtype": "bfloat16",
+      "generator": "MiniMaxAI/MiniMax-H3-Image",
+      "guidance": null,
+      "height": 1024,
+      "name": "type",
+      "prompt": "A straight-on product photograph of a tall cylindrical pale cream tea tin on a walnut counter. The front label reads \u201cTAIGA\u201d in large dark green serif type, and \u201cPINE TEA\u201d in small letters below, with a delicate engraved pine branch. A small gold line circles the bottom. Soft mint backdrop with a long smooth shadow.",
+      "revision": "8ced60068623def5b74b4d10558117cb61d6482d",
+      "seed": 7583,
+      "source": "h3",
+      "steps": 6,
+      "torch": "2.14.1+cu130",
+      "transformers": "5.27.1",
+      "width": 1024,
+      "sha256": "1ed77525c798f9f1544c93527f0cf9a3b36b58ffda238e5113698d217520ad75"
+    },
+    "stage": "selected",
+    "seed": 918,
+    "stock": {
+      "sha256": "5bb2809698c3989033f719ece2243f277fefedef1dd9a1d05f3d4136b2f93b35"
+    },
+    "high": {
+      "sha256": "df4ab2cf4d8b980d5196795dffc9ee0907c4352dc4e0d1c4223ad7b7ffd7fd03",
+      "network": {
+        "calls": 2,
+        "correction": 0.66,
+        "noise": 1.0,
+        "readout": "high",
+        "shift": 0.6666666666666666
+      },
+      "run": "run_0188",
+      "checkpoint": "ema",
+      "steps": 74472,
+      "capture": {
+        "optimized": true,
+        "fused_context": false,
+        "fused_rgb": false
+      }
+    },
+    "stats": {
+      "delta_rms": 0.14257267117500305,
+      "initial_coefficient": 0.17411182820796967,
+      "coefficient": 0.042809370905160904,
+      "projection_rms": 0.04279816895723343,
+      "fraction": 0.09011099910784902,
+      "high_pass_match": 0.5370521968427386,
+      "high_pass_other": -0.002565157689701739,
+      "residual_match": 0.3001849796297442,
+      "residual_other": -0.004086659014486094
+    },
+    "tests": {
+      "direct": {
+        "smooth_cells": 2707,
+        "stock_edges": 1.0989113034711075,
+        "smooth_edges": 1.241655950298383,
+        "stock_alternating": 0.03267553513312122,
+        "smooth_alternating": 0.021304987000614374,
+        "residual_alternating": 0.03849768379413392,
+        "texture": {
+          "x": 344,
+          "y": 840,
+          "magnitude": 3.9423770904541016
+        },
+        "checker": {
+          "x": 456,
+          "y": 632,
+          "magnitude": 0.4505923390388489
+        },
+        "stock_change": 0.0,
+        "high_from_stock": 3.408874034881592,
+        "high_from_matching": 3.408874034881592,
+        "stock_png": "20bb056f5297bf67f13867a968c9a52cbc943e014d670924d939cbd3cb074324",
+        "high_png": "32ed85c035919952cf525956d1e66a87053127652d31379409bba09a1b6450a9"
+      },
+      "aligned": {
+        "smooth_cells": 2707,
+        "stock_edges": 1.1169780030730772,
+        "smooth_edges": 1.2414658582518037,
+        "stock_alternating": 0.032595594919063144,
+        "smooth_alternating": 0.021308558478032022,
+        "residual_alternating": 0.038658457705657526,
+        "texture": {
+          "x": 456,
+          "y": 632,
+          "magnitude": 4.009245872497559
+        },
+        "checker": {
+          "x": 200,
+          "y": 792,
+          "magnitude": 0.2510557174682617
+        },
+        "stock_change": 2.403752326965332,
+        "high_from_stock": 3.9358983039855957,
+        "high_from_matching": 3.358055591583252,
+        "stock_png": "073645da629814a1a0c499d60c5977ac7a98e3df9d4501b539ac438cbe34e9f6",
+        "high_png": "2748942b18e9ca9fac239b22aab38a8e158f1518ddd712c5cd9d5aec9e3eb9fc"
+      },
+      "unrelated": {
+        "smooth_cells": 2707,
+        "stock_edges": 1.2170056487384384,
+        "smooth_edges": 1.4464933105031441,
+        "stock_alternating": 0.03162491981828386,
+        "smooth_alternating": 0.023951353546471474,
+        "residual_alternating": 0.03892845412722472,
+        "texture": {
+          "x": 344,
+          "y": 840,
+          "magnitude": 5.124839782714844
+        },
+        "checker": {
+          "x": 184,
+          "y": 984,
+          "magnitude": 0.3463076651096344
+        },
+        "stock_change": 2.5314528942108154,
+        "high_from_stock": 4.4545087814331055,
+        "high_from_matching": 3.940117597579956,
+        "stock_png": "147e1a5fb7f5232147414eb41089df843b0db1a3eb97d68ead8192b4403e40da",
+        "high_png": "4329bf6d2ee519210f4f94b71220da6c7d01ede73ad5e43c718dcf32ccf01ad8"
+      },
+      "remainder": {
+        "smooth_cells": 2707,
+        "stock_edges": 1.1968076233696912,
+        "smooth_edges": 1.4007176811218542,
+        "stock_alternating": 0.031789245009762296,
+        "smooth_alternating": 0.02211395905617672,
+        "residual_alternating": 0.0381595820153439,
+        "texture": {
+          "x": 344,
+          "y": 840,
+          "magnitude": 6.522511005401611
+        },
+        "checker": {
+          "x": 184,
+          "y": 984,
+          "magnitude": 0.28758952021598816
+        },
+        "stock_change": 3.3207786083221436,
+        "high_from_stock": 3.931307554244995,
+        "high_from_matching": 3.9564366340637207,
+        "stock_png": "e2a1434599c4b98fc5feee94c112b67214cb0674d8c0a46f3d03154efc451e6d",
+        "high_png": "e07e3675bfb0987f98766aeb6ecde43717f98994e847c43849e83064d7043bb8"
+      },
+      "control": {
+        "smooth_cells": 2707,
+        "stock_edges": 1.0921062889790307,
+        "smooth_edges": 1.0651220238570744,
+        "stock_alternating": 0.035091575367307795,
+        "smooth_alternating": 0.018324500153236507,
+        "residual_alternating": 0.03986888077032813,
+        "texture": {
+          "x": 344,
+          "y": 840,
+          "magnitude": 2.8950343132019043
+        },
+        "checker": {
+          "x": 488,
+          "y": 424,
+          "magnitude": 0.17755185067653656
+        },
+        "stock_change": 2.2081613540649414,
+        "high_from_stock": 2.565804958343506,
+        "high_from_matching": 2.9229331016540527,
+        "stock_png": "7228f30802ee67b2994c801fa1e448df1becd36c4329e1713fbb9f96fa3e33a9",
+        "high_png": "cfe53e5acf9c16162e243aa20540fcb1fd66025726990574f95e26e13022d0ee"
+      }
+    }
+  },
+  {
+    "trial": {
+      "device": "cpu",
+      "diffusers": "0.43.0",
+      "dtype": "bfloat16",
+      "generator": "MiniMaxAI/MiniMax-H3-Image",
+      "guidance": null,
+      "height": 768,
+      "name": "neon",
+      "prompt": "Wide nighttime photograph of a rainy tram terminus, nearly black sky, saturated red and cyan neon signs reflected in wet black cobblestones, long straight overhead wires, an adult commuter in a yellow raincoat, deep blue shadows, realistic 35mm lens.",
+      "revision": "8ced60068623def5b74b4d10558117cb61d6482d",
+      "seed": 511,
+      "source": "h3",
+      "steps": 6,
+      "torch": "2.14.1+cu130",
+      "transformers": "5.27.1",
+      "width": 1344,
+      "sha256": "dfa15a49f85967cf60bf13370999918b751a0be0a8ea8f544c0f4c5a1a09ee8e"
+    },
+    "stage": "selected",
+    "seed": 919,
+    "stock": {
+      "sha256": "5bb2809698c3989033f719ece2243f277fefedef1dd9a1d05f3d4136b2f93b35"
+    },
+    "high": {
+      "sha256": "df4ab2cf4d8b980d5196795dffc9ee0907c4352dc4e0d1c4223ad7b7ffd7fd03",
+      "network": {
+        "calls": 2,
+        "correction": 0.66,
+        "noise": 1.0,
+        "readout": "high",
+        "shift": 0.6666666666666666
+      },
+      "run": "run_0188",
+      "checkpoint": "ema",
+      "steps": 74472,
+      "capture": {
+        "optimized": true,
+        "fused_context": false,
+        "fused_rgb": false
+      }
+    },
+    "stats": {
+      "delta_rms": 0.16052809357643127,
+      "initial_coefficient": 0.24524469673633575,
+      "coefficient": 0.028574949130415916,
+      "projection_rms": 0.028523938730359077,
+      "fraction": 0.03157307590473252,
+      "high_pass_match": 0.566395576681175,
+      "high_pass_other": -0.007743660884604231,
+      "residual_match": 0.17768813362148192,
+      "residual_other": -0.0027454767187161037
+    },
+    "tests": {
+      "direct": {
+        "smooth_cells": 1387,
+        "stock_edges": 1.5736224968102297,
+        "smooth_edges": 1.7722360171259903,
+        "stock_alternating": 0.041263728676474494,
+        "smooth_alternating": 0.02954347084115508,
+        "residual_alternating": 0.04801986078336837,
+        "texture": {
+          "x": 920,
+          "y": 296,
+          "magnitude": 3.7653684616088867
+        },
+        "checker": {
+          "x": 840,
+          "y": 120,
+          "magnitude": 0.2612811028957367
+        },
+        "stock_change": 0.0,
+        "high_from_stock": 11.203381538391113,
+        "high_from_matching": 11.203381538391113,
+        "stock_png": "b7b3d2c5744e82baeca1c4bd9c321981135b51c98c8b6262c97d9717f0cea6f6",
+        "high_png": "7e38f245802db2d3461b00db55043155e61e3d9035077bb6f4534e1e2a82d0ab"
+      },
+      "aligned": {
+        "smooth_cells": 1387,
+        "stock_edges": 1.5866126107790242,
+        "smooth_edges": 1.6471520386215528,
+        "stock_alternating": 0.045700184608531674,
+        "smooth_alternating": 0.02846692842219521,
+        "residual_alternating": 0.052215310680691344,
+        "texture": {
+          "x": 856,
+          "y": 328,
+          "magnitude": 3.725888252258301
+        },
+        "checker": {
+          "x": 8,
+          "y": 328,
+          "magnitude": 0.3280629813671112
+        },
+        "stock_change": 5.626821994781494,
+        "high_from_stock": 11.52827262878418,
+        "high_from_matching": 10.586881637573242,
+        "stock_png": "6ca3a5a5ffb8969b2e9745ca74f003973682758ec683717e130bd6a5a2af9e19",
+        "high_png": "4c952095668d022b798d887b582d3ee393ae0fdb1d757eededbfe20561203821"
+      },
+      "unrelated": {
+        "smooth_cells": 1387,
+        "stock_edges": 1.575023096314613,
+        "smooth_edges": 1.888554240721507,
+        "stock_alternating": 0.041431971578556465,
+        "smooth_alternating": 0.031988138003916346,
+        "residual_alternating": 0.05113233041184805,
+        "texture": {
+          "x": 8,
+          "y": 328,
+          "magnitude": 4.343245029449463
+        },
+        "checker": {
+          "x": 568,
+          "y": 248,
+          "magnitude": 0.41352781653404236
+        },
+        "stock_change": 5.552515983581543,
+        "high_from_stock": 12.2879638671875,
+        "high_from_matching": 11.655448913574219,
+        "stock_png": "47afaeece116e8ffebce2032c5ed21c18c68a47ba75ff19e7876cfc47ca2b169",
+        "high_png": "eb3eaf21b5d8c25988c2e0b4a7bbb0624a3a001890ff6bcf881ff64abbac6b1e"
+      },
+      "remainder": {
+        "smooth_cells": 1387,
+        "stock_edges": 1.6063588773603514,
+        "smooth_edges": 1.7315502135086829,
+        "stock_alternating": 0.04104787718178295,
+        "smooth_alternating": 0.026442629369092887,
+        "residual_alternating": 0.046437048788604836,
+        "texture": {
+          "x": 920,
+          "y": 296,
+          "magnitude": 4.058604717254639
+        },
+        "checker": {
+          "x": 920,
+          "y": 296,
+          "magnitude": 0.2606866955757141
+        },
+        "stock_change": 8.204054832458496,
+        "high_from_stock": 11.141904830932617,
+        "high_from_matching": 11.638537406921387,
+        "stock_png": "3dcf2e56dded4a84a5e8dd0bd297889c71e260b1d57beb530881cd699c341b40",
+        "high_png": "daea6b1f3b0e0204fe49666412d74a8de96726521a189fa67c1b6547983b71f5"
+      },
+      "control": {
+        "smooth_cells": 1387,
+        "stock_edges": 1.5387096745359423,
+        "smooth_edges": 1.475836782683462,
+        "stock_alternating": 0.040826169215712596,
+        "smooth_alternating": 0.024051857038693152,
+        "residual_alternating": 0.045249973174835804,
+        "texture": {
+          "x": 920,
+          "y": 296,
+          "magnitude": 1.6808443069458008
+        },
+        "checker": {
+          "x": 808,
+          "y": 360,
+          "magnitude": 0.15918467938899994
+        },
+        "stock_change": 6.74320125579834,
+        "high_from_stock": 9.772053718566895,
+        "high_from_matching": 10.452022552490234,
+        "stock_png": "e553ebe8ce2b04d935cb605b002703494dd6294b6efa58a47949e72dee0f6d04",
+        "high_png": "a3fd0766f0f22618c76da674c7a2bb1edcbc5b2dc08f9735f4be6ffe38466094"
+      }
+    }
+  },
+  {
+    "trial": {
+      "device": "cpu",
+      "diffusers": "0.43.0",
+      "dtype": "bfloat16",
+      "generator": "MiniMaxAI/MiniMax-H3-Image",
+      "guidance": null,
+      "height": 1024,
+      "name": "fog",
+      "prompt": "A minimalist photograph at blue hour. A single black rowing boat on a completely still foggy lake. A pale blue to lavender sky occupying most of the picture blends softly into the horizon, a faint ridge, a tiny peach sun and delicate ripples. Desaturated pastel colors and smooth gradients.",
+      "revision": "8ced60068623def5b74b4d10558117cb61d6482d",
+      "seed": 99281,
+      "source": "h3",
+      "steps": 6,
+      "torch": "2.14.1+cu130",
+      "transformers": "5.27.1",
+      "width": 1024,
+      "sha256": "0de67b47a4756966e5b2e404d2e8eb67284a1a8203a4647a47c47846daac4fef"
+    },
+    "stage": "selected",
+    "seed": 920,
+    "stock": {
+      "sha256": "5bb2809698c3989033f719ece2243f277fefedef1dd9a1d05f3d4136b2f93b35"
+    },
+    "high": {
+      "sha256": "df4ab2cf4d8b980d5196795dffc9ee0907c4352dc4e0d1c4223ad7b7ffd7fd03",
+      "network": {
+        "calls": 2,
+        "correction": 0.66,
+        "noise": 1.0,
+        "readout": "high",
+        "shift": 0.6666666666666666
+      },
+      "run": "run_0188",
+      "checkpoint": "ema",
+      "steps": 74472,
+      "capture": {
+        "optimized": true,
+        "fused_context": false,
+        "fused_rgb": false
+      }
+    },
+    "stats": {
+      "delta_rms": 0.1589384227991104,
+      "initial_coefficient": 0.19105660915374756,
+      "coefficient": 0.047616153955459595,
+      "projection_rms": 0.047678954899311066,
+      "fraction": 0.08999029106614413,
+      "high_pass_match": 0.6463469403366345,
+      "high_pass_other": -0.004166379185232605,
+      "residual_match": 0.2999838030584201,
+      "residual_other": -0.0019041818784903597
+    },
+    "tests": {
+      "direct": {
+        "smooth_cells": 3183,
+        "stock_edges": 1.068661881166844,
+        "smooth_edges": 1.1605761813386823,
+        "stock_alternating": 0.03353835944321983,
+        "smooth_alternating": 0.01981436373204475,
+        "residual_alternating": 0.03800981951536512,
+        "texture": {
+          "x": 1016,
+          "y": 824,
+          "magnitude": 3.606186866760254
+        },
+        "checker": {
+          "x": 968,
+          "y": 904,
+          "magnitude": 0.224079430103302
+        },
+        "stock_change": 0.0,
+        "high_from_stock": 3.009673595428467,
+        "high_from_matching": 3.009673595428467,
+        "stock_png": "56936d18bed5d03f9c7d3113479f0216ccf281ebb1ecee92c9790597de91854d",
+        "high_png": "d433a3951d00d0f0007937c2cbd82d1e02e323fc46522726096f77452cc6013b"
+      },
+      "aligned": {
+        "smooth_cells": 3183,
+        "stock_edges": 1.060719309012019,
+        "smooth_edges": 1.1048890831432274,
+        "stock_alternating": 0.034498324779529854,
+        "smooth_alternating": 0.01922523782025354,
+        "residual_alternating": 0.0392136672409043,
+        "texture": {
+          "x": 1016,
+          "y": 824,
+          "magnitude": 4.882589817047119
+        },
+        "checker": {
+          "x": 1016,
+          "y": 824,
+          "magnitude": 0.28742143511772156
+        },
+        "stock_change": 2.3073554039001465,
+        "high_from_stock": 3.457944393157959,
+        "high_from_matching": 2.8565480709075928,
+        "stock_png": "9873068527ea0edb7dc59e2719506047cb20610425a07e607ceff56e2620fdc8",
+        "high_png": "cbb09683a6221be0eb6ecffcc0803a1f2bd510d21c6f98eaaf27e3966b5823ae"
+      },
+      "unrelated": {
+        "smooth_cells": 3183,
+        "stock_edges": 1.1549542597864213,
+        "smooth_edges": 1.348551832335015,
+        "stock_alternating": 0.03317261690517767,
+        "smooth_alternating": 0.022392899222567802,
+        "residual_alternating": 0.03923723387715481,
+        "texture": {
+          "x": 1016,
+          "y": 824,
+          "magnitude": 5.655856609344482
+        },
+        "checker": {
+          "x": 440,
+          "y": 792,
+          "magnitude": 0.22075209021568298
+        },
+        "stock_change": 2.505082607269287,
+        "high_from_stock": 3.976557493209839,
+        "high_from_matching": 3.3699538707733154,
+        "stock_png": "2fcf7db468cd9f6c7f356af489dcf5fe86fb12b45e31bee7514315f50fe6fe24",
+        "high_png": "0a1eecdee8e5bef8f4c48d5d6f89bf92d0c5cfe094a45e803372d65a449ba5bd"
+      },
+      "remainder": {
+        "smooth_cells": 3183,
+        "stock_edges": 1.2179419664312197,
+        "smooth_edges": 1.4213577287028183,
+        "stock_alternating": 0.032981139946145696,
+        "smooth_alternating": 0.024940356136379436,
+        "residual_alternating": 0.04043895972507688,
+        "texture": {
+          "x": 456,
+          "y": 792,
+          "magnitude": 6.509684085845947
+        },
+        "checker": {
+          "x": 456,
+          "y": 792,
+          "magnitude": 0.2952515184879303
+        },
+        "stock_change": 2.8646867275238037,
+        "high_from_stock": 3.6238410472869873,
+        "high_from_matching": 3.4783477783203125,
+        "stock_png": "f8084bde9923f5c7c4de0c4f37c077251e2ed99a746ec86e2946d4b6c42a6fd7",
+        "high_png": "3fc8f1c5b5c52d6ba86f37a9e53dd5c79ef473d97bb32a465ae63348ed6ca841"
+      },
+      "control": {
+        "smooth_cells": 3183,
+        "stock_edges": 1.0567078800022234,
+        "smooth_edges": 0.9892696257959217,
+        "stock_alternating": 0.03504421239597792,
+        "smooth_alternating": 0.017696663653167674,
+        "residual_alternating": 0.03852149596287206,
+        "texture": {
+          "x": 248,
+          "y": 840,
+          "magnitude": 2.38938307762146
+        },
+        "checker": {
+          "x": 712,
+          "y": 1016,
+          "magnitude": 0.11341586709022522
+        },
+        "stock_change": 1.9235670566558838,
+        "high_from_stock": 2.1971588134765625,
+        "high_from_matching": 2.537832736968994,
+        "stock_png": "7b23a2d796678326255f216188a17b58c2e0974836d3870eae0c18e552a47ec6",
+        "high_png": "b41e468782ba373807df97f78122b6293bf37e219d2d542a114d0d346a2bd4f9"
+      }
+    }
+  },
+  {
+    "trial": {
+      "device": "cpu",
+      "diffusers": "0.43.0",
+      "dtype": "bfloat16",
+      "generator": "MiniMaxAI/MiniMax-H3-Image",
+      "guidance": null,
+      "height": 2048,
+      "name": "portrait_large",
+      "prompt": "Editorial close-up photograph of a 43-year-old female violin maker wearing a green work shirt in her workshop. Her face fills the frame. A tiny silver hoop earring, a few freckles and windblown strands of brown hair, warm indirect side light on her cheek, sharp hazel eyes, smooth dark gray background. Natural skin texture, soft film grain.",
+      "revision": "8ced60068623def5b74b4d10558117cb61d6482d",
+      "seed": 404,
+      "source": "h3",
+      "steps": 6,
+      "torch": "2.14.1+cu130",
+      "transformers": "5.27.1",
+      "width": 2048,
+      "sha256": "d7eefb7938af8e488001fa2c1cccf5d58f1e977b7ea74cc5bbc671a2f1b6e9cb"
+    },
+    "stage": "selected",
+    "seed": 929,
+    "stock": {
+      "sha256": "5bb2809698c3989033f719ece2243f277fefedef1dd9a1d05f3d4136b2f93b35"
+    },
+    "high": {
+      "sha256": "df4ab2cf4d8b980d5196795dffc9ee0907c4352dc4e0d1c4223ad7b7ffd7fd03",
+      "network": {
+        "calls": 2,
+        "correction": 0.66,
+        "noise": 1.0,
+        "readout": "high",
+        "shift": 0.6666666666666666
+      },
+      "run": "run_0188",
+      "checkpoint": "ema",
+      "steps": 74472,
+      "capture": {
+        "optimized": true,
+        "fused_context": false,
+        "fused_rgb": false
+      }
+    },
+    "stats": {
+      "delta_rms": 0.16199299693107605,
+      "initial_coefficient": 0.22890706360340118,
+      "coefficient": 0.02469715289771557,
+      "projection_rms": 0.024676499888300896,
+      "fraction": 0.02320462950663397,
+      "high_pass_match": 0.6930124497667554,
+      "high_pass_other": -0.0009415145915971164,
+      "residual_match": 0.15233065571335846,
+      "residual_other": 0.0003100300483927412
+    },
+    "tests": {
+      "direct": {
+        "smooth_cells": 7652,
+        "stock_edges": 4.188233468085876,
+        "smooth_edges": 6.708236462070424,
+        "stock_alternating": 0.08006779837654415,
+        "smooth_alternating": 0.06679113818819767,
+        "residual_alternating": 0.10539011191786413,
+        "texture": {
+          "x": 8,
+          "y": 1944,
+          "magnitude": 6.807384014129639
+        },
+        "checker": {
+          "x": 1112,
+          "y": 1800,
+          "magnitude": 0.46741345524787903
+        },
+        "stock_change": 0.0,
+        "high_from_stock": 5.7466654777526855,
+        "high_from_matching": 5.7466654777526855,
+        "stock_png": "01aab2b80ddd518188697df23f4a8700b6947d9076bd4fc8d928d8946eccfd22",
+        "high_png": "e57529161e51dd6c1004efa7f02292973e4eaa32c91d44a436d5af4f3ed1fb88"
+      },
+      "aligned": {
+        "smooth_cells": 7652,
+        "stock_edges": 4.194814306080303,
+        "smooth_edges": 6.190703860532437,
+        "stock_alternating": 0.1075910102069723,
+        "smooth_alternating": 0.06179157083137927,
+        "residual_alternating": 0.12490754897048567,
+        "texture": {
+          "x": 1080,
+          "y": 1800,
+          "magnitude": 5.305272102355957
+        },
+        "checker": {
+          "x": 1048,
+          "y": 2024,
+          "magnitude": 0.5926739573478699
+        },
+        "stock_change": 2.3864240646362305,
+        "high_from_stock": 5.703914642333984,
+        "high_from_matching": 5.404360771179199,
+        "stock_png": "f5e7b5fe5f1e7da83f4c3d5f225e1a0f4631f521bbadfbfb9a755e819071847a",
+        "high_png": "5a35e5f53aa5fe79bc3c55fa567606a19d88a9ffa9b03f8842202fcaa6a47a56"
+      },
+      "unrelated": {
+        "smooth_cells": 7652,
+        "stock_edges": 4.212929723195729,
+        "smooth_edges": 6.854484735027545,
+        "stock_alternating": 0.0751219621075801,
+        "smooth_alternating": 0.0690053324738246,
+        "residual_alternating": 0.10266988180871098,
+        "texture": {
+          "x": 216,
+          "y": 184,
+          "magnitude": 8.053901672363281
+        },
+        "checker": {
+          "x": 888,
+          "y": 1768,
+          "magnitude": 0.4934723973274231
+        },
+        "stock_change": 2.212352752685547,
+        "high_from_stock": 6.127587795257568,
+        "high_from_matching": 5.870513439178467,
+        "stock_png": "8908c6ac799f975b4d868a971ba3433c98caef05a46cdcd59a2245fbc26678c5",
+        "high_png": "037b9cd3653796dc02a7e3671b725b5a31419b7a4b0cc4e92d8978fecf0d78ce"
+      },
+      "remainder": {
+        "smooth_cells": 7652,
+        "stock_edges": 3.5231732789138417,
+        "smooth_edges": 5.178553424485752,
+        "stock_alternating": 0.0475813123355489,
+        "smooth_alternating": 0.04764423222372837,
+        "residual_alternating": 0.067252520864419,
+        "texture": {
+          "x": 1608,
+          "y": 1944,
+          "magnitude": 5.336543560028076
+        },
+        "checker": {
+          "x": 56,
+          "y": 888,
+          "magnitude": 0.3206457793712616
+        },
+        "stock_change": 3.4555985927581787,
+        "high_from_stock": 5.24496603012085,
+        "high_from_matching": 4.9650797843933105,
+        "stock_png": "0ce1c791efdbf71f6ae5edbf1edb30217f5d388a18cc7d9dfdd866395b9d5676",
+        "high_png": "ef249efa8845222034c2efc3d0b7417b1b1f97d5e63fdbf5b50468e362adc568"
+      },
+      "control": {
+        "smooth_cells": 7652,
+        "stock_edges": 3.4336272358527453,
+        "smooth_edges": 4.552053245269387,
+        "stock_alternating": 0.05562895168258821,
+        "smooth_alternating": 0.039830357963737045,
+        "residual_alternating": 0.06894946033887071,
+        "texture": {
+          "x": 824,
+          "y": 2040,
+          "magnitude": 3.7627639770507812
+        },
+        "checker": {
+          "x": 952,
+          "y": 1288,
+          "magnitude": 0.27736207842826843
+        },
+        "stock_change": 2.6648008823394775,
+        "high_from_stock": 4.556169509887695,
+        "high_from_matching": 4.415313243865967,
+        "stock_png": "ac152e84041e6f35e08576094fe6af2619d6a13808fa875795c4284ddbd76c3a",
+        "high_png": "1a351786ad9cfa122ffd2812b6882516e9e47f74799ae0c1a48a5eab8b01639b"
+      }
+    }
+  },
+  {
+    "trial": {
+      "device": "cpu",
+      "diffusers": "0.43.0",
+      "dtype": "bfloat16",
+      "generator": "MiniMaxAI/MiniMax-H3-Image",
+      "guidance": null,
+      "height": 1536,
+      "name": "fog_large",
+      "prompt": "A minimalist photograph at blue hour. A single black rowing boat on a completely still foggy lake. A pale blue to lavender sky occupying most of the picture blends softly into the horizon, a faint ridge, a tiny peach sun and delicate ripples. Desaturated pastel colors and smooth gradients.",
+      "revision": "8ced60068623def5b74b4d10558117cb61d6482d",
+      "seed": 99281,
+      "source": "h3",
+      "steps": 6,
+      "torch": "2.14.1+cu130",
+      "transformers": "5.27.1",
+      "width": 2048,
+      "sha256": "5ca788a7c1b70f9f3145c5a155df5aa5567260e60c25c6a47c16a61bffc2e9fb"
+    },
+    "stage": "selected",
+    "seed": 930,
+    "stock": {
+      "sha256": "5bb2809698c3989033f719ece2243f277fefedef1dd9a1d05f3d4136b2f93b35"
+    },
+    "high": {
+      "sha256": "df4ab2cf4d8b980d5196795dffc9ee0907c4352dc4e0d1c4223ad7b7ffd7fd03",
+      "network": {
+        "calls": 2,
+        "correction": 0.66,
+        "noise": 1.0,
+        "readout": "high",
+        "shift": 0.6666666666666666
+      },
+      "run": "run_0188",
+      "checkpoint": "ema",
+      "steps": 74472,
+      "capture": {
+        "optimized": true,
+        "fused_context": false,
+        "fused_rgb": false
+      }
+    },
+    "stats": {
+      "delta_rms": 0.1917794793844223,
+      "initial_coefficient": 0.19401700794696808,
+      "coefficient": 0.05485428497195244,
+      "projection_rms": 0.05490095913410187,
+      "fraction": 0.08195125200129469,
+      "high_pass_match": 0.6618994427440893,
+      "high_pass_other": -0.00125488127456351,
+      "residual_match": 0.2862713053245794,
+      "residual_other": -0.0018185889964686492
+    },
+    "tests": {
+      "direct": {
+        "smooth_cells": 10526,
+        "stock_edges": 1.121338102987815,
+        "smooth_edges": 1.4362490275003776,
+        "stock_alternating": 0.032562170875079274,
+        "smooth_alternating": 0.021441604760580883,
+        "residual_alternating": 0.03873239907702533,
+        "texture": {
+          "x": 2024,
+          "y": 1512,
+          "magnitude": 4.972885608673096
+        },
+        "checker": {
+          "x": 1576,
+          "y": 1528,
+          "magnitude": 0.32277223467826843
+        },
+        "stock_change": 0.0,
+        "high_from_stock": 2.347564697265625,
+        "high_from_matching": 2.347564697265625,
+        "stock_png": "af1abe3dccedd8f4e5c6b1b1bfdbe55705ecd675960cc68ac477887b6e364ff1",
+        "high_png": "8dd7d673eb6b2fde2f02ea0458e9998e27dd9d8c491d5c6a8eb03ffa383d33ac"
+      },
+      "aligned": {
+        "smooth_cells": 10526,
+        "stock_edges": 1.1257944612148756,
+        "smooth_edges": 1.2874438854166759,
+        "stock_alternating": 0.03316354963841092,
+        "smooth_alternating": 0.019234863437764683,
+        "residual_alternating": 0.037953208296276277,
+        "texture": {
+          "x": 600,
+          "y": 1320,
+          "magnitude": 3.613532543182373
+        },
+        "checker": {
+          "x": 872,
+          "y": 1512,
+          "magnitude": 0.22956213355064392
+        },
+        "stock_change": 2.0596280097961426,
+        "high_from_stock": 2.8435208797454834,
+        "high_from_matching": 2.1841108798980713,
+        "stock_png": "6a603ed6134a43d4d956a80858f66c276e48c23b9f3c7111a23b113ae539ff28",
+        "high_png": "5357e44bbd8dfc09a9e72fe1e4179908300e46a3736c95c957ac7dea229235af"
+      },
+      "unrelated": {
+        "smooth_cells": 10526,
+        "stock_edges": 1.211108952693587,
+        "smooth_edges": 1.874310116041655,
+        "stock_alternating": 0.031617712202005016,
+        "smooth_alternating": 0.036462424093379284,
+        "residual_alternating": 0.04826800015393298,
+        "texture": {
+          "x": 1224,
+          "y": 1512,
+          "magnitude": 8.147604942321777
+        },
+        "checker": {
+          "x": 1832,
+          "y": 1496,
+          "magnitude": 0.5291058421134949
+        },
+        "stock_change": 2.271420955657959,
+        "high_from_stock": 3.3730905055999756,
+        "high_from_matching": 2.6601040363311768,
+        "stock_png": "2aceb6346698dd3a5a92946bec90e0032b88332370498ea6cbdee6780d24ba95",
+        "high_png": "1e16433175db16172cbd8812a185432e3db2492bcff39b7462e659755df56cc0"
+      },
+      "remainder": {
+        "smooth_cells": 10526,
+        "stock_edges": 1.2641784358788388,
+        "smooth_edges": 1.7070516884153517,
+        "stock_alternating": 0.03154866520303005,
+        "smooth_alternating": 0.029976795140625123,
+        "residual_alternating": 0.042438936420488606,
+        "texture": {
+          "x": 2008,
+          "y": 1416,
+          "magnitude": 5.680171966552734
+        },
+        "checker": {
+          "x": 1624,
+          "y": 1512,
+          "magnitude": 0.5040677189826965
+        },
+        "stock_change": 2.5656144618988037,
+        "high_from_stock": 2.978057384490967,
+        "high_from_matching": 2.6192626953125,
+        "stock_png": "1fbb6e529c36b4a0c45406be6c1ade94eb6335573f8ed4034af2b248540d2484",
+        "high_png": "50229e34485b43e5e0bfbb905e142f301594bb35ce2f1cf5a0e90537cb198dfc"
+      },
+      "control": {
+        "smooth_cells": 10526,
+        "stock_edges": 1.0953054424749584,
+        "smooth_edges": 1.038763228855311,
+        "stock_alternating": 0.0331240546376651,
+        "smooth_alternating": 0.017197532647571616,
+        "residual_alternating": 0.036764089711195685,
+        "texture": {
+          "x": 1832,
+          "y": 1528,
+          "magnitude": 1.8450422286987305
+        },
+        "checker": {
+          "x": 1144,
+          "y": 1304,
+          "magnitude": 0.18172810971736908
+        },
+        "stock_change": 1.514404296875,
+        "high_from_stock": 1.5395715236663818,
+        "high_from_matching": 1.788587212562561,
+        "stock_png": "9bffba53ffb3ed2969f3c2d0b280258359aa3dffe3935f65ced94b81558beeaf",
+        "high_png": "c899c204022c4712174d6a0eebee75c870acbda1804b3a1919a42bbf5c852f27"
+      }
+    }
+  }
+]
