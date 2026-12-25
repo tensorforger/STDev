@@ -1,0 +1,63 @@
+from interface import Experiment, Plan
+
+
+class Run(Experiment):
+    plan = Plan(
+        label="FLUX.2 joint with replay",
+        parent=81,
+        source="flux2",
+        task="joint",
+        size=100,
+        calls=1,
+        batch=1,
+        crop=512,
+        translator=25,
+        upscaler=70,
+        rate=0.00001,
+        seed=27089,
+        steps=4800,
+        warmup=240,
+        trainer="rehearsal_v8",
+        number=87,
+        options={
+            "photo_ratio": 0.74,
+            "translation_photos_512": 0.55,
+            "translation_photos_1024": 0.74,
+            "modes": {"translate": 0.4, "single": 0.4, "recursive": 0.2},
+            "scales": {"512": 0.12, "768": 0.18, "1024": 0.7},
+            "token_ratio": 0.35,
+            "recompute_decode": True,
+            "save_raw": False,
+            "partner": {
+                "sources": {
+                    "wide_h3image": 0.18,
+                    "wide_flux2": 0.14,
+                    "wide_wan21": 0.1,
+                    "wide_dinac3": 0.05,
+                    "wide_flux1": 0.05,
+                    "wide_kvae30": 0.05,
+                    "wide_sd35": 0.05,
+                    "wide_sd15": 0.05,
+                    "wide_sdxl": 0.05,
+                    "wide_ming": 0.05,
+                    "wide_qwen": 0.05,
+                    "ay": 0.18,
+                },
+                "photo_ratio": 0.68,
+                "photo_sources": {
+                    "wide_h3image": 0.32,
+                    "wide_flux2": 0.28,
+                    "wide_wan21": 0.2,
+                    "ay": 0.2,
+                },
+                "tasks": {"translate": "single", "single": "single", "recursive": "recursive"},
+            },
+        },
+        tests=(
+            "flux2:2",
+            "flux2:4",
+            "flux2:1",
+            "ay:2",
+            "ay:4",
+        ),
+    )

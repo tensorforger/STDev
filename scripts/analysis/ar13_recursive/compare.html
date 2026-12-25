@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steppe · Compare benchmark images</title>
+<style>
+* {box-sizing:border-box}
+:root {color-scheme:light;--green:#00684e;--bg:#f4f5f1;--ink:#14221f;--muted:#596c64;--rule:#d5dfd6}
+body {background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main {width:min(96%,1780px);margin:auto;padding:24px 1% 48px}
+a {color:var(--green)}
+header,.tools,footer {display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+header {border-bottom:1px solid var(--rule);justify-content:space-between;padding-bottom:12px}
+h1 {font-size:clamp(30px,4.4vw,54px);font-weight:510;letter-spacing:-.055em;margin:18px 0 6px;line-height:1.1}
+small,p,label {color:var(--muted)}
+strong {font:600 12px ui-monospace,monospace;letter-spacing:1.35px;color:var(--green)}
+button,select {font:inherit;color:var(--ink);background:white;border:1px solid var(--rule);padding:7px 10px;border-radius:6px;cursor:pointer;max-width:100%}
+button:hover,select:hover {border-color:var(--green)}
+button:disabled {opacity:.45;cursor:default}
+select {min-width:0;text-overflow:ellipsis}
+.tools {margin:13px 0;gap:8px}
+.tools label {display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0 12px}
+figure {background:white;border-radius:9px;border:1px solid var(--rule);padding:10px;margin:0;min-width:0}
+figure select {width:100%}
+figcaption {display:flex;min-height:37px;align-items:center;font-weight:510}
+.frame {margin:10px 0;position:relative;overflow:hidden;aspect-ratio:1;background:#e7e9e6;cursor:crosshair;touch-action:none}
+img {display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;transform-origin:0 0}
+.foot {display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:13px}
+#zoom {width:128px;accent-color:var(--green)}
+#status {color:var(--green);font-size:13px}
+input[type=checkbox] {accent-color:var(--green)}
+#traceFrames {grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+#traceFrames .frame {cursor:default;touch-action:auto}
+#traces {border-top:1px solid var(--rule);padding-top:8px;margin-top:24px}
+#traces h2 {font-size:20px;font-weight:530;margin:5px 0}
+#help {max-width:1020px}
+@media(max-width:870px){.grid {grid-template-columns:1fr}main {max-width:620px}.tools label {flex-wrap:wrap}.frame {margin:6px 0}h1 {font-size:35px}header strong{font-size:10px}select,button{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>STEPPE 2.0 &nbsp; / &nbsp; AR13</strong><a href="recursive.html">Back to results</a></header>
+<h1>Compare benchmark images</h1>
+<p id="context">Each zoom stays aligned across all three images.</p>
+<div class="tools">
+<label>Data <select id="data"></select></label>
+<label>Sampler <select id="sampler"></select></label>
+<label>Source <select id="source"></select></label>
+<label>Scale <select id="factor"></select></label>
+<label>Input <select id="variant"></select></label>
+<label>Order <select id="order"><option value="image">Image number</option><option value="loss">Largest LPIPS increase</option><option value="gain">Largest LPIPS decrease</option><option value="psnr">Largest PSNR loss</option></select></label>
+</div>
+<div class="tools">
+<button id="prev" aria-label="Previous image">←</button>
+<label>Image <select id="frame"></select></label>
+<button id="next" aria-label="Next image">→</button>
+<label>Zoom <input type="range" min="1" max="6" step=".25" value="1" id="zoom"><output id="level">1×</output></label>
+<button id="reset">Fit</button>
+<button id="flip">Swap models</button>
+<button id="match" title="Select the released Steppe 2.0 model with the same size and translator call count">Match stock</button>
+<button id="example" hidden>Follow a 4× image</button>
+<label><input id="pixels" type="checkbox">Nearest pixel</label>
+</div>
+<div class="grid">
+<figure><figcaption><select aria-label="First model" id="first"></select></figcaption>
+<div class="frame"><img id="photoA" draggable="false" alt="First decoded image"></div>
+<div class="foot"><span id="infoA"></span><a target="_blank" id="linkA">Full PNG</a></div></figure>
+<figure><figcaption><select aria-label="Second model" id="second"></select></figcaption>
+<div class="frame"><img id="photoB" draggable="false" alt="Second decoded image"></div>
+<div class="foot"><span id="infoB"></span><a target="_blank" id="linkB">Full PNG</a></div></figure>
+<figure><figcaption>Reference</figcaption>
+<div class="frame"><img id="photoR" draggable="false" alt="Original target"></div>
+<div class="foot"><span id="infoR"></span><a target="_blank" id="linkR">Full PNG</a></div></figure>
+</div>
+<footer><span id="status"></span></footer>
+<p id="help">Click a detail to zoom, drag to pan, or use the slider. Left and right arrows switch images. The selectors give patch FID on all 1,000 images. PSNR and AlexNet LPIPS describe the displayed frame. Sorting ranks only the saved examples. Some comparisons include extra images with large LPIPS changes. The public sampler uses CPU noise. The research sampler uses CUDA noise. The two have separate controls.</p>
+<section id="traces" hidden>
+<h2 id="traceTitle"></h2>
+<p>Zoom with the controls above. The native input is decoded for reference. The translator and upscaler work on latents throughout. PSNR uses the reference reduced to each stage’s resolution.</p>
+<div class="grid" id="traceFrames"></div></section>
+</main>
+<script type="application/json" id="cases">__FRAMES__</script>
+<script>
+"use strict";
+const cases=JSON.parse(document.getElementById('cases').textContent);
+const $=key=>document.getElementById(key);
+const names={h3image:'MiniMax H3',flux2:'FLUX.2',wan21:'Wan 2.1',ay:'Direct Ay',qwen:'Qwen',ming:'Ming',kvae30:'KVAE 3',dinac3:'DinaC3',flux1:'FLUX.1',sd15:'SD 1.5',sdxl:'SDXL',sd35:'SD 3.5'};
+let current=[],indices=[],x=.5,y=.5,drag=null;
+const dims=[['data','dataset',s=>s,'Axis'],['sampler','method',s=>s,'Research'],['source','source',s=>names[s]||s,'h3image'],['factor','factor',s=>s+'×','4'],['variant','variant',s=>s.slice(1)||'Clean','']];
+function choices(id,values,format,initial){
+ const old=$(id).options.length?$(id).value:initial;
+ $(id).replaceChildren(...values.map(k=>new Option(format(k),String(k))));
+ if(values.map(String).includes(old))$(id).value=old;
+}
+function matchStock(row){
+ return current.findIndex(d=>d.order===0&&d.size===row.size&&d.calls===row.calls&&d.effort===row.effort);
+}
+function filter(){
+ current=cases;
+ for(const [id,field,label,defaultValue] of dims){
+  const values=[...new Set(current.map(r=>r[field]))].sort((a,b)=>typeof a==='number'?a-b:String(a).localeCompare(String(b)));
+  choices(id,values,label,defaultValue);
+  current=current.filter(r=>String(r[field])===$(id).value);
+ }
+ current.sort((a,b)=>a.order-b.order||a.fid-b.fid);
+ const ids=current.map((_,i)=>String(i)),label=i=>current[i].label+' · '+current[i].fid.toFixed(3);
+ const defaults=ids.filter(id=>current[id].chosen).sort((a,b)=>{
+   const priority=k=>(current[k].calls===1?0:10)+(current[k].size===100?0:1)+(current[k].effort==='high'?0:1);
+   return priority(a)-priority(b);
+ });
+ const best=defaults[0]||ids.filter(id=>current[id].order>=2).sort((a,b)=>current[a].fid-current[b].fid)[0]||ids.at(-1);
+ const released=matchStock(current[best]);
+ for(const [id,value] of [['first',String(Math.max(released,0))],['second',best]]){
+   $(id).replaceChildren();choices(id,ids,label,value);
+ }
+ refresh();
+}
+function refresh(reset=false){
+ const a=current[$('first').value],b=current[$('second').value];
+ $('context').textContent=(b.dataset.endsWith('2048²')?'Matched 2048² photos · '+(2048/b.factor)+'² input · 256 held-out scenes · 4 saved examples.':'Matched 1024² renders · '+(1024/b.factor)+'² input · 1,000 scenes.')+' Drag a zoomed image to move all three views together.';
+ $('match').disabled=b.order<2||matchStock(b)<0;
+ indices=Object.keys(a.frames).filter(k=>k in b.frames).sort();
+ const mode=$('order').value;
+ const change=i=>b.frames[i][mode==='psnr'?0:1]-a.frames[i][mode==='psnr'?0:1];
+ if(mode!=='image')indices.sort((i,j)=>(mode==='loss'?-1:1)*(change(i)-change(j)));
+ choices('frame',indices,k=>k,'0000');
+ if(reset===true||mode!=='image')$('frame').selectedIndex=0;
+ if(!indices.length){$('status').textContent='No shared frames';return}
+ show();
+}
+function show(){
+ const a=current[$('first').value],b=current[$('second').value],index=$('frame').value;
+ for(const [id,r] of [['A',a],['B',b],['R',null]]){
+  const path=(r?r.root:b.truth)+'/'+index+'.png';
+  $('photo'+id).src=path;$('link'+id).href=path;
+  $('info'+id).textContent=r?r.frames[index][0].toFixed(2)+' dB · LPIPS '+r.frames[index][1].toFixed(4):a.dataset+' · '+index;
+ }
+ const steps=b.traces?.[index];
+ $('traces').hidden=!steps;
+ $('traceFrames').replaceChildren();
+ if(steps){
+  $('traceTitle').textContent='Stages of the second model · '+b.label;
+  for(const [stage,path,side,db] of steps){
+   const figure=document.createElement('figure'), caption=document.createElement('figcaption');
+   const title=stage==='native'?'Native input':stage==='translated'?'After translation':'Upscale pass '+stage.slice(4);
+   caption.textContent=title+' · '+side+'²';
+   const frame=document.createElement('div'),img=document.createElement('img');
+   frame.className='frame';img.alt=title;img.src=path;frame.append(img);
+   const foot=document.createElement('div'),link=document.createElement('a');
+   foot.className='foot';link.href=path;link.target='_blank';link.textContent='Full PNG';
+   foot.append(db.toFixed(2)+' dB',link);figure.append(caption,frame,foot);$('traceFrames').append(figure);
+  }
+ }
+ const signed=(n,d)=>(n>0?'+':'')+n.toFixed(d);
+ $('status').textContent=(indices.indexOf(index)+1)+' / '+indices.length+' matched frames · Second minus first   '+signed(b.frames[index][0]-a.frames[index][0],2)+' dB · LPIPS '+signed(b.frames[index][1]-a.frames[index][1],4)+' · '+current.length+' available models';
+ paint();
+}
+function move(step){
+ if(!indices.length)return;
+ $('frame').value=indices[(indices.indexOf($('frame').value)+step+indices.length)%indices.length];show();
+}
+function zoom(value){
+ $('zoom').value=value;paint();
+}
+function paint(){
+ const z=Number($('zoom').value),low=.5/z,high=1-low;
+ x=Math.max(low,Math.min(high,x));y=Math.max(low,Math.min(high,y));
+ $('level').value=z+'×';
+ for(const image of document.images){
+   image.style.transform='translate('+(50-100*x*z)+'%,'+(50-100*y*z)+'%) scale('+z+')';
+   image.style.imageRendering=$('pixels').checked?'pixelated':'auto';
+ }
+}
+for(const frame of document.querySelectorAll('.frame')){
+ frame.onpointerdown=e=>{
+  const rect=frame.getBoundingClientRect();
+  drag={x,y,startX:e.clientX,startY:e.clientY,z:Number($('zoom').value),rect};
+  frame.setPointerCapture(e.pointerId);
+ };
+ frame.onpointermove=e=>{
+  if(!drag)return;
+  x=drag.x-(e.clientX-drag.startX)/(drag.z*drag.rect.width);
+  y=drag.y-(e.clientY-drag.startY)/(drag.z*drag.rect.height);
+  paint();
+ };
+ frame.onpointerup=e=>{
+  if(!drag)return;
+  if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4){
+    x=drag.x+((e.clientX-drag.rect.left)/drag.rect.width-.5)/drag.z;
+    y=drag.y+((e.clientY-drag.rect.top)/drag.rect.height-.5)/drag.z;
+    zoom(drag.z===1?3:1);
+  }
+  drag=null;
+ };
+ frame.onpointercancel=()=>{drag=null};
+}
+$('match').onclick=()=>{
+ const released=matchStock(current[$('second').value]);
+ if(released>=0){$('first').value=String(released);refresh()}
+};
+$('flip').onclick=()=>{const old=$('first').value;$('first').value=$('second').value;$('second').value=old;refresh()};
+$('reset').onclick=()=>zoom(1);
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
+for(const [id] of dims)$(id).onchange=filter;
+$('order').onchange=()=>refresh(true);
+$('first').onchange=$('second').onchange=refresh;$('frame').onchange=show;
+$('zoom').oninput=paint;$('pixels').onchange=paint;
+function openStages(model,key){
+ const match=cases.find(v=>v.root===model&&key in v.frames);
+ if(!match)return;
+ for(const [id,field] of dims){$(id).replaceChildren(new Option('',String(match[field])));}
+ filter();
+ const paired=matchStock(match);
+ const preferred=paired>=0&&key in current[paired].frames?paired:current.findIndex(row=>row.order===0&&key in row.frames);
+ $('first').value=String(preferred<0?current.indexOf(match):preferred);
+ $('second').value=String(current.indexOf(match));
+ $('order').value='image';refresh();$('frame').value=key;show();
+}
+filter();
+const traceExamples=cases.filter(c=>c.factor===4&&c.source==='h3image'&&c.traces['0323']);
+$('example').hidden=traceExamples.length===0;
+$('example').onclick=()=>{openStages(traceExamples.find(c=>c.root.startsWith('final/'))?.root||traceExamples.at(-1).root,'0323');};
+const query=new URLSearchParams(location.search);
+if(query.has('model')&&query.has('index'))openStages(query.get('model'),query.get('index'));
+</script>
+</body>
+</html>

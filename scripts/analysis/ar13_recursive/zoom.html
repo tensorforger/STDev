@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four-pass zoom · Steppe AR13</title>
+<style>
+:root{--ink:#182520;--green:#006548;--line:#d8e2db;--muted:#505f58}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f2;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1690px,95%);margin:auto;padding:24px 0 55px}
+header,.row,nav,figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:12px;color:var(--green);font:600 12px/1.4 monospace;letter-spacing:1.4px}
+a{color:var(--green)}
+h1{font-size:clamp(34px,4vw,58px);font-weight:560;line-height:1.05;margin:20px 0 14px;letter-spacing:-.045em}
+h2{margin:36px 0 8px;font-size:22px;font-weight:570;letter-spacing:-.03em}
+p{color:var(--muted);max-width:900px;margin:5px 0 10px}
+button,select{padding:7px 14px;color:var(--ink);font:inherit;cursor:pointer;background:white;border:1px solid var(--line);border-radius:6px}
+button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+button:hover,select:hover{border-color:var(--green)}
+#steps{display:flex;gap:6px}
+.row{margin:6px 0 18px}
+.row div:first-child{flex:1;min-width:min(320px,100%)}
+#locator{width:144px;height:144px;margin-top:15px;position:relative;background:#121815}
+#locator img{width:100%;display:block}
+#box{position:absolute;inset:0;border:1.5px solid white;box-shadow:0 0 0 1px #28342c,0 0 0 120px #00120960;top:50%;left:50%;transform:translate(-50%,-50%)}
+#locator{overflow:hidden}
+nav{padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+figure{margin:0;min-width:0}
+figcaption{font-weight:600;margin-bottom:8px;min-height:36px}
+figcaption select{max-width:100%;font-size:14px}
+.frame{position:relative;width:100%;aspect-ratio:1;background:#11191a;overflow:hidden;cursor:zoom-in;border-radius:6px}
+.frame img{width:100%;display:block;transform-origin:0 0}
+.metrics{font-size:13px;margin-top:7px;color:var(--muted)}
+.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#caption{font-size:14px;color:var(--muted)}
+#progress{overflow:auto;margin:16px 0;border-radius:5px}
+table{border-collapse:collapse;white-space:nowrap;text-align:right;background:white;width:100%;font-size:14px}
+th,td{padding:9px 14px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}
+th{background:#e5ebe5;font-weight:550}
+.current{background:#e4f5ed;font-weight:650;color:var(--green)}
+#sequence .grid{margin:15px 0}
+#sequence img{display:block;width:100%;border-radius:6px}
+#sequence strong{font-size:16px}
+details{padding:12px 0;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600}
+#crop{max-width:215px}
+#scene{max-width:min(440px,77vw)}
+#chooser{margin:18px 0 0}
+#caseName{max-width:38ch}
+@media(max-width:890px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid figure:nth-child(2){order:3}#locator{width:108px;height:108px}#steps button{padding:7px 11px}}
+@media(max-width:580px){main{padding-top:14px}.grid{grid-template-columns:1fr}#locator{margin:0}#steps{flex-wrap:wrap}nav{gap:15px}.row{display:block}#steps button{padding:6px 12px}.grid figure:nth-child(2){order:initial}}
+</style>
+</head>
+<body>
+<main>
+<header><span>STEPPE &nbsp; / &nbsp; AR13 &nbsp; / &nbsp; <span id="source">FLUX.2</span></span><a id="original">ORIGINAL PNG ↗</a></header>
+<div id="chooser" class="controls"><label for="scene">Scene</label><select id="scene"></select><button id="previous">Previous</button><button id="next">Next</button></div>
+<div class="row"><div><h1 id="caseName">Four passes into the city</h1>
+<p><span id="origin"></span> At each step the upscaler doubles the latent resolution. The white box shows how much of the original frame appears in each 1024² view.</p>
+<div id="caption"></div></div>
+<div id="locator"><img alt="Full input with the selected crop"><div id="box"></div></div></div>
+<nav><div id="steps" aria-label="Upscaling factor"></div>
+<div class="controls"><label for="crop">Inspect</label><select id="crop"><option value="1">Fit crop</option><option value="2">2× closer</option><option value="4">4× closer</option></select><button id="reset">Reset view</button></div></nav>
+<div class="grid" id="models"></div>
+<p>Click the same landmark in any panel to magnify all views. Use the left and right arrows to step through the chain. Each PNG link opens its 1024² result.</p>
+<h2>Drift from the input</h2>
+<p>RGB root mean square error in byte levels after averaging each crop back to its original dimensions. Lower values mean closer agreement at the source scale. The original provides no reference for the added high-resolution detail.</p>
+<div id="progress"></div>
+<details><summary>Sampler and crop geometry</summary><p id="method"></p><p id="modelsUsed"></p></details>
+<details id="overview"><summary>See the full progression together</summary><div id="sequence"></div></details>
+</main>
+<script id="dataset" type="application/json">__ZOOM_DATA__</script>
+<script>
+"use strict";
+const gallery=JSON.parse(document.getElementById('dataset').textContent), $=id=>document.getElementById(id);
+const scenes=Object.keys(gallery),levels=[1,2,4,8,16],params=new URLSearchParams(location.search);
+let stage=levels.includes(+params.get("factor"))?+params.get("factor"):16,center=[.5,.5],zoom=1,data;
+const setImage=(el,url)=>{el.src=url};
+$('original').target='_blank';
+$('chooser').style.display=scenes.length>1?'flex':'none';
+for(const key of scenes)$('scene').add(new Option(gallery[key].label,key));
+for (const f of levels){const b=document.createElement('button');b.textContent=f+'×';b.onclick=()=>{stage=f;render()};$('steps').append(b)}
+const panels=[0,1,2].map(index=>{
+ const figure=document.createElement('figure');
+ figure.innerHTML='<figcaption><select aria-label="Model"></select><a target="_blank">PNG ↗</a></figcaption><div class="frame"><img alt=""></div><div class="metrics"></div>';
+ $('models').append(figure);
+ const menu=figure.querySelector('select'),frame=figure.querySelector('.frame'),image=frame.querySelector('img');
+ menu.onchange=render;
+ frame.onclick=e=>{
+  const r=frame.getBoundingClientRect(),point=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
+  center=point.map((v,i)=>center[i]+(v-.5)/zoom);
+  zoom=zoom===4?1:zoom*2;
+  transform();
+ };
+ return {menu,image,link:figure.querySelector('a'),details:figure.querySelector('.metrics'),frame};
+});
+function showScene(key){
+ data=gallery[key];
+ $('scene').value=key;
+ const generated=key.includes('generated_'),h3=data.meta.source==='h3image';
+ const source=h3?'MiniMax H3':'FLUX.2';
+ $('source').textContent=source;
+ $('caseName').textContent=key==='city'?'Four passes into the city':data.label;
+ $('origin').textContent=generated?'A generated 1024² latent, passed directly to each route. The reference is its native decode.':'A 1024² Axis photo, encoded once using '+source+'.';
+ $('original').href=data.reference;
+ setImage($('locator').querySelector('img'),data.reference);
+ const native=h3?'Steppe 1.x translates H3 into FLUX.2 and uses the small FLUX.2 decoder.':'Steppe 1.x uses the small FLUX.2 decoder.';
+ const keys=Object.keys(data.cases);
+ $('method').textContent=native+' The Ay paths translate once at seed 917, use one step per enlargement and decode with frozen AyVAE High. Null HFF, guidance 1, CPU seeds '+data.meta.seeds.join(', ')+'. Keep up to '+data.meta.context+' pixels of input width in latent space per pass and decode up to 2048 pixels around the center. Cropping can change context compared with a full-frame render.';
+ const ids=keys.filter(k=>Object.keys(data.cases[k].models).length).map(k=>data.cases[k].label+' uses '+Object.entries(data.cases[k].models).map(([name,n])=>name+' #'+String(n).padStart(4,'0')).join(' and '));
+ $('modelsUsed').textContent=ids.length?ids.join('. ')+'.':'';
+ const preferences=['native','stock',['final100','up155','joint'].find(key=>keys.includes(key))];
+ const picked=new Set();
+ for(const [i,p] of panels.entries()){
+  const keep=p.menu.value;
+  p.menu.replaceChildren(...keys.map(k=>new Option(data.cases[k].label,k)));
+  p.menu.value=[keep,preferences[i],...keys].find(k=>keys.includes(k)&&!picked.has(k))||keys[i%keys.length];
+  picked.add(p.menu.value);
+  p.menu.closest('figure').hidden=i>=keys.length;
+ }
+ $('models').style.gridTemplateColumns=keys.length===2?'repeat(auto-fit,minmax(min(410px,100%),1fr))':'';
+ center=[.5,.5];zoom=1;render();
+}
+$('scene').onchange=()=>showScene($('scene').value);
+for(const [name,step] of [['previous',-1],['next',1]]){
+ $(name).onclick=()=>showScene(scenes[($('scene').selectedIndex+step+scenes.length)%scenes.length]);
+}
+function transform(){
+ const edge=.5/zoom;
+ center=center.map(c=>Math.max(edge,Math.min(1-edge,c)));
+ $('crop').value=String(zoom);
+ for (const p of panels){
+  p.image.style.transform='translate('+(50-100*zoom*center[0])+'%,'+(50-100*zoom*center[1])+'%) scale('+zoom+')';
+  p.frame.style.cursor=zoom===4?'zoom-out':'zoom-in';
+ }
+}
+function sequence(){
+ if(!$('overview').open)return;
+ $('sequence').replaceChildren();
+ for(const scale of levels){
+  const title=document.createElement('strong');title.textContent=scale+'×';$('sequence').append(title);
+  const grid=document.createElement('div');grid.className='grid';
+  for (const p of panels){
+   if(p.menu.closest('figure').hidden)continue;
+   const row=data.cases[p.menu.value],a=document.createElement('a'),im=document.createElement('img');
+   a.href=row.levels[scale].path;a.target='_blank';a.textContent=row.label;im.alt=row.label+' at '+scale+'×';
+   setImage(im,a.href);a.append(im);grid.append(a);
+  }
+  $('sequence').append(grid);
+ }
+}
+function render(){
+ if(scenes.length>1&&location.protocol.startsWith('http')){
+  const url=new URL(location);
+  url.searchParams.set('scene',$('scene').value);url.searchParams.set('factor',stage);
+  history.replaceState({},'',url);
+ }
+ $('caption').textContent=stage+'×   ·   '+(1024/stage)+' × '+(1024/stage)+' source pixels   ·   '+(1024*stage).toLocaleString('en-US')+'² virtual frame';
+ $('box').style.width=$('box').style.height=(100/stage)+'%';
+ [...$('steps').children].forEach((b,i)=>b.setAttribute('aria-pressed',levels[i]===stage));
+ for(const p of panels){
+  const item=data.cases[p.menu.value],level=item.levels[stage];
+  setImage(p.image,level.path);p.image.alt=item.label+' at '+stage+'×';p.link.href=level.path;
+  p.details.textContent='RGB error '+level.input_rms.toFixed(2)+'    ·    clipped channels '+(100*level.clipped).toFixed(2)+'%';
+ }
+ const row=(cells,tag)=>'<tr>'+cells.map((s,i)=>'<'+tag+' class="'+(levels[i-1]===stage?'current':'')+'">'+s+'</'+tag+'>').join('')+'</tr>';
+ $('progress').innerHTML='<table><thead>'+row(['Model',...levels.map(f=>f+'×')],'th')+'</thead><tbody>'+Object.values(data.cases).map(m=>row([m.label,...levels.map(f=>m.levels[f].input_rms.toFixed(2))],'td')).join('')+'</tbody></table>';
+ transform();sequence();
+}
+$('overview').ontoggle=sequence;
+$('crop').onchange=e=>{zoom=+e.target.value;transform()};
+$('reset').onclick=()=>{center=[.5,.5];zoom=1;transform()};
+window.addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT'||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();stage=levels[Math.min(4,Math.max(0,levels.indexOf(stage)+(e.key==='ArrowLeft'?-1:1)))];render();
+});
+const group=params.get("source")+'/'+params.get("split")+'_';
+showScene(scenes.includes(params.get("scene"))?params.get("scene"):scenes.find(s=>s.startsWith(group))||"city");
+</script>
+</body>
+</html>

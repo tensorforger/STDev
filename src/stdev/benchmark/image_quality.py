@@ -77,11 +77,15 @@ def build_fid_evaluator(benchmark_set: ImageBenchmarkSet, statistics_directory: 
 
 def save_image(pixels: torch.Tensor, path: Path) -> None:
     """
+    Write an RGB example and report failures even when the image library returns a false flag.
+
     args:
         pixels: [3, H, W], channel_order: RGB, pixel_values: [0...1]
     """
     image = pixels.clamp(0, 1).mul(255).round().to(torch.uint8).permute(1, 2, 0).cpu().numpy()
-    cv2.imwrite(str(path), cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not cv2.imwrite(str(path), cv2.cvtColor(image, cv2.COLOR_RGB2BGR)):
+        raise OSError(f"Could not write benchmark example {path}")
 
 
 @torch.no_grad()

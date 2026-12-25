@@ -29,6 +29,7 @@ class WeightSource:
     gated: bool = False
     notes: str = ""
     url: str = field(default="")
+    revision: str | None = None
 
     @property
     def local_directory(self) -> Path:
@@ -144,6 +145,28 @@ WEIGHTS: tuple[WeightSource, ...] = (
         "steppe_flux_2_200M_base.safetensors",
         ("h3",),
         notes="own release, initialization of the H3 translator pretrain",
+    ),
+    *(
+        WeightSource(
+            f"steppe_{name}_{size}m_1step",
+            f"TensorForger/{repo}",
+            repo,
+            (f"steppe_{name}_{size}M_1step.safetensors",),
+            f"steppe_{name}_{size}M_1step.safetensors",
+            ("ar13",),
+            notes="Steppe 1.x reference upscaler",
+        )
+        for name, repo in (("flux_2", "Steppe-Flux.2"), ("wan_2_1", "Steppe-Wan2.1"))
+        for size in (20, 200)
+    ),
+    WeightSource(
+        "ayvae_2d",
+        "TensorForger/AyVAE-2D",
+        "AyVAE-2D",
+        ("ayvae_2d.safetensors",),
+        "ayvae_2d.safetensors",
+        ("ar13",),
+        notes="Frozen public AyVAE for release-route checks",
     ),
     WeightSource(
         "wan2_1_vae",
@@ -448,6 +471,7 @@ WEIGHTS: tuple[WeightSource, ...] = (
         ("config.json", "model.safetensors", "dinac3/*.py", "LICENSE*"),
         "model.safetensors",
         ("dinac3",),
+        revision="ff24b300475030e703c82aca054b4e78184281e8",
     ),
     WeightSource(
         "sdxl_vae",

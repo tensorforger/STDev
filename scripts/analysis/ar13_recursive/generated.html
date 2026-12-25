@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steppe • Generated images / AR13</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f1;color:#14221f;font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
+main{margin:auto;max-width:1700px;padding:26px}
+h1{font-size:clamp(32px,4.5vw,60px);line-height:1.05;font-weight:530;letter-spacing:-.055em;margin:19px 0 12px}
+nav,.controls,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+nav{justify-content:space-between;border-bottom:1px solid #d8ded6;padding:0 0 18px;font:600 12px ui-monospace,monospace;letter-spacing:1.5px;text-transform:uppercase}
+p,small,label{color:#596c64}
+p{max-width:980px;margin:8px 0 19px}
+nav,a{color:#00684e}
+label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
+select,button{background:white;max-width:100%;border:1px solid #d8ded6;color:#14221f;border-radius:6px;padding:9px;cursor:pointer;font:inherit}
+button.selected{background:#14221f;color:white}
+button:hover,select:hover{border-color:#00684e}
+.buttons{margin:13px 0}
+figure{margin:0;min-width:0}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0}
+figcaption{padding:0 0 8px;font-weight:600;letter-spacing:-.02em}
+img{display:block;width:100%;height:auto;background:#e9eee9}
+figcaption small{display:block;font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums}
+summary{cursor:pointer}
+#scene{max-width:min(66vw,320px)}
+#sceneLabel{flex:1}
+@media(max-width:850px){section{grid-template-columns:1fr}main{padding:15px}#sceneLabel{flex-basis:100%}img{max-width:800px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="recursive.html">← Results</a><span>Steppe 2.0 &nbsp; / &nbsp; Autoresearch 13</span></nav>
+<h1>Generated images</h1>
+<p>These are actual outputs from FLUX.2 Klein 4B and MiniMax H3 Image. Every path starts with the same generated latent. The first column shows the native decode. Select a crop to inspect matching output pixels.</p>
+<div class="controls">
+<label>Model <select id="source"></select></label>
+<label>Scale <select id="factor"></select></label>
+<label>Compare <select id="candidate"></select></label>
+</div>
+<div class="controls" style="margin-top:10px">
+<label id="sceneLabel">Scene <select id="scene"></select></label>
+<label>Order <select id="order"><option value="name">Name</option><option value="low_rms">Largest color drift</option><option value="flat_activity">Highest flat activity</option><option value="chroma_99">Largest chroma error</option></select></label>
+<button id="prev" aria-label="Previous image">←</button><button id="next" aria-label="Next image">→</button>
+</div>
+<div class="buttons" id="crop"></div>
+<section id="images"></section>
+<details><summary id="caption"></summary><p id="prompt"></p></details>
+<p>There is no higher-resolution ground truth for a generated image. Drift is the RMS difference in 16×16 mean RGB levels after reducing the output to the input resolution. Flat activity measures horizontal gradients in regions where the native decode has little contrast. Both use 0–255 levels. Compare detail visually, since low activity can also indicate blur.</p>
+<p>The overview fits each scene into 800 pixels. All other views are 512² output crops. Native crops are enlarged with bicubic interpolation. Quiet and detailed locations depend only on the native image. Click an image for the saved PNG.</p>
+</main>
+<script id="data" type="application/json">__SCENES__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), rows=JSON.parse($("data").textContent);
+const source={flux2:"FLUX.2 Klein",h3image:"H3 Image"};
+const crops={scene:"Overview",center:"Center",flat:"Quiet area",detail:"Fine detail"};
+const num=v=>v==null?"—":v.toFixed(2);
+function title(model){
+ const [kind,calls,size,...suffix]=model.split("_");
+ if(kind==="upscaler"&&suffix.join("_")==="final")return "Recursive · "+size+"M · T"+calls;
+ const which={control:"Steppe 2.0",candidate:"AR13",upscaler:"AR13 upscaler",translator:"AR13 translator"}[kind];
+ return [which,Number(size)>0?size+"M":"",calls+" call"+(calls==="1"?"":"s"),...suffix].filter(Boolean).join(" · ");
+}
+let view="scene", selected=[];
+function choose(id,values,label,preferred){
+ const element=$(id), saved=element.value||preferred;
+ element.replaceChildren(...Array.from(new Set(values),v=>new Option(label(v),v)));
+ if([...element.options].some(o=>o.value===saved))element.value=saved;
+}
+function figure(name,link,sub){
+ const block=document.createElement("figure"), cap=document.createElement("figcaption"), a=document.createElement("a"), img=document.createElement("img"), small=document.createElement("small");
+ cap.textContent=name;small.textContent=sub;cap.append(small);
+ img.src=link;img.alt=name+" "+$("scene").value;a.href=link;a.target="_blank";a.rel="noopener";a.append(img);
+ block.append(cap,a);return block;
+}
+function render(){
+ $("crop").replaceChildren(...Object.keys(crops).map(k=>{const b=document.createElement("button");b.textContent=crops[k];if(k===view)b.className="selected";b.onclick=()=>{view=k;render()};return b}));
+ const item=selected.find(r=>r.name===$("scene").value);
+ if(!item){$("images").textContent="Waiting for comparison images.";return}
+ const prefix=item.files.slice(0,item.files.lastIndexOf("/")), path="/"+view+".png";
+ const columns=[figure("Native decode",prefix+"/native"+path,item.width+" × "+item.height+" input")];
+ const baseline=rows.find(r=>r.source===item.source&&r.factor===item.factor&&r.name===item.name&&r.model===item.model.replace(/^[^_]+_(\d+)_(\d+).*$/,"control_$1_$2"));
+ const options=baseline&&baseline!==item?[baseline,item]:[item];
+ for(const r of options)columns.push(figure(title(r.model),r.files+path,"Drift "+num(r.scores.low_rms)+" · Flat activity "+num(r.scores.flat_activity)));
+ $("images").style.gridTemplateColumns=window.innerWidth<=850?"1fr":"repeat("+columns.length+",minmax(0,1fr))";
+ $("images").replaceChildren(...columns);
+ $("caption").textContent=item.name+" · "+item.width*item.factor+" × "+item.height*item.factor+" output · View prompt";
+ $("prompt").textContent=item.prompt;
+}
+function refresh(){
+ choose("source",rows.map(r=>r.source),v=>source[v]);
+ const candidates=rows.filter(r=>r.source===$("source").value);
+ choose("factor",candidates.map(r=>r.factor),v=>v+"×","2");
+ const scale=candidates.filter(r=>r.factor===+$("factor").value);
+ const choices=[...new Set(scale.map(r=>r.model))].sort();
+ choose("candidate",choices,title,choices.find(k=>k==="upscaler_1_100_final")||choices.find(k=>k.startsWith("upscaler_1_100"))||choices.find(k=>k.startsWith("candidate_1_100")));
+ const key=$("order").value;
+ selected=scale.filter(r=>r.model===$("candidate").value).sort((a,b)=>(key==="name"?0:(b.scores[key]??-1)-(a.scores[key]??-1))||a.name.localeCompare(b.name));
+ if(key!=="name")$("scene").value="";
+ choose("scene",selected.map(r=>r.name),x=>x,"portrait");
+ if(key!=="name")$("scene").selectedIndex=0;
+ render();
+}
+for(const k of ["source","factor","candidate","order"])$(k).onchange=refresh;
+$("scene").onchange=render;
+function move(d){const s=$("scene");if(s.length){s.selectedIndex=(s.selectedIndex+s.length+d)%s.length;render()}}
+$("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+window.addEventListener("keydown",e=>{if(e.target.tagName!=="SELECT"&&["ArrowLeft","ArrowRight"].includes(e.key))move(e.key==="ArrowRight"?1:-1)});
+window.addEventListener("resize",render);
+refresh();
+const filters=new URLSearchParams(location.search);
+for(const id of ['source','factor','candidate','scene']){
+ const field=$(id),value=filters.get(id);
+ if(value&&[...field.options].some(o=>o.value===value)){
+  field.value=value;
+  field.onchange();
+ }
+}
+const crop=filters.get('crop');
+if(Object.hasOwn(crops,crop)){view=crop;render()}
+</script>
+</body>
+</html>

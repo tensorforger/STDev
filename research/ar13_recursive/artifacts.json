@@ -1,0 +1,695 @@
+{
+  "primary": {
+    "directory": "Steppe-AyVAE-Recursive",
+    "prefix": "ar13_recursive_upscalers_20261225",
+    "manifest_sha256": "fe689dbbe6b164b3adcb1b3967cf62f7e5263596e9b9aac7ff7eba1d9a05b41b",
+    "files": [
+      {
+        "key": "exports/steppe_ayvae_recursive_100M_1step.safetensors",
+        "bytes": 205144008,
+        "sha256": "4e29c6b974b3ad121a3ff4a9dfaeeeff27cfae0cbd25218654f080b620374e03"
+      },
+      {
+        "key": "research/run_0176/checkpoints/upscaler_ema.safetensors",
+        "bytes": 205145672,
+        "sha256": "a94183e6bfc2ab24ae853fba95be0ab76ec3ecfa3e306ae275b95f12bbf842f1"
+      },
+      {
+        "key": "research/run_0165/checkpoints/upscaler_ema.safetensors",
+        "bytes": 205147544,
+        "sha256": "d51438fbde766df0d7d310702baeb1e0c5b63722beae270b7548709c9eb25214"
+      },
+      {
+        "key": "exports/steppe_ayvae_recursive_20M_1step.safetensors",
+        "bytes": 40582800,
+        "sha256": "8794280ca6dfe788d76ada9c1fdaf0386199199b22b7be95d83eeeeb35aad47e"
+      },
+      {
+        "key": "research/run_0177/checkpoints/upscaler_ema.safetensors",
+        "bytes": 40584344,
+        "sha256": "2ecf7bfd49674d3057af2d7193623eadbf09fcce1da07b0126ee26a239bdc93c"
+      },
+      {
+        "key": "research/run_0167/checkpoints/upscaler_ema.safetensors",
+        "bytes": 40586216,
+        "sha256": "d2f098d4db26d24abddbc712cc982801350c0f58f5c6b97fd8fcf818908e70ba"
+      },
+      {
+        "key": "exports/steppe_ayvae_recursive_500M_1step.safetensors",
+        "bytes": 1005438248,
+        "sha256": "ff903012c9ff37b2bd5df817e070aa377e56099628e26e0887a22ff8806bf84c"
+      },
+      {
+        "key": "research/run_0179/checkpoints/upscaler_ema.safetensors",
+        "bytes": 1005440392,
+        "sha256": "6450b980c3cd99ced776bf0e0cb30542692880a779784fb5a1a5c37cc1d51917"
+      },
+      {
+        "key": "research/run_0162/checkpoints/upscaler_ema.safetensors",
+        "bytes": 1005442296,
+        "sha256": "1c748e95e9fc215149918c76c78e2e070df45be6731d5b2970b1750d5c9dd373"
+      },
+      {
+        "key": "manifest.json",
+        "bytes": 2915,
+        "sha256": "fe689dbbe6b164b3adcb1b3967cf62f7e5263596e9b9aac7ff7eba1d9a05b41b"
+      }
+    ],
+    "manifest": {
+      "runtime": "b84be942ad26134ab5bcd61d576b9fa9a305a079",
+      "ayvae_sha256": "a11885cc512098dccb8320ca52ae1e77c26775cf0dfed03bc5d0c9a6de08c927",
+      "models": {
+        "ay_500": {
+          "name": "steppe_ayvae_recursive_500M_1step.safetensors",
+          "sha256": "ff903012c9ff37b2bd5df817e070aa377e56099628e26e0887a22ff8806bf84c",
+          "source_sha256": "6450b980c3cd99ced776bf0e0cb30542692880a779784fb5a1a5c37cc1d51917",
+          "bytes": 1005438248,
+          "license": "MIT",
+          "original": "ayvae_rf_v1",
+          "kind": "single_step",
+          "run": 179,
+          "weights": "ema",
+          "manual_detail": {
+            "parent": 162,
+            "weights": "ema",
+            "parent_sha256": "1c748e95e9fc215149918c76c78e2e070df45be6731d5b2970b1750d5c9dd373",
+            "default_sha256": "2dac67f12b9f129d322322221444b14826518654a2367a8387710198fee769f7",
+            "changes": [
+              "conditioning.hff_projection.0.bias",
+              "conditioning.hff_projection.0.weight",
+              "conditioning.hff_projection.2.bias",
+              "conditioning.hff_projection.2.weight"
+            ]
+          }
+        },
+        "ay_100": {
+          "name": "steppe_ayvae_recursive_100M_1step.safetensors",
+          "sha256": "4e29c6b974b3ad121a3ff4a9dfaeeeff27cfae0cbd25218654f080b620374e03",
+          "source_sha256": "a94183e6bfc2ab24ae853fba95be0ab76ec3ecfa3e306ae275b95f12bbf842f1",
+          "bytes": 205144008,
+          "license": "MIT",
+          "original": "ayvae_dmd_100_double_v1",
+          "kind": "single_step",
+          "run": 176,
+          "weights": "ema",
+          "manual_detail": {
+            "parent": 165,
+            "weights": "ema",
+            "parent_sha256": "d51438fbde766df0d7d310702baeb1e0c5b63722beae270b7548709c9eb25214",
+            "default_sha256": "08e51ddfdc95167500a0a95df005b34b46ad85ccea813522ba6deff878a778eb",
+            "changes": [
+              "conditioning.hff_projection.0.bias",
+              "conditioning.hff_projection.0.weight",
+              "conditioning.hff_projection.2.bias",
+              "conditioning.hff_projection.2.weight"
+            ]
+          }
+        },
+        "ay_20": {
+          "name": "steppe_ayvae_recursive_20M_1step.safetensors",
+          "sha256": "8794280ca6dfe788d76ada9c1fdaf0386199199b22b7be95d83eeeeb35aad47e",
+          "source_sha256": "2ecf7bfd49674d3057af2d7193623eadbf09fcce1da07b0126ee26a239bdc93c",
+          "bytes": 40582800,
+          "license": "MIT",
+          "original": "ayvae_dmd_20_double_v1",
+          "kind": "single_step",
+          "run": 177,
+          "weights": "ema",
+          "manual_detail": {
+            "parent": 167,
+            "weights": "ema",
+            "parent_sha256": "d2f098d4db26d24abddbc712cc982801350c0f58f5c6b97fd8fcf818908e70ba",
+            "default_sha256": "aaa1279af4678f499fda67d533e448d422b5ac2a78e36792cc74e120f9569d13",
+            "changes": [
+              "conditioning.hff_projection.0.bias",
+              "conditioning.hff_projection.0.weight",
+              "conditioning.hff_projection.2.bias",
+              "conditioning.hff_projection.2.weight"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "measured": {
+    "directory": "Steppe-AyVAE-Recursive-R19",
+    "prefix": "ar13_recursive_r19_20261225",
+    "manifest_sha256": "0b61255768ed07e08902e1682bf10fd6b419f5a8ed32a986d0517e6027ac3a1b",
+    "files": [
+      {
+        "key": "exports/steppe_ayvae_recursive_100M_1step.safetensors",
+        "bytes": 205144008,
+        "sha256": "352fb0d8c8facb5e2e6c335eb7e8403b2746a377122640e070984e85eff8d7c4"
+      },
+      {
+        "key": "research/run_0165/checkpoints/upscaler_ema.safetensors",
+        "bytes": 205147544,
+        "sha256": "d51438fbde766df0d7d310702baeb1e0c5b63722beae270b7548709c9eb25214"
+      },
+      {
+        "key": "exports/steppe_ayvae_recursive_20M_1step.safetensors",
+        "bytes": 40582800,
+        "sha256": "a47e46d95013e06862ff7a6b31ebe41ae11ecdfa97d45bf5e19def3dd5fd8da4"
+      },
+      {
+        "key": "research/run_0167/checkpoints/upscaler_ema.safetensors",
+        "bytes": 40586216,
+        "sha256": "d2f098d4db26d24abddbc712cc982801350c0f58f5c6b97fd8fcf818908e70ba"
+      },
+      {
+        "key": "exports/steppe_ayvae_recursive_500M_1step.safetensors",
+        "bytes": 1005438248,
+        "sha256": "5af9518fa6868af8551937642afba09052784dc4dc5087b464fc249b97a1b711"
+      },
+      {
+        "key": "research/run_0162/checkpoints/upscaler_ema.safetensors",
+        "bytes": 1005442296,
+        "sha256": "1c748e95e9fc215149918c76c78e2e070df45be6731d5b2970b1750d5c9dd373"
+      },
+      {
+        "key": "manifest.json",
+        "bytes": 1427,
+        "sha256": "0b61255768ed07e08902e1682bf10fd6b419f5a8ed32a986d0517e6027ac3a1b"
+      }
+    ],
+    "manifest": {
+      "runtime": "b84be942ad26134ab5bcd61d576b9fa9a305a079",
+      "ayvae_sha256": "a11885cc512098dccb8320ca52ae1e77c26775cf0dfed03bc5d0c9a6de08c927",
+      "models": {
+        "ay_500": {
+          "name": "steppe_ayvae_recursive_500M_1step.safetensors",
+          "sha256": "5af9518fa6868af8551937642afba09052784dc4dc5087b464fc249b97a1b711",
+          "source_sha256": "1c748e95e9fc215149918c76c78e2e070df45be6731d5b2970b1750d5c9dd373",
+          "bytes": 1005438248,
+          "license": "MIT",
+          "original": "ayvae_rf_v1",
+          "kind": "single_step",
+          "run": 162,
+          "weights": "ema"
+        },
+        "ay_100": {
+          "name": "steppe_ayvae_recursive_100M_1step.safetensors",
+          "sha256": "352fb0d8c8facb5e2e6c335eb7e8403b2746a377122640e070984e85eff8d7c4",
+          "source_sha256": "d51438fbde766df0d7d310702baeb1e0c5b63722beae270b7548709c9eb25214",
+          "bytes": 205144008,
+          "license": "MIT",
+          "original": "ayvae_dmd_100_double_v1",
+          "kind": "single_step",
+          "run": 165,
+          "weights": "ema"
+        },
+        "ay_20": {
+          "name": "steppe_ayvae_recursive_20M_1step.safetensors",
+          "sha256": "a47e46d95013e06862ff7a6b31ebe41ae11ecdfa97d45bf5e19def3dd5fd8da4",
+          "source_sha256": "d2f098d4db26d24abddbc712cc982801350c0f58f5c6b97fd8fcf818908e70ba",
+          "bytes": 40582800,
+          "license": "MIT",
+          "original": "ayvae_dmd_20_double_v1",
+          "kind": "single_step",
+          "run": 167,
+          "weights": "ema"
+        }
+      }
+    }
+  },
+  "optional": {
+    "directory": "Steppe-Translators-AR13",
+    "prefix": "ar13_recursive_translators_20261225",
+    "manifest_sha256": "bbd433ba1a21fa600df62672f31ba33801868bda8b485ff93c5e545435eb9317",
+    "files": [
+      {
+        "key": "exports/steppe_dinac3_96_to_ayvae_2d_100M_1step_ar13.safetensors",
+        "bytes": 204723960,
+        "sha256": "95ce34c470af5f97f47396f9cdc0729273e81589d1c88a72a987c90a3d2efeac"
+      },
+      {
+        "key": "research/run_0040/checkpoints/translator_ema.safetensors",
+        "bytes": 204723648,
+        "sha256": "5286a1163f8df45398069f7ee834873c8e7676df07ad3da3a9404bc127faa938"
+      },
+      {
+        "key": "exports/steppe_dinac3_96_to_ayvae_2d_100M_base_ar13.safetensors",
+        "bytes": 204723952,
+        "sha256": "d78e405ec1fe4c9c5184163a0cec215a6e44210b072e35ae260618fb7bf746f9"
+      },
+      {
+        "key": "research/run_0048/checkpoints/translator_ema.safetensors",
+        "bytes": 204723592,
+        "sha256": "af4da1eae8857f69defc1b2539d11627e9932ca7c29cdffb165971be3d2b194e"
+      },
+      {
+        "key": "exports/steppe_flux_1_to_ayvae_2d_100M_1step_ar13.safetensors",
+        "bytes": 204392160,
+        "sha256": "a93a2190ef5cb901885fa1261f3da19dd5dde1f05c100d4362dec58bf6cf228a"
+      },
+      {
+        "key": "research/run_0041/checkpoints/translator_ema.safetensors",
+        "bytes": 204391856,
+        "sha256": "05186cad5bf861535cf5c53182ded4d6cfb897a89c09556e22f9743c7fa7cdb5"
+      },
+      {
+        "key": "exports/steppe_flux_1_to_ayvae_2d_100M_base_ar13.safetensors",
+        "bytes": 204392152,
+        "sha256": "1d4aeeace0e7ac40b1ecbb30e84106a04391269d122956851f2cc6c2ec5e1a0e"
+      },
+      {
+        "key": "research/run_0049/checkpoints/translator_ema.safetensors",
+        "bytes": 204391808,
+        "sha256": "dc99b16f874e1264903df1dbe6b1b8ea97b5867b5ba37c31e152ecc02fda84db"
+      },
+      {
+        "key": "exports/steppe_flux_2_to_ayvae_2d_100M_1step_ar13.safetensors",
+        "bytes": 204502360,
+        "sha256": "29973986958668698d3bbbfc85464282966eda66412866e95ab2a0740638872a"
+      },
+      {
+        "key": "research/run_0025/checkpoints/translator_ema.safetensors",
+        "bytes": 204502064,
+        "sha256": "5a42cc75428ca724b597b8947464832deb2d4915ebff5b7f370e3ab4ae91d522"
+      },
+      {
+        "key": "exports/steppe_flux_2_to_ayvae_2d_100M_base_ar13.safetensors",
+        "bytes": 204502352,
+        "sha256": "f47999e197822f810b3f4cc857e4a753c39bab6672f07b4adcada89b0b8d9f66"
+      },
+      {
+        "key": "research/run_0079/checkpoints/translator_ema.safetensors",
+        "bytes": 204502136,
+        "sha256": "6e55b953dfa09cf7005cc5585ad7b1af9e18b8259ddb5e334ecbf1c484890ab4"
+      },
+      {
+        "key": "exports/steppe_h3_to_ayvae_2d_100M_1step_ar13.safetensors",
+        "bytes": 203977480,
+        "sha256": "c11949bf48cb0f1772cf7635a4e3385a405f3fd0374d7b14339c5eb36ddf996f"
+      },
+      {
+        "key": "research/run_0029/checkpoints/translator_ema.safetensors",
+        "bytes": 203977144,
+        "sha256": "1bf2c7ae7c0e3997a069603d39d563ae295a7ca96ec00e4e1efd64017b8c3814"
+      },
+      {
+        "key": "exports/steppe_h3_to_ayvae_2d_100M_base_ar13.safetensors",
+        "bytes": 203977472,
+        "sha256": "7ab8d725a0fbcfaf14093e48188890ff15c8f2e1a98eee9d3114119c3a7e9143"
+      },
+      {
+        "key": "research/run_0078/checkpoints/translator_ema.safetensors",
+        "bytes": 203977208,
+        "sha256": "6b13574ee78b3dc27e73a6389259636f101771999035f8a2f04e94a10159bc45"
+      },
+      {
+        "key": "exports/steppe_kvae_3_0_to_ayvae_2d_100M_1step_ar13.safetensors",
+        "bytes": 205055752,
+        "sha256": "13f6ce04509d59940e93b923eac4408c6317b7641434e0af400de54680333455"
+      },
+      {
+        "key": "research/run_0042/checkpoints/translator_ema.safetensors",
+        "bytes": 205055448,
+        "sha256": "c80a0c1d0ecfa732078196a56e41a948136f63a32ab855004cc557febed0765d"
+      },
+      {
+        "key": "exports/steppe_kvae_3_0_to_ayvae_2d_100M_base_ar13.safetensors",
+        "bytes": 205055744,
+        "sha256": "79fbc1258c8bdf324297c4f7bac56403f1744a96ec6e5e3839de1330170dcaab"
+      },
+      {
+        "key": "research/run_0050/checkpoints/translator_ema.safetensors",
+        "bytes": 205055392,
+        "sha256": "deef291c5442f8586d93f283e391e00d84c0e96bb7f238f2e86bf4cfb05a44a0"
+      },
+      {
+        "key": "exports/steppe_ming_0_2_to_ayvae_2d_100M_1step_ar13.safetensors",
+        "bytes": 204890648,
+        "sha256": "ec15964467a672afe90a87fa614f7a2704bbb265bde1a21bf1c18c78787f82dc"
+      },
+      {
+        "key": "research/run_0111/checkpoints/translator_ema.safetensors",
+        "bytes": 204890480,
+        "sha256": "39756295ca325ca4f5409e34a415483ae2ef22c0451572173004192b718393a7"
+      },
+      {
+        "key": "exports/steppe_ming_0_2_to_ayvae_2d_100M_base_ar13.safetensors",
+        "bytes": 204890640,
+        "sha256": "6af2ea50f5094ef056eb06d231e82a243e1f67e39a70341d8dc24479c0a98586"
+      },
+      {
+        "key": "research/run_0054/checkpoints/translator_ema.safetensors",
+        "bytes": 204890320,
+        "sha256": "3b68d5370293cda48674a8fed2a06937302236720b0854dd67c123d7e9ce0d2b"
+      },
+      {
+        "key": "exports/steppe_qwen_image_2_1_to_ayvae_2d_100M_1step_ar13.safetensors",
+        "bytes": 204890696,
+        "sha256": "1129667ae5072229638c3f80b712b25e41adb9bceba78e7d6fdd5782db2c9e81"
+      },
+      {
+        "key": "research/run_0047/checkpoints/translator_ema.safetensors",
+        "bytes": 204890376,
+        "sha256": "6143bb31eae68021a9861090709c4738984163fa41aaf22cf9e3120d0e35f11a"
+      },
+      {
+        "key": "exports/steppe_qwen_image_2_1_to_ayvae_2d_100M_base_ar13.safetensors",
+        "bytes": 204890688,
+        "sha256": "aded8ecd86c5d1cf18ea69b7025906c2f51a5370a401f7d44a9dc0462864c1ca"
+      },
+      {
+        "key": "research/run_0055/checkpoints/translator_ema.safetensors",
+        "bytes": 204890320,
+        "sha256": "0aff86e91abd617890137728f9428e02892df4ade18ee76b131eea456a10fbba"
+      },
+      {
+        "key": "exports/steppe_sd_1_5_to_ayvae_2d_100M_1step_ar13.safetensors",
+        "bytes": 203894488,
+        "sha256": "25d74299de06a4ae4e8b3b55f5caa539fec3e8ae1f44d354439ea148858ffc7a"
+      },
+      {
+        "key": "research/run_0044/checkpoints/translator_ema.safetensors",
+        "bytes": 203894176,
+        "sha256": "bacf936e873189d9fc5bbb596fd15b0b638a86996f56269862f0041b5950e82b"
+      },
+      {
+        "key": "exports/steppe_sd_1_5_to_ayvae_2d_100M_base_ar13.safetensors",
+        "bytes": 203894480,
+        "sha256": "926d745667a4d4c9dc0b27eef84a359bf15b6236da9568bcdc30ee693dedf4be"
+      },
+      {
+        "key": "research/run_0052/checkpoints/translator_ema.safetensors",
+        "bytes": 203894128,
+        "sha256": "ce80697d6483feccab79232723281a7e266a2586db649c6ffed555aa834e3011"
+      },
+      {
+        "key": "exports/steppe_sd_3_5_to_ayvae_2d_100M_1step_ar13.safetensors",
+        "bytes": 204392184,
+        "sha256": "42b95a302d217fad1b302b12803b7798bb7a449a6231ba34c6faff48a8c0213b"
+      },
+      {
+        "key": "research/run_0043/checkpoints/translator_ema.safetensors",
+        "bytes": 204391856,
+        "sha256": "81f82b242286ec76cb9e40adde4c2506753c3f4513f1897fc57b3d630d24ca1d"
+      },
+      {
+        "key": "exports/steppe_sd_3_5_to_ayvae_2d_100M_base_ar13.safetensors",
+        "bytes": 204392176,
+        "sha256": "2bc224df79d399b5a65cde494d2d36f7addc01d3f974afe5d29e3653f56abc81"
+      },
+      {
+        "key": "research/run_0051/checkpoints/translator_ema.safetensors",
+        "bytes": 204391808,
+        "sha256": "8432482746d7761ac19426b0e84560170a419ce3a0fbfe5d40430053eca7731d"
+      },
+      {
+        "key": "exports/steppe_sdxl_to_ayvae_2d_100M_1step_ar13.safetensors",
+        "bytes": 203894456,
+        "sha256": "c95a5e20119fcb2b76799f25ff28471c91c9577417431cc4e19cf7ab1974daa3"
+      },
+      {
+        "key": "research/run_0045/checkpoints/translator_ema.safetensors",
+        "bytes": 203894168,
+        "sha256": "e2f18819754e169599c6373a9fd0fafd264bd5fc25553d02aece7d99f4d77f63"
+      },
+      {
+        "key": "exports/steppe_sdxl_to_ayvae_2d_100M_base_ar13.safetensors",
+        "bytes": 203894456,
+        "sha256": "c183ec8e6f73f5894b44ae5b34fd0df2c014c1e8ac9a38b6348d1012d2264a92"
+      },
+      {
+        "key": "research/run_0053/checkpoints/translator_ema.safetensors",
+        "bytes": 203894120,
+        "sha256": "16823c57a1cf40e30842e3d16cb10727842106cfbd1dbc3d6dde235380d8565e"
+      },
+      {
+        "key": "exports/steppe_wan_2_1_to_ayvae_2d_100M_1step_ar13.safetensors",
+        "bytes": 204392168,
+        "sha256": "cbba64f26b066ff38aa639411fdcbc40fc5a975f7243cf2c9a727b423fd72921"
+      },
+      {
+        "key": "research/run_0109/checkpoints/translator_ema.safetensors",
+        "bytes": 204391984,
+        "sha256": "8e3e213eccbd5397e088b689eff1e6090e900c5ec0206e2e02bf9201d96b6524"
+      },
+      {
+        "key": "exports/steppe_wan_2_1_to_ayvae_2d_100M_base_ar13.safetensors",
+        "bytes": 204392160,
+        "sha256": "f0fa0e00c26ec07ed87f69d489efa1b8a19956ab796d847386c1acf4c888fad6"
+      },
+      {
+        "key": "research/run_0039/checkpoints/translator_ema.safetensors",
+        "bytes": 204391816,
+        "sha256": "5534d5bd2cd6be9a5fb10a7cfdf7e027ebf20e7ceadd885ead1ce62b324e2f37"
+      },
+      {
+        "key": "manifest.json",
+        "bytes": 9802,
+        "sha256": "bbd433ba1a21fa600df62672f31ba33801868bda8b485ff93c5e545435eb9317"
+      }
+    ],
+    "manifest": {
+      "runtime": "b84be942ad26134ab5bcd61d576b9fa9a305a079",
+      "ayvae_sha256": "a11885cc512098dccb8320ca52ae1e77c26775cf0dfed03bc5d0c9a6de08c927",
+      "models": {
+        "h3image_1": {
+          "name": "steppe_h3_to_ayvae_2d_100M_1step_ar13.safetensors",
+          "sha256": "c11949bf48cb0f1772cf7635a4e3385a405f3fd0374d7b14339c5eb36ddf996f",
+          "source_sha256": "1bf2c7ae7c0e3997a069603d39d563ae295a7ca96ec00e4e1efd64017b8c3814",
+          "bytes": 203977480,
+          "license": "MiniMax-H3-Image Community License Agreement",
+          "original": "ayvae_h3image_v1_rf4",
+          "kind": "single_step",
+          "run": 29,
+          "weights": "ema"
+        },
+        "h3image_4": {
+          "name": "steppe_h3_to_ayvae_2d_100M_base_ar13.safetensors",
+          "sha256": "7ab8d725a0fbcfaf14093e48188890ff15c8f2e1a98eee9d3114119c3a7e9143",
+          "source_sha256": "6b13574ee78b3dc27e73a6389259636f101771999035f8a2f04e94a10159bc45",
+          "bytes": 203977472,
+          "license": "MiniMax-H3-Image Community License Agreement",
+          "original": "ayvae_h3image_v1",
+          "kind": "flow",
+          "run": 78,
+          "weights": "ema"
+        },
+        "flux2_1": {
+          "name": "steppe_flux_2_to_ayvae_2d_100M_1step_ar13.safetensors",
+          "sha256": "29973986958668698d3bbbfc85464282966eda66412866e95ab2a0740638872a",
+          "source_sha256": "5a42cc75428ca724b597b8947464832deb2d4915ebff5b7f370e3ab4ae91d522",
+          "bytes": 204502360,
+          "license": "Apache-2.0",
+          "original": "ayvae_flux_v1_production_rf4",
+          "kind": "single_step",
+          "run": 25,
+          "weights": "ema"
+        },
+        "flux2_4": {
+          "name": "steppe_flux_2_to_ayvae_2d_100M_base_ar13.safetensors",
+          "sha256": "f47999e197822f810b3f4cc857e4a753c39bab6672f07b4adcada89b0b8d9f66",
+          "source_sha256": "6e55b953dfa09cf7005cc5585ad7b1af9e18b8259ddb5e334ecbf1c484890ab4",
+          "bytes": 204502352,
+          "license": "Apache-2.0",
+          "original": "ayvae_flux_v1_production",
+          "kind": "flow",
+          "run": 79,
+          "weights": "ema"
+        },
+        "wan21_1": {
+          "name": "steppe_wan_2_1_to_ayvae_2d_100M_1step_ar13.safetensors",
+          "sha256": "cbba64f26b066ff38aa639411fdcbc40fc5a975f7243cf2c9a727b423fd72921",
+          "source_sha256": "8e3e213eccbd5397e088b689eff1e6090e900c5ec0206e2e02bf9201d96b6524",
+          "bytes": 204392168,
+          "license": "Apache-2.0",
+          "original": "ayvae_wan21_v1_rf4",
+          "kind": "single_step",
+          "run": 109,
+          "weights": "ema"
+        },
+        "wan21_4": {
+          "name": "steppe_wan_2_1_to_ayvae_2d_100M_base_ar13.safetensors",
+          "sha256": "f0fa0e00c26ec07ed87f69d489efa1b8a19956ab796d847386c1acf4c888fad6",
+          "source_sha256": "5534d5bd2cd6be9a5fb10a7cfdf7e027ebf20e7ceadd885ead1ce62b324e2f37",
+          "bytes": 204392160,
+          "license": "Apache-2.0",
+          "original": "ayvae_wan21_v1",
+          "kind": "flow",
+          "run": 39,
+          "weights": "ema"
+        },
+        "dinac3_1": {
+          "name": "steppe_dinac3_96_to_ayvae_2d_100M_1step_ar13.safetensors",
+          "sha256": "95ce34c470af5f97f47396f9cdc0729273e81589d1c88a72a987c90a3d2efeac",
+          "source_sha256": "5286a1163f8df45398069f7ee834873c8e7676df07ad3da3a9404bc127faa938",
+          "bytes": 204723960,
+          "license": "DINOv3 License",
+          "original": "ayvae_dinac3_v1_rf4",
+          "kind": "single_step",
+          "run": 40,
+          "weights": "ema"
+        },
+        "dinac3_4": {
+          "name": "steppe_dinac3_96_to_ayvae_2d_100M_base_ar13.safetensors",
+          "sha256": "d78e405ec1fe4c9c5184163a0cec215a6e44210b072e35ae260618fb7bf746f9",
+          "source_sha256": "af4da1eae8857f69defc1b2539d11627e9932ca7c29cdffb165971be3d2b194e",
+          "bytes": 204723952,
+          "license": "DINOv3 License",
+          "original": "ayvae_dinac3_v1",
+          "kind": "flow",
+          "run": 48,
+          "weights": "ema"
+        },
+        "flux1_1": {
+          "name": "steppe_flux_1_to_ayvae_2d_100M_1step_ar13.safetensors",
+          "sha256": "a93a2190ef5cb901885fa1261f3da19dd5dde1f05c100d4362dec58bf6cf228a",
+          "source_sha256": "05186cad5bf861535cf5c53182ded4d6cfb897a89c09556e22f9743c7fa7cdb5",
+          "bytes": 204392160,
+          "license": "Apache-2.0",
+          "original": "ayvae_flux1_v1_rf4",
+          "kind": "single_step",
+          "run": 41,
+          "weights": "ema"
+        },
+        "flux1_4": {
+          "name": "steppe_flux_1_to_ayvae_2d_100M_base_ar13.safetensors",
+          "sha256": "1d4aeeace0e7ac40b1ecbb30e84106a04391269d122956851f2cc6c2ec5e1a0e",
+          "source_sha256": "dc99b16f874e1264903df1dbe6b1b8ea97b5867b5ba37c31e152ecc02fda84db",
+          "bytes": 204392152,
+          "license": "Apache-2.0",
+          "original": "ayvae_flux1_v1",
+          "kind": "flow",
+          "run": 49,
+          "weights": "ema"
+        },
+        "kvae30_1": {
+          "name": "steppe_kvae_3_0_to_ayvae_2d_100M_1step_ar13.safetensors",
+          "sha256": "13f6ce04509d59940e93b923eac4408c6317b7641434e0af400de54680333455",
+          "source_sha256": "c80a0c1d0ecfa732078196a56e41a948136f63a32ab855004cc557febed0765d",
+          "bytes": 205055752,
+          "license": "MIT",
+          "original": "ayvae_kvae30_v1_rf4",
+          "kind": "single_step",
+          "run": 42,
+          "weights": "ema"
+        },
+        "kvae30_4": {
+          "name": "steppe_kvae_3_0_to_ayvae_2d_100M_base_ar13.safetensors",
+          "sha256": "79fbc1258c8bdf324297c4f7bac56403f1744a96ec6e5e3839de1330170dcaab",
+          "source_sha256": "deef291c5442f8586d93f283e391e00d84c0e96bb7f238f2e86bf4cfb05a44a0",
+          "bytes": 205055744,
+          "license": "MIT",
+          "original": "ayvae_kvae30_v1",
+          "kind": "flow",
+          "run": 50,
+          "weights": "ema"
+        },
+        "sd35_1": {
+          "name": "steppe_sd_3_5_to_ayvae_2d_100M_1step_ar13.safetensors",
+          "sha256": "42b95a302d217fad1b302b12803b7798bb7a449a6231ba34c6faff48a8c0213b",
+          "source_sha256": "81f82b242286ec76cb9e40adde4c2506753c3f4513f1897fc57b3d630d24ca1d",
+          "bytes": 204392184,
+          "license": "Stability AI Community License",
+          "original": "ayvae_sd35_v1_rf4",
+          "kind": "single_step",
+          "run": 43,
+          "weights": "ema"
+        },
+        "sd35_4": {
+          "name": "steppe_sd_3_5_to_ayvae_2d_100M_base_ar13.safetensors",
+          "sha256": "2bc224df79d399b5a65cde494d2d36f7addc01d3f974afe5d29e3653f56abc81",
+          "source_sha256": "8432482746d7761ac19426b0e84560170a419ce3a0fbfe5d40430053eca7731d",
+          "bytes": 204392176,
+          "license": "Stability AI Community License",
+          "original": "ayvae_sd35_v1",
+          "kind": "flow",
+          "run": 51,
+          "weights": "ema"
+        },
+        "sd15_1": {
+          "name": "steppe_sd_1_5_to_ayvae_2d_100M_1step_ar13.safetensors",
+          "sha256": "25d74299de06a4ae4e8b3b55f5caa539fec3e8ae1f44d354439ea148858ffc7a",
+          "source_sha256": "bacf936e873189d9fc5bbb596fd15b0b638a86996f56269862f0041b5950e82b",
+          "bytes": 203894488,
+          "license": "CreativeML Open RAIL-M",
+          "original": "ayvae_sd15_v1_rf4",
+          "kind": "single_step",
+          "run": 44,
+          "weights": "ema"
+        },
+        "sd15_4": {
+          "name": "steppe_sd_1_5_to_ayvae_2d_100M_base_ar13.safetensors",
+          "sha256": "926d745667a4d4c9dc0b27eef84a359bf15b6236da9568bcdc30ee693dedf4be",
+          "source_sha256": "ce80697d6483feccab79232723281a7e266a2586db649c6ffed555aa834e3011",
+          "bytes": 203894480,
+          "license": "CreativeML Open RAIL-M",
+          "original": "ayvae_sd15_v1",
+          "kind": "flow",
+          "run": 52,
+          "weights": "ema"
+        },
+        "sdxl_1": {
+          "name": "steppe_sdxl_to_ayvae_2d_100M_1step_ar13.safetensors",
+          "sha256": "c95a5e20119fcb2b76799f25ff28471c91c9577417431cc4e19cf7ab1974daa3",
+          "source_sha256": "e2f18819754e169599c6373a9fd0fafd264bd5fc25553d02aece7d99f4d77f63",
+          "bytes": 203894456,
+          "license": "MIT",
+          "original": "ayvae_sdxl_v1_rf4",
+          "kind": "single_step",
+          "run": 45,
+          "weights": "ema"
+        },
+        "sdxl_4": {
+          "name": "steppe_sdxl_to_ayvae_2d_100M_base_ar13.safetensors",
+          "sha256": "c183ec8e6f73f5894b44ae5b34fd0df2c014c1e8ac9a38b6348d1012d2264a92",
+          "source_sha256": "16823c57a1cf40e30842e3d16cb10727842106cfbd1dbc3d6dde235380d8565e",
+          "bytes": 203894456,
+          "license": "MIT",
+          "original": "ayvae_sdxl_v1",
+          "kind": "flow",
+          "run": 53,
+          "weights": "ema"
+        },
+        "ming_1": {
+          "name": "steppe_ming_0_2_to_ayvae_2d_100M_1step_ar13.safetensors",
+          "sha256": "ec15964467a672afe90a87fa614f7a2704bbb265bde1a21bf1c18c78787f82dc",
+          "source_sha256": "39756295ca325ca4f5409e34a415483ae2ef22c0451572173004192b718393a7",
+          "bytes": 204890648,
+          "license": "MIT",
+          "original": "ayvae_ming_v1_rf4",
+          "kind": "single_step",
+          "run": 111,
+          "weights": "ema"
+        },
+        "ming_4": {
+          "name": "steppe_ming_0_2_to_ayvae_2d_100M_base_ar13.safetensors",
+          "sha256": "6af2ea50f5094ef056eb06d231e82a243e1f67e39a70341d8dc24479c0a98586",
+          "source_sha256": "3b68d5370293cda48674a8fed2a06937302236720b0854dd67c123d7e9ce0d2b",
+          "bytes": 204890640,
+          "license": "MIT",
+          "original": "ayvae_ming_v1",
+          "kind": "flow",
+          "run": 54,
+          "weights": "ema"
+        },
+        "qwen_1": {
+          "name": "steppe_qwen_image_2_1_to_ayvae_2d_100M_1step_ar13.safetensors",
+          "sha256": "1129667ae5072229638c3f80b712b25e41adb9bceba78e7d6fdd5782db2c9e81",
+          "source_sha256": "6143bb31eae68021a9861090709c4738984163fa41aaf22cf9e3120d0e35f11a",
+          "bytes": 204890696,
+          "license": "Qwen RESEARCH LICENSE AGREEMENT",
+          "original": "ayvae_qwen_v1_rf4",
+          "kind": "single_step",
+          "run": 47,
+          "weights": "ema"
+        },
+        "qwen_4": {
+          "name": "steppe_qwen_image_2_1_to_ayvae_2d_100M_base_ar13.safetensors",
+          "sha256": "aded8ecd86c5d1cf18ea69b7025906c2f51a5370a401f7d44a9dc0462864c1ca",
+          "source_sha256": "0aff86e91abd617890137728f9428e02892df4ade18ee76b131eea456a10fbba",
+          "bytes": 204890688,
+          "license": "Qwen RESEARCH LICENSE AGREEMENT",
+          "original": "ayvae_qwen_v1",
+          "kind": "flow",
+          "run": 55,
+          "weights": "ema"
+        }
+      }
+    }
+  }
+}

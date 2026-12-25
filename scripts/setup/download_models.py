@@ -26,6 +26,7 @@ def download(weight: WeightSource) -> None:
         return
     snapshot_download(
         weight.repo_id,
+        revision=weight.revision,
         allow_patterns=list(weight.include) or None,
         local_dir=weight.local_directory,
         token=os.environ.get("HF_TOKEN"),

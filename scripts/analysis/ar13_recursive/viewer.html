@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steppe • Recursive / AR13</title>
+<style>
+:root {color-scheme:light;--bg:#f4f5f1;--ink:#14221f;--muted:#596c64;--rule:#d8ded6;--pine:#00684e;--bad:#ac4725;--violet:#73549c}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main {width:min(1460px,96%);margin:auto;padding:24px 1% 54px}
+header,.flex {display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header {border-bottom:1px solid var(--rule);padding-bottom:15px}
+.eyebrow {font:600 12px ui-monospace,monospace;color:var(--pine);letter-spacing:1.6px;text-transform:uppercase}
+h1 {font-size:clamp(32px,4.5vw,64px);font-weight:530;letter-spacing:-.055em;line-height:1.05;margin:29px 0 12px}
+h2 {font-size:21px;letter-spacing:-.04em;margin:0}
+p {margin:7px 0;color:var(--muted);max-width:960px}
+#summary {font-size:17px;max-width:1080px}
+small,#date {color:var(--muted)}
+button,select {color:var(--ink);background:white;border:1px solid var(--rule);border-radius:6px;min-height:35px;font:inherit;padding:6px 12px;cursor:pointer}
+button:hover,select:hover {border-color:var(--pine)}
+button.on {background:var(--ink);color:white;border-color:var(--ink)}
+label {display:inline-flex;gap:7px;align-items:center;color:var(--muted)}
+.toolbar {display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:18px 0}
+.metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:24px 0 12px}
+.metrics div {border-top:2px solid var(--pine);padding-top:10px}
+.metrics b {display:block;font-size:clamp(22px,3.4vw,36px);font-weight:500;letter-spacing:-.04em}
+.panel {background:#fff;border:1px solid var(--rule);border-radius:12px;padding:21px;margin:14px 0;min-width:0}
+.scroll {overflow-x:auto;margin-top:15px;max-height:620px}
+table {width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap;text-align:right;font-size:13px}
+th,td {padding:9px 11px;border-bottom:1px solid #e5eae4}
+th {text-align:right;position:sticky;top:0;font-size:12px;background:#eff3ee;color:#40534c;font-weight:600;z-index:1}
+td:first-child,th:first-child,td.left,th.left {text-align:left}
+tr:hover td {background:#f5f8f4}
+.up {color:var(--pine);font-weight:600}
+.down {color:var(--bad)}
+.tag {display:inline-block;padding:3px 8px;background:#eef2ec;border-radius:5px;font-size:12px}
+.training,.evaluating {color:#73549c;background:#f2eff8}
+.complete {color:var(--pine);background:#e2f5ed}
+#paired h3 {font-size:16px;margin:0}
+#paired {margin:8px 0 24px;border-bottom:1px solid var(--rule);padding-bottom:18px}
+#paired .scroll {max-height:325px}
+#paired tr[data-key] {cursor:pointer}
+#paired tr.highlight td {background:#e7f5ed}
+#paired button {min-height:26px;font-size:12px;padding:4px 8px}
+#stressTest {max-width:min(355px,78vw)}
+details {margin-top:15px}
+summary {cursor:pointer;color:var(--pine);font-weight:600}
+#stressRows button {min-height:25px;padding:4px 8px;font-size:12px}
+#scoresTitle {font-size:16px;margin-bottom:6px}
+#pairNote {margin:8px 0 14px}
+#pin {max-width:100%;white-space:normal}
+@media (max-width:620px){#series {max-width:245px}#sets button {padding:5px 8px;font-size:12px}#series {font-size:12px}}
+.grid {display:grid;grid-template-columns:1.7fr 1fr;gap:15px}
+.grid .panel {margin:0}
+#plot {max-height:460px;overflow:auto}
+.bar {display:grid;grid-template-columns:minmax(110px,1fr) minmax(100px,2fr) minmax(72px,.5fr);gap:14px;align-items:center;margin:9px 0}
+.bar span:last-child {text-align:right}
+.track {background:#eff2ed;height:13px;position:relative}
+.fill {background:var(--pine);height:100%}
+.line {display:block;width:2px;top:-3px;bottom:-3px;position:absolute;background:var(--violet)}
+ul {padding-left:18px;margin-bottom:0} li {margin-top:9px}
+a {color:var(--pine)}
+#timeline svg {display:block;max-width:100%}
+@media (max-width:840px){.grid {grid-template-columns:1fr}.metrics {grid-template-columns:repeat(2,1fr)}.panel {padding:14px}main {width:97%;padding-top:15px}.toolbar {gap:6px}td,th {padding:8px}.bar {gap:8px}.grid {gap:10px} #date {font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="eyebrow">Steppe 2.0 &nbsp; / &nbsp; Autoresearch 13</span><a href="#deployment">Public results ↓</a><a href="#robustness">Restoration ↓</a><a id="cityZoom" hidden href="zoom.html">16× zoom ↗</a><a id="compare" hidden href="compare.html">Benchmark images ↗</a><a id="gallery" hidden style="color:var(--pine)" href="generated.html">Generated images ↗</a><span id="date"></span></header>
+<h1>Recursive upscaling</h1>
+<p id="summary"></p>
+<div class="metrics" id="stats"></div>
+<section id="release" class="panel" hidden>
+<div class="flex"><h2>Steppe-AyVAE-Recursive</h2><a href="#exchange" id="stageLink">Where the gain comes from ↓</a></div>
+<p>Only the one-step upscaler changes. The released 2.0 student and the selected model use the same translator, random draws and frozen AyVAE High decoder. The 1× image stays unchanged.</p>
+<div class="toolbar">
+<label>Benchmark <select id="releaseSet"><option value="0">Axis 1k</option><option value="1">Axis 192</option></select></label>
+<label>Input <select id="releaseSource"><option value="">All 11 translators</option></select></label>
+<label id="releaseCallsLabel">Calls <select id="releaseCalls"><option value="">One and four</option><option value="1">One</option><option value="4">Four</option></select></label>
+</div>
+<div class="scroll"><table><thead><tr><th>Student</th><th>Weights</th><th>Scale</th><th>Stock</th><th>Recursive</th><th>Patch FID ↓</th><th>Lower</th><th>Δ dB ↑</th><th>Δ LPIPS ↓</th><th>Δ grid ↓</th><th>ms</th></tr></thead><tbody id="releaseRows"></tbody></table></div>
+<p id="releaseNote"></p>
+<p id="calibrated" hidden></p>
+<details id="releaseChecks" hidden>
+<summary>Checkpoints, manual detail and tiled decoding</summary>
+<p>The inference files are in <code>outputs/exports/Steppe-AyVAE-Recursive/</code>. Each upscaler uses the released translator. The first 12 characters of each SHA-256 identify the exact export.</p>
+<div class="scroll"><table><thead><tr><th>Checkpoint</th><th>Run</th><th>SHA-256</th><th>Default matches</th><th>Detail 2×</th><th>Detail 4×</th><th>Monotone</th><th>Tile pairs</th><th>Max RGB MAE</th></tr></thead><tbody id="checkRows"></tbody></table></div>
+<p>Default matches compare all saved quality measures against the pre-calibration EMA for FLUX.2 2× and H3 4× on Axis 192. Detail shows the fraction of the stock slider range retained on 32 images across H3, FLUX.2 and direct Ay. Monotone is the lowest fraction of images with strictly increasing detail in any group. Each non-square full and tiled pair uses the same 4× latent. Max RGB MAE is the largest mean pixel difference among those pairs, in 8-bit levels.</p>
+</details>
+<details id="repeatSeeds" hidden>
+<summary>How much do different random draws change the gains?</summary>
+<p>Axis 1k, released one-call translator. Each cell shows patch FID with the released and Recursive upscalers, then the change. Within each column both chains use identical noise. Across columns we change the translation and enlargement seeds together.</p>
+<div class="scroll"><table><thead><tr><th>Input</th><th>Size</th><th>Scale</th><th>Seed 917</th><th>Seed 1279</th><th>Seed 3017</th><th>Mean change</th><th>Spread</th></tr></thead><tbody id="repeatRows"></tbody></table></div>
+<p>Mean change uses the geometric mean of three ratios. Spread is the largest minus smallest change in percentage points. This check only measures sensitivity to inference randomness on these images.</p>
+</details>
+</section>
+<section id="courses" class="panel" hidden>
+<div class="flex"><h2>Quality over longer training</h2><span id="snapCount"></span></div>
+<p>Axis 192 with released one-call translators and the same 1024² target. Each curve follows the average weights saved during one run. Points below zero improve on the released upscaler of the same size. Each interval joins measured checkpoints.</p>
+<div class="toolbar">
+<label id="courseStartLabel">Start <select id="courseStart"></select></label>
+<label>Size <select id="courseSize"><option value="100">100M</option><option value="500">500M</option><option value="20">20M</option></select></label>
+<label>Inputs <select id="courseSource"><option value="">Three translated sources</option><option value="h3image">MiniMax H3</option><option value="flux2">FLUX.2</option><option value="wan21">Wan 2.1</option><option value="ay">Direct Ay</option></select></label>
+<label>Scale <select id="courseScale"><option value="both">2× and 4×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+</div>
+<div id="coursePlot"></div>
+<div id="courseLegend" class="flex"></div>
+<div class="scroll"><table>
+<thead><tr><th>Run</th><th class="left">Training</th><th>Updates</th><th>EMA</th><th>Δ 2×</th><th>Δ 4×</th><th>Combined</th><th>Δ PSNR</th><th>Δ LPIPS</th><th>Bias</th><th>Grid</th></tr></thead>
+<tbody id="courseRows"></tbody></table></div>
+<p>Patch FID changes are geometric means. Fidelity, color bias and grid error average over both scales. A saved checkpoint may still be waiting for evaluation.</p>
+</section>
+<section id="depth" class="panel">
+<div class="flex"><h2>Recursive upscaler with a fixed translator</h2><a href="#paired">All pairs ↓</a></div>
+<p>Each row uses the released one-call translator, or direct Ay. Every column ends at 1024². The 8× and 16× tests start at 128² and 64², where much of the original detail is missing. Compare down each column. The center zoom starts at 1024² and tests stability separately.</p>
+<div class="toolbar">
+<label>Data <select id="depthSplit"></select></label>
+<label>Source <select id="depthSource"></select></label>
+<label>Size <select id="depthSize"><option value="100">100M</option><option value="500">500M</option><option value="20">20M</option></select></label>
+<label>Metric <select id="depthMetric"><option value="patch_fid">Patch FID ↓</option><option value="psnr">PSNR ↑</option><option value="alex_lpips">LPIPS ↓</option><option value="color_bias">Color bias ↓</option><option value="phase_rms_levels">Grid RMS ↓</option></select></label>
+<label><input type="checkbox" id="depthDelta" checked> Change from stock</label>
+<label><input type="checkbox" id="depthAll"> Include short chains</label>
+</div>
+<div class="scroll"><table><thead><tr><th>Upscaler</th><th class="left">Experiment</th><th>2×</th><th>4×</th><th>8×</th><th>16×</th></tr></thead><tbody id="depthRows"></tbody></table></div>
+<p id="depthNotice"></p>
+</section>
+<section id="detailTest" class="panel" hidden>
+<h2>Recovered detail on 2048² photos</h2>
+<p>These 256 held-out 4klsdb photos retain the same crop at twice the reference resolution. Both models use the released one-call translator. Stock and Recursive each see the same native observations and noise. Scores here use 16,384 patches at 256².</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Size</th><th>Scale</th><th>Stock</th><th>Recursive</th><th>Δ FID ± SE</th><th>Δ dB</th><th>Δ LPIPS</th><th>Agreement ↑</th><th>Detail ratio</th><th>Detail error ↓</th></tr></thead><tbody id="detailRows"></tbody></table></div>
+<p>Subtract each 2×2 RGB block’s average from its pixels to isolate the finest detail. Agreement measures how well that residual aligns with the true one. The ratio measures its strength relative to the original. A ratio of 1 can still hide errors. The last three columns show stock → Recursive.</p>
+</section>
+<section class="panel" id="textureTest" hidden>
+<div class="flex"><h2>How much real texture survives?</h2>
+<div class="toolbar">
+<label>Evidence <select id="textureSet"></select></label>
+<label>Detail scale <select id="textureScale"><option value="1">1 pixel</option><option value="2">2 pixels</option><option value="4">4 pixels</option></select></label>
+</div></div>
+<p id="textureNote"></p>
+<div class="scroll"><table>
+<thead><tr><th>Source</th><th>Size</th><th>Input</th><th>Model</th><th>Busy contrast</th><th>Agreement ↑</th><th>Quiet RMS</th><th>Quiet truth</th><th>Local error ↓</th></tr></thead>
+<tbody id="textureRows"></tbody></table></div>
+<p>Stock → Recursive. Rank 32² tiles by fine contrast in the original image. The top quarter is busy and the bottom quarter is quiet. 100% busy contrast matches the original amount. Agreement measures whether the predicted variations actually align with the original in those busy tiles. Quiet RMS and mean absolute local contrast error are in byte levels.</p>
+</section>
+<section id="repeat" class="panel" hidden>
+<div class="flex"><h2>Repeated center zoom</h2><a id="openZoom" href="zoom.html">Inspect the crops ↗</a></div>
+<p>Each 1024² input becomes a virtual 16,384² frame in four passes. These measurements compare its center to the original after area averaging. Photos start from the encoder mean. Generated scenes start directly from H3 or FLUX.2 Klein latents and use their native decode as the reference.</p>
+<div class="toolbar">
+<label>Source <select id="zoomSource"><option value="flux2">FLUX.2</option><option value="h3image">MiniMax H3</option></select></label>
+<label>Input <select id="zoomSet"><option value="axis">32 Axis photos</option><option value="generated">16 generated images</option></select></label>
+<label>Zoom <select id="zoomFactor"><option value="16">16×</option><option value="8">8×</option><option value="4">4×</option><option value="2">2×</option></select></label>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Model</th><th>Input RMS ↓</th><th>90th percentile</th><th>From 1×</th><th>Last step</th><th>Color bias</th><th>Detail</th><th>Grid</th><th>Clipped</th><th>Closer than stock</th></tr></thead>
+<tbody id="zoomRows"></tbody></table></div>
+<p>Values are medians in RGB byte levels unless specified. “From 1×” removes the initial translation from the reference. “Last step” compares with the previous image. Detail and grid scores measure high-frequency variation and periodicity. Input agreement alone cannot establish how plausible new detail looks.</p>
+</section>
+<section id="recoveryTest" class="panel" hidden>
+<div class="flex"><h2>Does the next pass repair real errors?</h2>
+<div class="toolbar">
+<label>Test <select id="recoverySet"></select></label>
+<label>Images <select id="recoveryCohort"><option value="all">All</option><option value="high">Largest 10% of input changes</option></select></label>
+</div></div>
+<p>Start from a direct Ay encoding at 512². Replace it with a frozen translation or a first enlargement from 256². Give both models this same replacement and the same final noise. Each cell compares the released upscaler → Recursive.</p>
+<div class="scroll"><table><thead><tr><th>Input</th><th>Size</th><th>Replacement</th><th>n</th><th>Initial gap</th><th>Gap after 2×</th><th>Error before</th><th>Error after ↓</th><th>Closer</th><th>Fine error ↓</th><th>Final dB ↑</th></tr></thead><tbody id="recoveryRows"></tbody></table></div>
+<p>Gap measures the change from using the direct Ay input. Error measures the difference from the original photo. Both use RMS on the 512² grid. Closer counts images with lower error after the final pass. Fine error compares detail inside 2×2 blocks with the 1024² original. All RMS values use RGB levels from 0 to 255. A smaller gap can also result from smoothing.</p>
+</section>
+<section id="propagationTest" class="panel" hidden>
+<h2>How much of a changed input survives four passes?</h2>
+<p>Each pair of 16× zooms uses the same scene and changes one seed. Later passes see the same noise. Each column compares stock → Recursive, both 100M. The translation and shared first pass tests give both upscalers exactly the same initial variation. The own first pass test lets each upscaler generate that variation.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Scenes</th><th>Changed seed</th><th>Initial RMS</th><th>4× RMS</th><th>8× RMS</th><th>16× RMS</th><th>Final / initial</th><th>Coarse RMS</th><th>Less sensitive</th></tr></thead><tbody id="propagationRows"></tbody></table></div>
+<p>Compare the same central 64² region in original pixel coordinates throughout the zoom. The entries are scene medians in byte levels. The ratio is the median of the per-scene ratios. Coarse RMS uses 8×8 input blocks. Reduced sensitivity can also reflect smoother output, so check detail and fidelity alongside it.</p>
+</section>
+<div class="panel">
+<div class="flex"><h2>Matched comparisons</h2><div id="sets"></div></div>
+<div class="toolbar">
+<label>Source <select id="source"></select></label>
+<label>Scale <select id="factor"><option value="">All</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select></label>
+<label>Upscaler <select id="size"><option value="">All</option><option value="500">500M</option><option value="100">100M</option><option value="20">20M</option></select></label>
+<label>Translator <select id="calls"><option value="">All</option><option value="1">1 call</option><option value="4">4 calls</option></select></label>
+<label>Input <select id="variant"></select></label>
+<label><input type="checkbox" id="only"> Tuned only</label>
+</div>
+<section id="paired">
+<div class="flex"><h3>One pair at both scales</h3><label>Show <select id="rankMode"><option value="leaders">Best observed per route</option><option value="released">Released translator only</option><option value="all">All evaluated pairs</option><option id="pickMode" value="picked">Selected checkpoints</option></select></label></div>
+<p id="pairNote">The score gives 2× and 4× equal weight using the geometric mean of their patch FID ratios to stock. Fidelity changes are averaged across the same scales. Clean inputs, seed 917. Select a pair to see its measurements.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Translator</th><th>Upscaler</th><th>Score Δ</th><th>1×</th><th>1× Δ</th><th>2×</th><th>2× Δ</th><th>4×</th><th>4× Δ</th><th>Δ dB</th><th>Δ LPIPS</th></tr></thead><tbody id="pairRows"></tbody></table></div>
+</section>
+<div class="flex"><h3 id="scoresTitle">Measurements by scale</h3><button id="pin" hidden></button></div>
+<p id="detail"></p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Scale</th><th>Translator</th><th>Upscaler</th><th>Patch FID ↓</th><th>Stock</th><th>Change</th><th title="Approximate image-level standard error of the change in absolute patch FID">Local SE</th><th>FID ↓</th><th>PSNR ↑</th><th>LPIPS ↓</th><th title="Fraction of images improved over stock on LPIPS">Improved</th><th>ms ↓</th><th>Seed</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<div class="grid">
+<section class="panel">
+<h2>Best observed patch FID</h2>
+<p>Each bar uses its own stock reference, marked in violet. Shorter is better. Values are measured independently for each route.</p>
+<div id="plot"></div>
+</section>
+<section class="panel"><h2>Open questions</h2><ul id="questions"></ul></section>
+</div>
+<section class="panel">
+<div class="flex"><h2>Progress by experiment</h2><label>Route <select id="series"></select></label></div>
+<p>Patch FID at a fixed scale and model size. Dots show individual runs, with the stock score marked in violet.</p>
+<div id="timeline"></div>
+</section>
+<section class="panel" id="deployment">
+<div class="flex"><h2>Public loader replay</h2><span>1,000 images • 1024² outputs</span></div>
+<p>ComfyUI-Steppe 2.0.0 uses CPU noise and restores opacity for RGB inputs. Compare models within this table using the same source and scale. Steppe 1.x uses the native route, including the H3 translator to FLUX.2. Steppe 2.0 and AR13 use Ay High unless another effort is listed.</p>
+<div class="toolbar">
+<label>Data <select id="publicSet"><option value="">Both</option><option value="axis">Axis</option><option value="taiga">4klsdb</option></select></label>
+<label>Source <select id="publicSource"></select></label>
+<label>Scale <select id="publicFactor"><option value="">All</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select></label>
+<label>Size <select id="publicSize"><option value="">All</option><option value="500">500M</option><option value="100">100M</option><option value="20">20M</option></select></label>
+<label>Export <select id="publicLabel"></select></label>
+</div>
+<p>Negative patch FID changes favor the measured model. The 1.x comparison uses 200M for large models and 20M for small ones. The 2.0 comparison uses the same size and translator call count. Where available, ± shows the paired standard error across images at fixed seeds.</p>
+<div class="scroll"><table><thead><tr><th>Data</th><th>Source</th><th>Scale</th><th>Path</th><th>Model</th><th>Calls</th><th>Patch FID ↓</th><th>Δ vs 1.x</th><th>Δ vs 2.0</th><th>PSNR ↑</th><th>LPIPS ↓</th><th>ms</th></tr></thead><tbody id="publicRows"></tbody></table></div>
+</section>
+<section class="panel" hidden id="exchange">
+<h2>Where the recursive improvement comes from</h2>
+<p>Change the earlier steps, the last step or both. Every row keeps the translator and random draws fixed across the four public loader replays. Only upscaler weights differ. At 4× the earlier step is the first enlargement. At 16× it covers the first three.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Data</th><th>Size</th><th>Scale</th><th>Stock</th><th>Last changed</th><th>Earlier changed</th><th>All changed</th><th>Δ last</th><th>Δ earlier</th><th>Interaction</th></tr></thead><tbody id="exchangeRows"></tbody></table></div>
+<p>Patch FID, lower is better. Deltas compare each single change with stock. The interaction measures the combined change left over after adding those deltas. The uncertainties cover the paired images at these weights and sampling seeds.</p>
+</section>
+<section class="panel" hidden id="trueGenerations">
+<div class="flex"><h2>Generated inputs at full resolution</h2><a id="pairGallery" href="generated.html">Open examples ↗</a></div>
+<p>Use released one-call translation and the same noise in both chains. Up to 4096 pixels per side, 40 original latents per generator qualify for 2× and 16 qualify for 4×. Each cell shows the median for Steppe 2.0 → Recursive. Drift measures error in local average RGB levels against the native decode. Chroma reports the 99th percentile within each image. A quieter area may also have lost texture.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Size</th><th>Scale</th><th>Drift</th><th>90th percentile</th><th>Lower drift</th><th>Chroma</th><th>Flat activity</th><th>Clipped</th><th>Largest drift increase</th></tr></thead><tbody id="trueRows"></tbody></table></div>
+</section>
+<section class="panel" id="robustness">
+<div class="flex"><h2>Restoration on matched inputs</h2><span id="stressCaption"></span></div>
+<p>Each row uses one translator and upscaler across the same scenes. Choose a row as the reference to isolate a training change. Green favors the new model. A dash means that case has no measurement.</p>
+<div class="toolbar">
+<label>Test <select id="stressTest"></select></label>
+<label>Reference <select id="stressBase"></select></label>
+<label>Metric <select id="stressValue"><option value="patch_fid">Patch FID ↓</option><option value="psnr">PSNR ↑</option><option value="alex_lpips">LPIPS ↓</option></select></label>
+<label><input type="checkbox" id="stressChange" checked> Show change</label>
+</div>
+<div class="scroll"><table><thead><tr><th>T / U</th><th class="left">Experiment</th><th>Clean</th><th>Mild noise</th><th>Severe noise</th><th>JPEG 72</th><th>Prior upscale</th></tr></thead><tbody id="stressRows"></tbody></table></div>
+<p>Noise enters the native latent before decoding and re-encoding. Mild adds independent and smooth components with scales .025 and .0125. Severe adds independent noise at .16. The last column starts with a previous 100M enlargement and an RGB round trip. It includes one additional pass.</p>
+</section>
+<section class="panel" id="projection">
+<div class="flex"><h2>Generated input stability</h2><span>16 scenes per source • 1024² inputs</span></div>
+<p>Each scene goes through the same pipeline twice, once from the generator latent and once after a native decode and re-encode. Random draws stay fixed. The table shows median RMS differences in 8-bit levels. Excess subtracts the native image change after averaging the output back to 1024². Coarse uses 32² blocks. Differences measure sensitivity. A sharp output and a blurred one can respond differently.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Scale</th><th>Path</th><th>Calls</th><th>Native</th><th>Output</th><th>At 1024²</th><th>Excess</th><th>Coarse excess</th><th>Detail RMS</th></tr></thead><tbody id="projectionRows"></tbody></table></div>
+</section>
+<section class="panel" id="resampling">
+<div class="flex"><h2>Which seed changes a generated image?</h2><span>16 scenes per source • 1024² inputs</span></div>
+<p>Change one seed and keep all other draws fixed. Each pair shows the median RMS change after resizing the final output to 1024², followed by the change in 16×16 block averages. Smaller values mean more repeatable results. Compare texture in the gallery before drawing quality conclusions.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Scale</th><th>Path</th><th>Size</th><th>Calls</th><th>Translator</th><th>Coarse</th><th>1st pass</th><th>Coarse</th><th>2nd pass</th><th>Coarse</th></tr></thead><tbody id="drawRows"></tbody></table></div>
+</section>
+<section class="panel" id="response">
+<h2>Detail control</h2>
+<p>Each row measures output detail using the same Axis images and noise draws. The first column after sample count uses automatic detail. The next four use fixed HFF settings with guidance 1. The final setting raises guidance to 1.6. The last column shows how often estimated detail increased at every fixed HFF step.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Scale</th><th>Path</th><th>Images</th><th>Auto</th><th>.25</th><th>.55</th><th>.80</th><th>.90</th><th>.90 + guidance</th><th>Increasing</th></tr></thead><tbody id="responseRows"></tbody></table></div>
+</section>
+<section class="panel" id="opacity">
+<h2>Transparent images</h2>
+<p>256 reserved Prism layers at 512². The edge score uses pixels within two pixels of a change in opacity. Composite PSNR averages black and white backgrounds.</p>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Scale</th><th>Translator</th><th>Upscaler</th><th>Alpha MAE ↓</th><th>Edge MAE ↓</th><th>Composite dB ↑</th></tr></thead><tbody id="alphaRows"></tbody></table></div>
+</section>
+<section class="panel">
+<h2>Experiments</h2>
+<p>One row per training run. Durations exclude CUDA graph warmup and evaluation. All AyVAE weights are frozen.</p>
+<div class="scroll"><table><thead><tr><th>Run</th><th class="left">Experiment</th><th>Parent</th><th>Source</th><th>Calls</th><th>Size</th><th>Steps</th><th>Rate</th><th>Minutes</th><th>Peak GiB</th><th>Status</th></tr></thead><tbody id="trials"></tbody></table></div>
+</section>
+<section class="panel"><h2>Reading the numbers</h2>
+<p>1× translates a 1024² image. For 2×, a native mean from 512² goes through the translator and one upscaler. For 4×, the input is 256² and the same upscaler runs twice. Direct Ay bypasses translation. The frozen High decoder runs once at the end.</p>
+<p>The research sampler uses matched CUDA Gaussian draws, null HFF and guidance 1. It carries all raw intermediate latents forward. Paired scores use the same sample order, source, scale, noise seed, translator call count and upscaler size. A negative patch FID change is an improvement. A small difference requires repeated seeds.</p>
+<p>Screening uses 192 images and independent FID statistics. Final comparisons use all 1,000 images at 1024². Latency covers one inference from GPU codes to RGB. The release package has a separate deployment check.</p>
+</section>
+</main>
+<script type="application/json" id="results">__AR13_DATA__</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById('results').textContent), $=id=>document.getElementById(id);
+const name={h3image:'MiniMax H3',flux2:'FLUX.2',wan21:'Wan 2.1',ay:'Direct Ay',qwen:'Qwen',ming:'Ming',kvae30:'KVAE 3',dinac3:'dinac3',flux1:'FLUX.1',sd15:'SD 1.5',sdxl:'SDXL',sd35:'SD 3.5'};
+const num=(x,n=3)=>x==null?'—':Number(x).toFixed(n), run=x=>x==null?'stock':'#'+String(x).padStart(4,'0');
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const tuned=r=>r.translator!=null||r.upscaler!=null;
+$('trueGenerations').hidden=!data.generated_pairs?.length;
+$('pairGallery').hidden=!data.generated;
+$('trueRows').innerHTML=(data.generated_pairs||[]).map(row=>{
+ const drift=row.metrics.low_rms;
+ const value=(key,tag='')=>['stock','recursive'].map(id=>{
+   const v=row.metrics[key][id+tag];return key==='clipped'?num(v*100,2)+'%':num(v,2);
+ }).join(' → ');
+ const query=new URLSearchParams({source:row.source,factor:row.factor,candidate:row.model,scene:drift.highest_increase,crop:'center'});
+ const worst=data.generated?'<a href="generated.html?'+esc(query)+'">'+esc(drift.highest_increase)+'</a>':esc(drift.highest_increase);
+ return '<tr>'+[name[row.source],row.size+'M',row.factor+'×',value('low_rms'),value('low_rms','_p90'),drift.lower+' / '+row.count,value('chroma_99'),value('flat_activity'),value('clipped'),worst+' ('+num(drift.largest_delta,2)+')'].map(t=>'<td>'+t+'</td>').join('')+'</tr>';
+}).join('');
+const recovery=data.recovery||[];
+$('recoveryTest').hidden=!recovery.length;
+for (const [index,test] of recovery.entries()){
+ const title=test.label==='final'?'Selected':test.label.replace(/^recover/,'Run ');
+ const count=Object.values(test.cases)[0].origins.S.all.count;
+ $('recoverySet').add(new Option(title+' · '+(test.dataset.startsWith('axis')?'Axis':'4klsdb')+' '+count,index));
+}
+function recoveryRows(){
+ if(!recovery.length)return;
+ const test=recovery[+$('recoverySet').value];
+ const cells=[];
+ for(const [key,record] of Object.entries(test.cases)){
+  const [source,size]=key.split(':');
+  for(const [origin,entry] of Object.entries(record.origins)){
+   const row=entry[$('recoveryCohort').value],a=row.means.S,b=row.means.R;
+   const pair=k=>num(a[k],2)+' → '+num(b[k],2);
+   const from={translation:'Translation',S:'Stock pass 1',R:'Recursive pass 1'}[origin];
+   cells.push([name[source],size+'M',from,row.count,num(a.initial,2),pair('passed'),num(a.before,2),pair('after'),row.deltas.after.lower+' / '+row.count,pair('detail_error'),pair('psnr')]);
+  }
+ }
+ $('recoveryRows').innerHTML=cells.map(values=>'<tr>'+values.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+}
+for(const widget of ['recoverySet','recoveryCohort'])$(widget).onchange=recoveryRows;
+recoveryRows();
+$('propagationTest').hidden=!data.propagation?.length;
+$('propagationRows').innerHTML=(data.propagation||[]).map(row=>{
+ const origin={translation:'Translation',released_first:'Shared first pass',first:'Own first pass'}[row.origin];
+ const family=(row.group==='generated'?'generated':'photos');
+ const pair=value=>[row.stock,row.recursive].map(r=>num(value(r),2)).join(' → ');
+ const rms=k=>pair(r=>r.rms[k]);
+ const cells=[name[row.spec.split(':')[0]],row.count+' '+family,origin,rms(row.step),rms(4),rms(8),rms(16),pair(r=>r.gain),pair(r=>r.coarse),row.lower+' / '+row.count];
+ return '<tr>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+}).join('');
+const textureSets=[];
+function addTextureSet(label,note,rows){
+ const good=rows.filter(row=>[row.stock,row.recursive].every(x=>x?.texture_1_busy_truth>0));
+ if(!good.length)return;
+ $('textureSet').add(new Option(label,textureSets.length));
+ textureSets.push({note,rows:good});
+}
+addTextureSet('2048² · 256 photos','Each 4klsdb original contains the detail we score. Use the released one-call translator, the public sampler and the same upscaler at every pass.',(data.registered||[]).map(r=>{
+ const [source,size,factor]=r.spec.split(':');
+ return {...r,source,size,origin:factor+'×',model:'Selected'};
+}));
+for(const test of recovery.filter(t=>t.label==='final')){
+ const rows=[];
+ for(const [key,record] of Object.entries(test.cases)){
+  const [source,size]=key.split(':');
+  for(const [origin,entry] of Object.entries(record.origins)){
+   const from={translation:'Translation',S:'Stock pass 1',R:'Recursive pass 1'}[origin];
+   rows.push({source,size,origin:from,model:'Selected',stock:entry.all.means.S,recursive:entry.all.means.R});
+  }
+ }
+ const label=test.dataset.startsWith('axis')?'Axis':'4klsdb';
+ addTextureSet(label+' · '+Object.values(test.cases)[0].origins.S.all.count,'Both final passes receive identical 512² inputs and identical noise. The original 1024² image provides the reference.',rows);
+}
+for(const preview of data.texture||[]){
+ const rows=[];
+ for(const [file,row] of Object.entries(preview.cases)){
+  const match=file.match(/^([a-z0-9]+)_([24])x_t1-stock_u(20|100|500)-(\d+)_s917$/);
+  if(!match)continue;
+  const [,source,factor,size,model]=match;
+  const stock=preview.cases[file.replace('-'+model+'_s917','-stock_s917')];
+  if(stock)rows.push({source,size,origin:factor+'×',model:run(model),stock,recursive:row});
+ }
+ rows.sort((a,b)=>a.source.localeCompare(b.source)||b.size-a.size||a.origin.localeCompare(b.origin)||a.model.localeCompare(b.model));
+ addTextureSet(preview.title+' · '+preview.indices.length+' examples','Small diagnostic on saved Axis examples at 1024². These use released one-call translation, CUDA noise and a reference original for each image. This subset does not measure full-set performance.',rows);
+}
+function showTexture(){
+ $('textureTest').hidden=!textureSets.length;
+ if(!textureSets.length)return;
+ const test=textureSets[+$('textureSet').value],prefix='texture_'+$('textureScale').value+'_';
+ $('textureNote').textContent=test.note;
+ $('textureRows').innerHTML=test.rows.map(r=>{
+  const pair=fn=>[r.stock,r.recursive].map(fn).join(' → ');
+  const busy=pair(a=>num(100*a[prefix+'busy']/a[prefix+'busy_truth'],1)+'%');
+  const metric=k=>pair(a=>num(a[prefix+k]));
+  const cells=[name[r.source],r.size+'M',r.origin,r.model,busy,metric('cosine'),metric('quiet'),num(r.stock[prefix+'quiet_truth']),metric('mae')];
+  return '<tr>'+cells.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>';
+ }).join('');
+}
+$('textureSet').onchange=showTexture;
+$('textureScale').onchange=showTexture;
+showTexture();
+$('detailTest').hidden=!data.registered?.length;
+$('detailRows').innerHTML=(data.registered||[]).map(row=>{
+ const [source,size,factor]=row.spec.split(':'),d=row.delta;
+ const pair=key=>num(row.stock[key])+' → '+num(row.recursive[key]);
+ const change=num(d.patch_fid_delta)+' ± '+num(d.patch_fid_local_se);
+ const query=new URLSearchParams({model:'detail/'+row.label+'/'+row.spec.replaceAll(':','_'),index:'0000'});
+ const show=data.comparison?'<a href="compare.html?'+esc(query)+'" aria-label="View '+esc(name[source])+' '+size+'M '+factor+'× photos">'+factor+'× ↗</a>':factor+'×';
+ return '<tr>'+[name[source],size+'M',show,num(row.stock.patch_fid),num(row.recursive.patch_fid),change,num(d.psnr_delta),num(d.alex_lpips_delta,5),pair('detail_cosine'),pair('detail_ratio'),pair('detail_error')].map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+}).join('');
+$('exchange').hidden=!data.handoffs?.length;
+$('exchangeRows').innerHTML=(data.handoffs||[]).map(row=>{
+ const effect=key=>num(row.effects[key].patch_fid,3)+' ± '+num(row.effects[key].local_se,3);
+ const steps=Math.log2(row.factor)-1;
+ const measures=['SS','SR','RS','RR'].map(pair=>num(row.paths[pair[0].repeat(steps)+pair[1]].patch_fid,3));
+ return '<tr>'+[name[row.source],row.dataset.startsWith('axis')?'Axis':'4klsdb',row.size+'M',row.factor+'×',...measures,effect('last'),effect('prefix'),effect('interaction')].map(t=>'<td>'+t+'</td>').join('')+'</tr>';
+}).join('');
+const group=r=>[r.dataset,r.count,r.source,r.factor,r.size,r.calls,r.variant,r.seed].join('/');
+const names=r=>[name[r.source],r.factor+'×',r.calls?r.calls+' call'+(r.calls===1?'':'s'):'',r.size?r.size+'M':'',r.variant.substring(1),r.seed===917?'':'seed '+r.seed].filter(Boolean).join(' · ');
+const stock=new Map(data.scores.filter(r=>!tuned(r)).map(r=>[group(r),r.patch_fid]));
+const completed=data.trials.filter(x=>x.phase==='complete').length;
+const paths={control:'Steppe 2.0',native:'Steppe 1.x',translator:'AR13 translator',upscaler:'AR13 upscaler',candidate:'AR13'};
+$('deployment').hidden=!data.public.length;
+$('publicSource').add(new Option('All',''));
+$('publicLabel').add(new Option('All',''));
+for(const src of [...new Set(data.public.map(r=>r.spec.split(':')[0]))].sort()) $('publicSource').add(new Option(name[src],src));
+for(const label of [...new Set(data.public.map(r=>r.label).filter(Boolean))]) $('publicLabel').add(new Option(label,label));
+const referenceKeys=new Map();
+for(const row of data.public) {
+ const [s,z,f,path,c='1',v='',e='high']=row.spec.split(':');
+ if(['control','native'].includes(path))referenceKeys.set([row.dataset,s,z,f,path,c,v,e].join('/'),row);
+}
+function publicTable(){
+ const filters=[['publicSource',0],['publicFactor',2]];
+ const facts=data.public.filter(r=>{
+  const parts=r.spec.split(':'), kind=parts[3], size=parts[1];
+  const desired=$('publicSize').value;
+  if(desired&&size!==(kind==='native'&&desired!=='20'?'200':desired))return false;
+  if($('publicSet').value&&!r.dataset.startsWith($('publicSet').value))return false;
+  if(filters.some(([id,i])=>$(id).value&&$(id).value!==parts[i]))return false;
+  return !$('publicLabel').value||['control','native'].includes(kind)||r.label===$('publicLabel').value;
+ }).map(r=>{
+  const [source,size,scale,kind,calls='1',variant='',effort='high']=r.spec.split(':');
+  const dataName=r.dataset.includes('axis')?'Axis':'4klsdb';
+  const path=paths[kind]+(r.label?' · '+r.label:'')+(effort==='high'?'':' · '+effort);
+  const title=name[source]+(variant?' · '+variant.slice(1):'');
+  const actualCalls=source==='ay'||(kind==='native'&&source!=='h3image')?'—':calls;
+  const delta=legacy=>{
+   if(kind==='native'||(!legacy&&kind==='control')||(legacy&&scale==='1'))return null;
+   const key=[r.dataset,source,legacy?(size==='20'?'20':'200'):size,scale,legacy?'native':'control',legacy?'1':calls,variant,legacy?'high':effort].join('/');
+   const base=referenceKeys.get(key);
+   if(!base)return null;
+   const pair=(data.uncertainty||[]).find(x=>x.dataset===r.dataset&&x.label===r.label&&x.source===r.spec&&x.reference===base.spec&&Math.abs(x.result-r.patch_fid)<.0001&&Math.abs(x.baseline-base.patch_fid)<.0001);
+   const value=r.patch_fid-base.patch_fid, se=pair?.patch_fid_local_se;
+   return {value,se,label:(value>0?'+':'')+num(value,3)+(se==null?'':' ± '+num(se,3)),title:'Compared with '+(legacy?'1.x':'2.0')+' · '+base.spec.split(':')[1]+'M · '+num(base.patch_fid,4)};
+  };
+  return [dataName,title,scale+'×',path,+scale===1?'—':size+'M',actualCalls,num(r.patch_fid,4),delta(true),delta(false),num(r.psnr,2),num(r.alex_lpips,4),num(r.latency_ms,1)];
+ }).sort((a,b)=>a.slice(0,3).join().localeCompare(b.slice(0,3).join())||a[6]-b[6]);
+ $('publicRows').innerHTML=facts.map(cells=>'<tr>'+cells.map((v,i)=>{
+  if(i===7||i===8){
+   if(!v)return '<td>—</td>';
+   const tone=v.se!=null&&Math.abs(v.value)<=v.se?'':v.value<0?'up':'down';
+   return '<td class="'+tone+'" title="'+esc(v.title)+'">'+esc(v.label)+'</td>';
+  }
+  return '<td>'+(i===6?'<b>'+esc(v)+'</b>':esc(v))+'</td>';
+ }).join('')+'</tr>').join('')||'<tr><td colspan="12">No matches in this split.</td></tr>';
+}
+for(const selector of ['publicSource','publicFactor','publicLabel','publicSize','publicSet'])$(selector).onchange=publicTable;
+publicTable();
+$('resampling').hidden=!data.resampling?.length;
+$('drawRows').innerHTML=(data.resampling||[]).map(r=>{
+ const [source,size,factor,kind,calls='1']=r.spec.split(':');
+ const label=paths[kind]+(kind==='control'||kind==='native'?'':' · '+r.label);
+ return [name[source],factor+'×',label,size+'M',kind==='native'&&source!=='h3image'?'—':calls,
+  ...['translation','first','second'].flatMap(k=>['input_scale','coarse'].map(field=>num(r.scores[k]?.[field]?.[1])))];
+}).sort((a,b)=>a.slice(0,2).join().localeCompare(b.slice(0,2).join())||parseInt(b[3])-parseInt(a[3])||a[2].localeCompare(b[2])).map(cells=>'<tr>'+cells.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+$('response').hidden=!data.controls?.length;
+$('responseRows').innerHTML=(data.controls||[]).map(r=>{
+ const [source,size,factor,kind,calls='1']=r.case.split(':');
+ const label=paths[kind]+(kind==='control'?'':' · '+r.label)+' · '+size+'M'+(source==='ay'?'':' · T'+calls);
+ return [name[source],factor+'×',label,r.count,...r.levels.map(item=>num(item.estimated)),num(100*r.monotone,1)+'%'];
+}).sort((a,b)=>a.slice(0,3).join().localeCompare(b.slice(0,3).join())).map(cells=>'<tr>'+cells.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+$('projection').hidden=!data.projections.length;
+$('projectionRows').innerHTML=data.projections.map(r=>{
+ const [s,u,f,k,c='1']=r.spec.split(':');
+ const mode=paths[k]+(+f>1?' · '+u+'M':'')+(r.label==='final'?'':' · '+r.label);
+ const fields=['native_rgb_rms','output_difference','input_scale_difference','excess_difference','excess_coarse','fine_detail'];
+ return [name[s],f+'×',mode,k==='native'&&s!=='h3image'?'—':c,...fields.map(key=>num(r.scores[key][1],3))];
+}).sort((a,b)=>a.slice(0,2).join().localeCompare(b.slice(0,2).join())||a[7]-b[7]).map(cells=>'<tr>'+cells.map((v,i)=>'<td>'+(i===7?'<b>'+esc(v)+'</b>':esc(v))+'</td>').join('')+'</tr>').join('');
+$('opacity').hidden=!data.alpha.length;
+$('alphaRows').innerHTML=data.alpha.map(r=>{
+ const [s,c,u,t='-',a='-',w='ema']=r.case.split(':');
+ const id=v=>v==='-'?'stock':run(v)+(w==='raw'?' raw':'');
+ const cells=[name[s],(r.factor||(+u?2:1))+'×',+c?c+' × '+id(t):'—',+u?u+'M '+id(a):'—',num(r.alpha_mae,5),num(r.edge_mae,5),num(r.composite_db,2)];
+ return '<tr>'+cells.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>';
+}).join('');
+$('date').textContent='Updated '+data.created;
+$('gallery').hidden=!data.generated;
+$('compare').hidden=!data.comparison;
+$('cityZoom').hidden=!data.zoom;
+$('summary').textContent=data.status.message||'Evaluating translated 2× and recursive 4× output while keeping an eye on fidelity, standalone translation and opacity.';
+$('questions').innerHTML=(data.status.questions||['Which stage explains the gap to native Steppe on H3 and FLUX.2?','Does learning from a model’s own outputs improve the second pass?','Does a noisy native round trip help on generated images without damaging clean textures?','Which gains survive on all three upscaler sizes and on transparent inputs?']).map(q=>'<li>'+esc(q)+'</li>').join('');
+const stats=[[completed+' / '+data.trials.length,'Training runs evaluated'],[new Set(data.scores.filter(r=>r.translator!=null).map(r=>r.source+r.calls)).size+' / 22','Translator variants evaluated'],[new Set(data.scores.filter(r=>r.upscaler!=null).map(r=>r.size)).size+' / 3','Upscaler sizes evaluated'],[data.scores.filter(r=>r.count===1000).length,'Full benchmark results']];
+$('stats').innerHTML=stats.map(([a,b])=>'<div><b>'+a+'</b><small>'+b+'</small></div>').join('');
+$('source').innerHTML='<option value="">All</option>'+Object.entries(name).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('');
+$('variant').innerHTML=[...new Set(['',...data.scores.map(r=>r.variant)])].map(v=>'<option value="'+esc(v)+'">'+esc(v.slice(1)||'Clean')+'</option>').join('');
+$('trials').innerHTML=data.trials.slice().reverse().map(r=>'<tr><td>'+run(r.n)+'</td><td class="left">'+esc(r.name)+'</td><td>'+run(r.parent)+'</td><td>'+(name[r.source]||esc(r.source))+'</td><td>'+r.calls+'</td><td>'+(r.task==='translator'?'—':r.size+'M')+'</td><td>'+r.steps+'</td><td>'+r.lr.toExponential(1)+'</td><td>'+num(r.seconds==null?null:r.seconds/60,1)+'</td><td>'+num(r.peak,1)+'</td><td><span class="tag '+r.phase+'">'+r.phase+'</span></td></tr>').join('');
+const sets=[['axis_v1_1k_recursive',1000,'Axis 1k'],['axis_v1_1k_recursive',192,'Axis 192'],['taiga_holdout_4klsdb_1k',1000,'4klsdb 1k']];
+let current=data.scores.some(r=>r.count===1000&&tuned(r))?0:1,selected=[],pinned=null;
+const scoreLookup=new Map(data.scores.filter(r=>!tuned(r)).map(r=>[group(r),r]));
+const picked=data.selection.models||data.selection;
+$('pickMode').disabled=!Object.keys(picked).length;
+const fraction=x=>x==null?'—':(x>0?'+':'')+num(100*x,1)+'%';
+const diff=x=>x==null||Math.abs(x)<1e-7?'':x<0?'up':'down';
+const courses=data.trials.filter(r=>r.snapshots);
+const courseStage=new Map();
+for(const trial of courses)courseStage.set(trial.n,trial.start_upscaler==null?0:(courseStage.get(trial.start_upscaler)??0)+1);
+function courseStarts(){
+ const selected=$('courseStart').value;
+ const stages=[...new Set(courses.filter(r=>r.size===+$('courseSize').value).map(r=>courseStage.get(r.n)))].sort((a,b)=>a-b);
+ $('courseStart').replaceChildren(...stages.map(n=>new Option(n?'Continuation '+n:'From release',n)));
+ if(selected&&stages.includes(+selected))$('courseStart').value=selected;
+ $('courseStartLabel').hidden=stages.length<2;
+}
+courseStarts();
+const courseInputs=new Map();
+for(const r of data.scores){
+ if(r.dataset!==sets[1][0]||r.count!==192||r.seed!==917||r.variant||r.translator!=null||r.calls>1||![2,4].includes(r.factor))continue;
+ courseInputs.set([r.upscaler,r.weights,r.source,r.factor,r.size].join('/'),r);
+}
+const coursePalette=['#00684e','#a84f1e','#73549c','#2a5e94','#75542a'];
+function courseResult(trial,weights,source){
+ const names=source?[source]:['h3image','flux2','wan21'],inputs=[];
+ for(const s of names)for(const factor of [2,4]){
+   const record=courseInputs.get([trial.n,weights,s,factor,trial.size].join('/'));
+   const base=record&&scoreLookup.get(group(record));
+   if(!base)return null;
+   inputs.push([record,base]);
+ }
+ const average=(fn,rows=inputs)=>rows.reduce((s,[r,b])=>s+fn(r,b),0)/rows.length;
+ const score=scale=>Math.exp(average((r,b)=>Math.log(r.patch_fid/b.patch_fid),inputs.filter(([r])=>!scale||scale===r.factor)))-1;
+ return {2:score(2),4:score(4),both:score(),psnr:average((r,b)=>r.psnr-b.psnr),lpips:average((r,b)=>r.alex_lpips-b.alex_lpips),grid:average(r=>r.phase_rms_levels),bias:average(r=>r.color_bias)};
+}
+function drawCourses(){
+ $('courses').hidden=!courses.length;
+ if(!courses.length)return;
+ const source=$('courseSource').value,scale=$('courseScale').value;
+ const continuation=+$('courseStart').value;
+ const trials=courses.filter(r=>r.size===+$('courseSize').value&&courseStage.get(r.n)===continuation);
+ const points=[],rows=[],legend=[];
+ let saved=0,total=0;
+ for(const [i,trial] of trials.entries()){
+   const color=coursePalette[i%coursePalette.length],line=[];
+   const key=run(trial.n),label=trial.name.replace(/^\d+M · /,'');
+   legend.push('<span style="color:'+color+'"><b>'+key+'</b> · '+esc(label)+'</span>');
+   if(trial.start_upscaler==null)line.push({n:0,change:0});
+   else if(!trial.mixed_start){
+     const parent=courseResult({n:trial.start_upscaler,size:trial.size},trial.start_weights||'ema',source);
+     if(parent)line.push({n:0,change:parent[scale]});
+   }
+   for(const [weights,event] of Object.entries(trial.snapshots).sort((a,b)=>a[1].step-b[1].step)){
+     const values=courseResult(trial,weights,source);
+     const name=weights==='ema'?'final':weights;
+     total++;if(event.saved)saved++;
+     const row='<tr><td style="color:'+color+'"><b>'+key+'</b></td><td class="left">'+esc(label)+'</td><td>'+event.step.toLocaleString('en-US')+'</td><td>'+name+'</td>';
+     if(!values){
+       rows.push(row+'<td colspan="7">'+(event.saved?'Saved · evaluation pending':'Awaiting checkpoint')+'</td></tr>');
+       continue;
+     }
+     line.push({n:event.step,change:values[scale]});
+     const cells=[2,4,'both'].map(k=>'<td class="'+diff(values[k])+'">'+fraction(values[k])+'</td>');
+     rows.push(row+cells.join('')+[num(values.psnr),num(values.lpips,5),num(values.bias),num(values.grid)].map(t=>'<td>'+t+'</td>').join('')+'</tr>');
+   }
+   points.push({key,color,line});
+ }
+ $('courseRows').innerHTML=rows.join('');
+ $('snapCount').textContent=saved+' / '+total+' checkpoints saved';
+ const active=points.flatMap(d=>d.line).filter(d=>d.n);
+ $('courseLegend').innerHTML=active.length?legend.join(''):'';
+ if(!active.length){$('coursePlot').replaceChildren();return}
+ const yValues=points.flatMap(row=>row.line.map(d=>d.change));
+ const low=continuation?Math.floor(100*Math.min(...yValues)-.5)/100:Math.floor(Math.min(-.01,...yValues)*20)/20;
+ const high=continuation?Math.ceil(100*Math.max(...yValues)+.5)/100:Math.ceil(Math.max(0,...yValues)*20)/20;
+ const w=Math.max(240,$('coursePlot').clientWidth),steps=Math.max(...trials.map(r=>r.steps));
+ const x=n=>51+(w-90)*n/steps,y=v=>18+148*(high-v)/(high-low);
+ let chart='<svg style="display:block;width:100%" role="img" aria-label="Change in patch FID by training update" height="220">';
+ for(let i=0;i<=4;i++){
+   const v=low+(high-low)*i/4;
+   chart+='<path stroke="#d8ded6" d="M50 '+y(v)+'H'+(w-30)+'"/><text x="3" y="'+(y(v)+4)+'" font-size="11">'+num(100*v,1)+'%</text>';
+   const n=i*steps/4;
+   chart+='<text x="'+x(n)+'" y="187" text-anchor="middle" font-size="11">'+(n?num(n/1000,1)+'k':'0')+'</text>';
+ }
+ chart+='<text x="'+w/2+'" y="209" text-anchor="middle" font-size="12">'+(continuation?'Additional training updates':'Training updates')+'</text>';
+ if(high>=0&&low<=0)chart+='<path stroke="#14221f" stroke-dasharray="3 4" d="M50 '+y(0)+'H'+(w-30)+'"/>';
+ for(const {line,color,key} of points){
+   if(!line.some(d=>d.n))continue;
+   chart+='<polyline fill="none" stroke="'+color+'" stroke-width="2" points="'+line.map(d=>x(d.n)+','+y(d.change)).join(' ')+'"/>';
+   chart+=line.map(d=>'<circle r="4.2" fill="'+color+'" cx="'+x(d.n)+'" cy="'+y(d.change)+'"><title>'+key+' · '+d.n+' steps · '+fraction(d.change)+'</title></circle>').join('');
+ }
+ $('coursePlot').innerHTML=chart+'</svg>';
+}
+for(const id of ['courseSource','courseScale','courseStart'])$(id).onchange=drawCourses;
+$('courseSize').onchange=()=>{courseStarts();drawCourses()};
+window.addEventListener('resize',drawCourses);
+drawCourses();
+const pairKey=r=>[r.source,r.calls,r.size,r.translator,r.upscaler,r.weights].join('/');
+const translatorKey=r=>[r.source,r.calls,r.translator,r.translator==null?'':r.weights].join('/');
+const tLabel=r=>r.calls?r.calls+' × '+run(r.translator)+(r.weights.startsWith('peer_')?' peer':'')+(r.translator!=null&&r.weights.endsWith('raw')?' raw':'')+(r.translator!=null&&['early','middle'].includes(r.weights)?' '+r.weights:''):'—';
+const uLabel=r=>r.size?r.size+'M '+run(r.upscaler)+(r.upscaler!=null&&['early','middle'].includes(r.weights)?' '+r.weights:''):'—';
+for(const [key,label] of Object.entries(name))$('releaseSource').add(new Option(label,key));
+const studentRows=data.scores.filter(r=>{
+ const entry=picked['ay_'+r.size];
+ return entry&&r.upscaler===entry.run&&r.weights===(entry.weights||'ema')&&r.translator==null&&[192,1000].includes(r.count)&&r.seed===917&&!r.variant&&scoreLookup.has(group(r));
+});
+$('release').hidden=!studentRows.length;
+$('stageLink').hidden=!data.handoffs?.length;
+function releaseTable(){
+ const screen=$('releaseSet').value==='1',anchors=['h3image','flux2','wan21'];
+ const callsMenu=$('releaseCalls'),sourceMenu=$('releaseSource');
+ for(const option of callsMenu.options)option.disabled=!screen&&option.value!=='1';
+ if(!screen)callsMenu.value='1';
+ const calls=+callsMenu.value;
+ const permitted=screen&&calls===1?Object.keys(name).filter(k=>k!=='ay'):anchors;
+ sourceMenu.options[0].textContent=permitted===anchors?'H3, FLUX.2 and Wan':'All 11 translators';
+ for(const option of sourceMenu.options)option.disabled=!!option.value&&option.value!=='ay'&&!permitted.includes(option.value);
+ if(sourceMenu.selectedOptions[0]?.disabled)sourceMenu.value='';
+ const source=sourceMenu.value;
+ $('releaseCallsLabel').hidden=source==='ay';
+ const showDeep=screen&&(source==='ay'||(calls===1&&anchors.includes(source)));
+ const required=(source?1:permitted.length)*(source==='ay'||calls?1:2);
+ const cases=studentRows.filter(r=>r.dataset===sets[0][0]&&r.count===(screen?192:1000)&&(source?r.source===source:permitted.includes(r.source))&&(!calls||source==='ay'||r.calls===calls));
+ const rows=[];
+ for(const size of [500,100,20])for(const factor of (showDeep?[2,4,8,16]:[2,4])){
+   const entry=picked['ay_'+size],items=cases.filter(r=>r.size===size&&r.factor===factor);
+   const count=items.length,tag=entry?run(entry.run)+(entry.weights&&entry.weights!=='ema'?' '+entry.weights:''):'—';
+   const row='<tr><td>'+size+'M</td><td>'+esc(tag)+'</td><td>'+factor+'×</td>';
+   if(count!==required){rows.push(row+'<td colspan="8">'+count+' / '+required+' comparisons available</td></tr>');continue}
+   const mean=fn=>items.reduce((value,r)=>value+fn(r,scoreLookup.get(group(r))),0)/count;
+   const a=Math.exp(mean((r,b)=>Math.log(b.patch_fid))),b=Math.exp(mean(r=>Math.log(r.patch_fid)));
+   const lower=items.filter(r=>r.patch_fid<scoreLookup.get(group(r)).patch_fid).length;
+   const change=(id,sign,places)=>{
+     const d=mean((r,base)=>r[id]-base[id]);
+     return '<td class="'+diff(sign*d)+'">'+(d>0?'+':'')+num(d,places)+'</td>';
+   };
+   rows.push(row+'<td>'+num(a)+'</td><td>'+num(b)+'</td><td class="'+diff(b/a-1)+'"><b>'+fraction(b/a-1)+'</b></td><td>'+lower+' / '+count+'</td>'+change('psnr',-1,3)+change('alex_lpips',1,5)+change('phase_rms_levels',1,3)+'<td>'+num(mean(r=>r.latency_ms),1)+'</td></tr>');
+ }
+ $('releaseRows').innerHTML=rows.join('');
+ $('releaseNote').textContent='Patch FID uses geometric means of matched routes. Lower counts routes with reduced patch FID. Other columns use arithmetic means. Grid error is in RGB levels. Latency includes translation, enlargement and decoding. '+(screen?'Compare only within the 192-image screen. Select H3, FLUX.2, Wan or direct Ay with a single call for deeper zooms.':'Switch to Axis 192 for all 11 sources, four-call transfers and deeper zooms.');
+}
+for(const id of ['releaseSet','releaseSource','releaseCalls'])$(id).onchange=releaseTable;
+releaseTable();
+const restoredControls=Object.entries(data.calibrated||{}).filter(([key,m])=>m.manual_detail&&picked[key]?.run===m.manual_detail.parent);
+if(restoredControls.length){
+ $('calibrated').hidden=false;
+ $('calibrated').textContent='The table shows the measured null-HFF checkpoints. Only the manual detail projection changed in the exports. '+restoredControls.sort((a,b)=>+b[0].slice(3)-a[0].slice(3)).map(([key,m])=>key.slice(3)+'M '+run(m.manual_detail.parent)+' → '+run(m.run)).join('  ·  ');
+}
+const verified=Object.entries(data.qualification||{}).filter(([key,r])=>data.calibrated?.[key]?.candidate===r.sha256&&r.default&&r.controls?.length===6&&r.integration);
+if(verified.length){
+ $('releaseChecks').hidden=false;
+ $('checkRows').innerHTML=verified.sort((a,b)=>b[1].size-a[1].size).map(([key,r])=>{
+   const fractionAt=f=>r.controls.filter(x=>x.scale===f).reduce((total,x)=>total+x.fraction,0)/3;
+   const percent=v=>(v*100).toFixed(1)+'%';
+   const cells=['steppe_ayvae_recursive_'+r.size+'M_1step.safetensors',run(r.run),r.sha256.slice(0,12),r.default.length+' / 2',percent(fractionAt(2)),percent(fractionAt(4)),percent(Math.min(...r.controls.map(x=>x.monotone))),r.integration.pairs,num(r.integration.recursive.max_rgb_mae,4)];
+   return '<tr>'+cells.map(t=>'<td>'+esc(String(t))+'</td>').join('')+'</tr>';
+ }).join('');
+}
+function drawSeeds(){
+ const seeds=[917,1279,3017],rows=[];
+ const matching=new Map(data.scores.filter(r=>{
+   const entry=picked['ay_'+r.size];
+   return entry&&r.upscaler===entry.run&&r.weights===(entry.weights||'ema')&&r.translator==null&&r.dataset===sets[0][0]&&r.count===1000&&r.calls===1&&!r.variant&&scoreLookup.has(group(r));
+ }).map(r=>[[r.source,r.size,r.factor,r.seed].join('/'),r]));
+ for(const source of ['h3image','flux2'])for(const size of [500,100,20])for(const factor of [2,4]){
+   const items=seeds.map(seed=>matching.get([source,size,factor,seed].join('/')));
+   if(items.some(r=>!r))continue;
+   const cells=[name[source],size+'M',factor+'×'];
+   const ratios=items.map(r=>{
+     const base=scoreLookup.get(group(r)).patch_fid,ratio=r.patch_fid/base;
+     cells.push(num(base)+' → '+num(r.patch_fid)+' <span class="'+diff(ratio-1)+'">'+fraction(ratio-1)+'</span>');
+     return ratio;
+   });
+   const mean=Math.exp(ratios.reduce((s,r)=>s+Math.log(r),0)/ratios.length);
+   cells.push('<b class="'+diff(mean-1)+'">'+fraction(mean-1)+'</b>',num(100*(Math.max(...ratios)-Math.min(...ratios)),2)+' pp');
+   rows.push('<tr>'+cells.map(value=>'<td>'+value+'</td>').join('')+'</tr>');
+ }
+ $('repeatRows').innerHTML=rows.join('');
+ $('repeatSeeds').hidden=!rows.length;
+}
+drawSeeds();
+const stressCases=['','_mild','_noisy','_jpeg','_relay'];
+const stressGroups=new Map();
+for(const row of data.scores) {
+ if(row.factor===1||!stressCases.includes(row.variant)||row.seed!==917)continue;
+ const tag=(row.dataset.startsWith('axis')?'Axis':'4klsdb')+' '+row.count+' · '+name[row.source]+' · '+row.factor+'× · '+row.size+'M · T'+row.calls;
+ if(!stressGroups.has(tag))stressGroups.set(tag,new Map());
+ const models=stressGroups.get(tag),id=pairKey(row);
+ if(!models.has(id))models.set(id,{row,id,cases:{},label:run(row.translator)+' / '+run(row.upscaler)+(row.weights!=='ema'?' '+row.weights:'')});
+ models.get(id).cases[row.variant]=row;
+}
+for(const [tag,models] of stressGroups){
+ for(const [id,entry] of models)if(!entry.cases['']||Object.keys(entry.cases).length<2)models.delete(id);
+ if(models.size<2)stressGroups.delete(tag);
+}
+$('robustness').hidden=stressGroups.size===0;
+const stressOrder=[...stressGroups.keys()].sort((a,b)=>{
+ const rank=label=>[label.includes('MiniMax')?0:1,label.includes('100M')?0:1,label.includes('2×')?0:1,label.includes('Axis 1000')?0:1,label];
+ return rank(a).join('/').localeCompare(rank(b).join('/'));
+});
+for(const label of stressOrder)$('stressTest').add(new Option(label,label));
+const stressList=()=>[...stressGroups.get($('stressTest').value).values()].sort((a,b)=>Math.max(a.row.translator??-1,a.row.upscaler??-1)-Math.max(b.row.translator??-1,b.row.upscaler??-1));
+function stressValues(){
+ const filters=stressList(),reference=filters.find(item=>item.id===$('stressBase').value);
+ const metric=$('stressValue').value,delta=$('stressChange').checked;
+ if(!reference)return;
+ $('stressCaption').textContent=delta?'Reference in absolute values · '+(metric==='patch_fid'?'relative change, %':metric==='psnr'?'difference in dB':'absolute difference'):'Absolute values';
+ const modelNames=new Map(data.trials.map(r=>[r.n,r.name]));
+ $('stressRows').innerHTML=filters.map(entry=>{
+   const current=entry===reference,row=entry.row;
+   const scores=stressCases.map(k=>{
+     const value=entry.cases[k]?.[metric],base=reference.cases[k]?.[metric];
+     if(value==null)return '<td>—</td>';
+     const raw=num(value,metric==='alex_lpips'?4:2);
+     if(base==null&&delta)return '<td title="'+raw+'">—</td>';
+     const d=metric==='patch_fid'?value/base-1:value-base;
+     const direction=current||base==null?'':diff(metric==='psnr'?-d:d);
+     const result=!delta||current?raw:metric==='patch_fid'?fraction(d):(d>0?'+':'')+num(d,metric==='alex_lpips'?4:2);
+     return '<td class="'+direction+'" title="'+raw+'">'+esc(result)+'</td>';
+   }).join('');
+   const last=Math.max(row.translator??-1,row.upscaler??-1);
+   return '<tr><td><button data-choice="'+esc(entry.id)+'" class="'+(current?'on':'')+'">'+esc(entry.label)+'</button></td><td class="left">'+esc(modelNames.get(last)||'Steppe 2.0')+'</td>'+scores+'</tr>';
+ }).join('');
+ for(const b of $('stressRows').querySelectorAll('button')) b.onclick=()=>{$('stressBase').value=b.dataset.choice;stressValues()};
+}
+function stressMenu(){
+ if(!stressGroups.size)return;
+ $('stressBase').replaceChildren();
+ for(const item of stressList())$('stressBase').add(new Option(item.label,item.id));
+ stressValues();
+}
+$('stressTest').onchange=stressMenu;
+for(const k of ['stressValue','stressChange','stressBase'])$(k).onchange=stressValues;
+stressMenu();
+const depthCases=data.scores.filter(r=>r.translator==null&&r.calls<=1&&r.seed===917&&!r.variant&&r.factor>1);
+const plans=new Map(data.trials.map(r=>[r.n,r.name]));
+for (const [i,set] of sets.entries()) $('depthSplit').add(new Option(set[2],i));
+for (const [id,title] of Object.entries(name)) $('depthSource').add(new Option(title,id));
+$('depthSplit').value=String(data.selection?.ay_100||data.selection?.models?.ay_100?0:1);
+function depthTable(){
+ const [dataset,count]=sets[+$('depthSplit').value],field=$('depthMetric').value,ratio=field==='patch_fid';
+ const cases=depthCases.filter(r=>r.dataset===dataset&&r.count===count&&r.source===$('depthSource').value&&r.size===+$('depthSize').value);
+ const entries=new Map();
+ for(const r of cases){
+  const key=[r.upscaler,r.weights].join('/');
+  if(!entries.has(key))entries.set(key,{number:r.upscaler,weights:r.weights});
+  entries.get(key)[r.factor]=r;
+ }
+ const display=$('depthDelta').checked;
+ const cell=(r,base)=>{
+   const value=r?.[field],original=base?.[field];
+   if(value==null)return '<td>—</td>';
+   const difference=original==null?null:ratio?value/original-1:value-original;
+   const change=display&&r.upscaler!=null&&difference!=null;
+   const shown=change?(ratio?fraction(difference):(difference>=0?'+':'')+num(difference,field==='alex_lpips'?5:3)):num(value,field==='alex_lpips'?5:3);
+   return '<td title="'+num(value,5)+'" class="'+(difference==null?'':diff(field==='psnr'?-difference:difference))+'">'+shown+'</td>';
+ };
+ const list=[...entries.values()],base=list.find(g=>g.number==null)||{};
+ const all=$('depthAll').checked||!list.some(g=>g.number!=null&&(g[8]||g[16]));
+ const rows=list.filter(g=>all||g.number==null||g[8]||g[16]).sort((a,b)=>a.number==null?-1:b.number==null?1:b.number-a.number||a.weights.localeCompare(b.weights));
+ $('depthRows').innerHTML=rows.map(g=>'<tr><td><b>'+run(g.number)+'</b>'+(g.weights==='ema'?'':' '+esc(g.weights))+'</td><td class="left">'+esc(g.number==null?'Released Steppe 2.0':plans.get(g.number)||'')+'</td>'+[2,4,8,16].map(f=>cell(g[f],base[f])).join('')+'</tr>').join('');
+ $('depthNotice').textContent=!rows.length?'No measurements for this selection yet.':(display?'The stock row gives absolute values. '+(ratio?'Patch FID changes are percentages.':'Changes use the metric’s own units.')+' Unmatched values are absolute. ':'')+'Green indicates improvement. A dash indicates a missing measurement.';
+}
+for (const control of ['depthSource','depthSize','depthDelta','depthMetric','depthSplit','depthAll']) $(control).onchange=depthTable;
+depthTable();
+$('repeat').hidden=!data.center?.length;
+$('openZoom').hidden=!data.zoom;
+function zoomTable(){
+ const factor=+$('zoomFactor').value,source=$('zoomSource').value,split=$('zoomSet').value;
+ const matches=(data.center||[]).filter(row=>row.source===source&&row.split===split&&row.factor===factor);
+ const rows=matches.sort((a,b)=>(a.kind==='native'?-1:0)-(b.kind==='native'?-1:0)||b.size-a.size||a.kind.localeCompare(b.kind));
+ $('zoomRows').innerHTML=rows.map(row=>{
+  const gains=row.lower==null?'—':row.lower+' / '+row.count;
+  const values=[row.input_rms,row.p90,row.translation_drift,row.previous_rms,row.absolute_bias,row.detail_rms,row.phase_rms];
+  const color=row.lower==null?'':row.lower>row.count/2?'up':'down';
+  const tip=row.worst?'Largest error change from stock, '+num(row.worst_change,2)+' on '+row.worst:'';
+  return '<tr><td>'+esc(row.name)+'</td>'+values.map(v=>'<td>'+num(v,2)+'</td>').join('')+'<td>'+num(row.clipped*100,2)+'%</td><td class="'+color+'" title="'+esc(tip)+'">'+gains+'</td></tr>';
+ }).join('')||'<tr><td colspan="10">Waiting for the matched group.</td></tr>';
+ const query=new URLSearchParams({source,split,factor});
+ $('openZoom').href='zoom.html?'+query;
+}
+for(const id of ['zoomSource','zoomSet','zoomFactor'])$(id).onchange=zoomTable;
+zoomTable();
+function rankPairs() {
+ $('paired').hidden=!!$('variant').value||+$('factor').value>4;
+ if($('paired').hidden)return;
+ const controls=sets[current], pairs=new Map(),singles=new Map(),entries=[];
+ const match=(entry,id,r)=>entry ? entry.run===id && (entry.weights||'ema')===r.weights : id==null;
+ for(const r of data.scores){
+   if(r.dataset!==controls[0]||r.count!==controls[1]||r.variant||r.seed!==917)continue;
+   if(r.factor===1){singles.set(translatorKey(r),r);continue}
+   if(!tuned(r)||['source','calls','size'].some(k=>$(k).value&&String(r[k])!==$(k).value))continue;
+   if($('rankMode').value==='released'&&r.translator!=null)continue;
+   if($('rankMode').value==='picked'&&(!match(picked['ay_'+r.size],r.upscaler,r)||(r.calls&&!match(picked[r.source+'_'+r.calls],r.translator,r))))continue;
+   const key=pairKey(r);
+   if(!pairs.has(key))pairs.set(key,{});
+   pairs.get(key)[r.factor]=r;
+ }
+ for(const [key,p] of pairs) {
+   const a=p[2],b=p[4];
+   if(!a||!b)continue;
+   const x=scoreLookup.get(group(a)),y=scoreLookup.get(group(b));
+   if(!x||!y)continue;
+   const t=singles.get(translatorKey(a)),c=t&&stock.get(group(t));
+   const one=c?t.patch_fid/c-1:null,two=a.patch_fid/x.patch_fid-1,four=b.patch_fid/y.patch_fid-1;
+   const score=Math.sqrt((two+1)*(four+1))-1;
+   const d=k=>(a[k]+b[k]-x[k]-y[k])/2;
+   entries.push({key,r:a,order:[a.source,a.calls,a.size].join('/'),score,one,two,four,first:t?.patch_fid,last:b.patch_fid,psnr:d('psnr'),lpips:d('alex_lpips')});
+ }
+ entries.sort((a,b)=>a.order.localeCompare(b.order)||a.score-b.score);
+ const rows=entries.filter((row,i)=>$('rankMode').value!=='leaders'||!i||entries[i-1].order!==row.order);
+ const delta=x=>'<td class="'+diff(x)+'">'+fraction(x)+'</td>';
+ $('pairRows').innerHTML=rows.map(({key,r,score,one,two,four,first,last,psnr,lpips})=>'<tr data-key="'+esc(key)+'" class="'+(pinned===key?'highlight':'')+'"><td><button>'+esc(name[r.source])+'</button></td><td>'+tLabel(r)+'</td><td>'+uLabel(r)+(r.upscaler!=null&&r.weights.endsWith('raw')?' raw':'')+'</td>'+delta(score)+'<td>'+num(first)+'</td>'+delta(one)+'<td>'+num(r.patch_fid)+'</td>'+delta(two)+'<td>'+num(last)+'</td>'+delta(four)+'<td>'+num(psnr,2)+'</td><td>'+num(lpips,4)+'</td></tr>').join('')||'<tr><td colspan="12">Waiting for both magnifications and their controls.</td></tr>';
+ for(const row of $('pairRows').querySelectorAll('tr[data-key]'))row.onclick=()=>{pinned=pinned===row.dataset.key?null:row.dataset.key;$('factor').value='';render()};
+}
+$('rankMode').onchange=()=>{pinned=null;render()};
+$('pin').onclick=()=>{pinned=null;render()};
+function chart(){
+ const rows=selected.filter(r=>group(r)===$('series').value&&tuned(r)).map(r=>[Math.max(r.translator??-1,r.upscaler??-1),r.patch_fid]).sort((a,b)=>a[0]-b[0]);
+ if(!rows.length){$('timeline').innerHTML='<p>Waiting for tuned checkpoints on this route.</p>';return}
+ const base=stock.get($('series').value),values=rows.map(r=>r[1]);if(base!=null)values.push(base);
+ const lo=Math.min(...values)*.96,hi=Math.max(...values)*1.04,w=Math.max(320,$('timeline').clientWidth);
+ const x=n=>48+(w-82)*(n-rows[0][0])/Math.max(rows.at(-1)[0]-rows[0][0],1),y=v=>163-136*(v-lo)/Math.max(.0001,hi-lo);
+ let s='<svg role="img" aria-label="Patch FID over runs" width="'+w+'" height="205">';
+ for(let i=0;i<=3;i++){const v=lo+i*(hi-lo)/3;s+='<path stroke="#d8ded6" d="M44 '+y(v)+'H'+(w-16)+'"/><text x="0" y="'+(y(v)+4)+'" font-size="11">'+num(v,2)+'</text>'}
+ if(base!=null)s+='<path stroke="#73549c" stroke-dasharray="5 4" d="M44 '+y(base)+'H'+(w-16)+'"/>';
+ rows.forEach(([n,v],i)=>{s+='<circle fill="#00684e" cx="'+x(n)+'" cy="'+y(v)+'" r="5"><title>'+run(n)+' · '+num(v)+'</title></circle>';if(i%Math.ceil(50*rows.length/w)===0)s+='<text text-anchor="middle" x="'+x(n)+'" y="187" font-size="11">'+run(n)+'</text>'});
+ $('timeline').innerHTML=s+'</svg>'
+}
+function render(){
+ $('sets').innerHTML=sets.map((r,i)=>'<button class="'+(current===i?'on':'')+'" data-index="'+i+'">'+r[2]+'</button>').join(' ');
+ $('sets').querySelectorAll('button').forEach(b=>b.onclick=()=>{pinned=null;current=+b.dataset.index;render()});
+ rankPairs();
+ const set=sets[current];
+ selected=data.scores.filter(r=>r.count===set[1]&&r.dataset===set[0]&&r.variant===$('variant').value&&['source','factor','size','calls'].every(k=>!$(k).value||String(r[k])===$(k).value)&&(!$('only').checked||tuned(r))).sort((a,b)=>names(a).localeCompare(names(b))||a.patch_fid-b.patch_fid);
+ $('pin').hidden=!pinned;
+ if(pinned){
+   const target=data.scores.find(r=>pairKey(r)===pinned);
+   $('pin').textContent=name[target.source]+' · '+tLabel(target)+' · '+uLabel(target)+'   × Clear';
+   selected=data.scores.filter(r=>r.count===set[1]&&r.dataset===set[0]&&!r.variant&&r.seed===917&&(pairKey(r)===pinned||(r.factor===1&&translatorKey(r)===translatorKey(target)))).sort((a,b)=>a.factor-b.factor);
+ }
+ $('detail').textContent=selected.length+' measurements. '+(current===1?'This is a 192-image screen. Compare only within this split.':'Each row uses 1,000 images. Local SE concerns the absolute patch FID difference. Improved gives the fraction of images with lower LPIPS than stock.');
+ $('rows').innerHTML=selected.map(r=>{
+ const b=stock.get(group(r)),delta=b==null||!tuned(r)?null:100*(r.patch_fid/b-1);
+ return '<tr><td>'+name[r.source]+'</td><td>'+r.factor+'×</td><td>'+tLabel(r)+'</td><td>'+uLabel(r)+(r.upscaler!=null&&r.weights.endsWith('raw')?' raw':'')+'</td><td><b>'+num(r.patch_fid)+'</b></td><td>'+num(b)+'</td><td class="'+diff(delta)+'">'+(delta==null?'—':(delta>0?'+':'')+num(delta,1)+'%')+'</td><td>'+num(r.local_se,4)+'</td><td>'+num(r.fid)+'</td><td>'+num(r.psnr,2)+'</td><td>'+num(r.alex_lpips,4)+'</td><td>'+(r.lpips_better==null?'—':num(100*r.lpips_better,1)+'%')+'</td><td>'+num(r.latency_ms,1)+'</td><td>'+r.seed+'</td></tr>'}).join('')||'<tr><td colspan="14">No results for these filters yet.</td></tr>';
+ const groups=new Map();selected.forEach(r=>{const k=group(r);if(!groups.has(k))groups.set(k,r)});
+ $('plot').innerHTML=[...groups].map(([k,r])=>{
+ const b=stock.get(k),max=Math.max(r.patch_fid,b||0)*1.08;
+ return '<div class="bar"><span>'+esc(names(r))+'</span><div class="track"><div class="fill" style="width:'+100*r.patch_fid/max+'%"></div>'+(b==null?'':'<span class="line" style="left:'+100*b/max+'%"></span>')+'</div><span>'+num(r.patch_fid)+'</span></div>'}).join('')||'<p>Waiting for this comparison.</p>';
+ const prior=$('series').value,options=[...groups].filter(([k])=>selected.some(r=>group(r)===k&&tuned(r)));
+ $('series').innerHTML=options.map(([k,r])=>'<option value="'+esc(k)+'">'+esc(names(r))+'</option>').join('');if(options.some(([k])=>k===prior))$('series').value=prior;
+ chart();
+}
+for(const k of ['source','calls','factor','size','variant','only'])$(k).onchange=()=>{pinned=null;render()};
+$('series').onchange=chart;window.addEventListener('resize',chart);render();
+</script>
+</body>
+</html>

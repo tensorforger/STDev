@@ -933,3 +933,1036 @@ PY
 Use the [evaluation implementation](../../scripts/pipelines/ayvae/qwen_axis.py) for the exact decode path. Source codes must match the wrappers' normalization. Remove the singleton time dimension. Pack stride-8 sources by 2×2 pixel unshuffle **except FLUX.2**, which takes its normalized 32-channel stride-8 tensor directly. The FLUX.2 translator packs internally and fits the ridge on the original grid. H3 Image, Qwen 2.1 and dinac3 already use stride 16. The manifest calls FLUX.2 `flux2` while the evaluator uses `--release production`. Each translator export embeds the ridge kernel, bias, residual standard deviation, center and scale. No separate calibration download is needed.
 
 To reproduce full evaluations on another machine, rebuild the Axis caches and the RGBA validation pairs with the source preparation commands above. Preserve or restage the original image files for exact training replication. The output gallery also expects prior native and reference crops. Training pair arrays, local TensorBoard logs, comparison PNGs and scratch-backed symlinks are outside the checkpoint backup. Use the [archived scores](../../reports/ayvae/translator_metrics.csv) for comparisons without rerunning models.
+
+### AR13 frozen AyVAE fine-tuning
+
+See the [AR13 protocol](../../research/ar13_recursive/instruction.md) and
+[round log](../../research/ar13_recursive/log.md). Use the same Axis RGB order as AR11. The dataset builders
+read the screened AR12 mix and AR12 holdout. Set up the existing AyVAE teacher, VGG and DINO weights as in AR12,
+then restore the 22 translator EMAs and four upscaler snapshots.
+
+```bash
+source .venv/bin/activate
+python -I scripts/analysis/ar13_recursive/restore.py
+python -I scripts/setup/download_models.py --group ar13 --name clip_large_14
+python -I scripts/analysis/ar13_recursive/runtime.py
+python -I scripts/analysis/ar13_recursive/package.py --stock
+python -I scripts/analysis/ar13_recursive/parity.py
+python -I scripts/setup/preflight.py --group ar13 --s3 --data data/training/recursive_mix data/benchmarks/axis_v1_1k_recursive
+python -I scripts/analysis/ar13_recursive/viewer.py
+```
+
+Use the existing native VAE download commands above before preparing the input caches. The registry pins
+dinac3 v2.0. A previous unpinned download can leave extra Python files in the model folder. Move that old
+folder aside and download again into an empty folder so the adapter can verify the audited digest.
+
+- The RF4 translator uses a one-call flow network. Read the call count from the checkpoint header. The
+  upscaler student has a guidance projection. Use null HFF and guidance 1 for the primary comparisons.
+- Transformer context keeps full-frame group statistics, with aligned crops before the final local stages.
+  The enlarged additive baseline interpolates FP32 source codes. The network condition interpolates BF16 source
+  codes. Run frozen upscaler inference outside autocast. The parity script checks both full and cropped paths
+  against the library samplers. Prewarm every training shape before recording time.
+- The benchmark renderer uses CUDA noise and raw intermediate codes. For actual delivery, run
+  `python -I scripts/analysis/ar13_recursive/deployment.py --cases h3image:100:2:control flux2:200:2:native`.
+  This uses the pinned public loader, CPU sampling and public opacity conventions. Pass `--smoke` for a
+  two-image check. The research viewer lives at `outputs/analysis/ar13_recursive/recursive.html`.
+- For a saved selection, give `package.py --selection` a JSON mapping such as
+  `{"flux2_1":{"run":0,"weights":"ema"}}`. Keys use source and call count for translators and
+  `ay_20`, `ay_100` or `ay_500` for one-step upscalers. Output is separate from the originals.
+  Use a different `--directory` for an alternative selection. Pass it to the deployment evaluator as
+  `--release` and use `candidate` instead of `control` for the tuned models.
+
+#### Enlargements, corruption and base photos
+
+Keep the original AR12 `taiga_mix`, `taiga_4klsdb_20k` and `rgb_4klsdb_20k` directories. Check the
+targets of the RGB symlinks before cleaning any staging cache. A complete phase needs the original
+AR12 Axis and holdout inputs and the native means in the [phase protocol](../../research/ar13_recursive/instruction.md).
+All training caches index only the screened training rows.
+
+```bash
+python -I scripts/data/audit_recursive.py
+python -I scripts/data/recursive_coverage.py --sources qwen ming sdxl flux1 sd15 sd35 kvae30 dinac3
+python -I scripts/data/recursive_cycles.py --sources h3image flux2 wan21 --profiles noisy cycle double mixture
+python -I scripts/data/recursive_blind.py --sources h3image flux2 wan21 --modes mild jpeg
+python -I scripts/data/cache_ar13_translations.py --prefix stock --routes h3image:1 flux2:1 wan21:1 --modes clean quarter cycled
+python -I scripts/data/cache_ar13_translations.py --prefix stock --routes qwen:1 ming:1 --modes clean alpha
+python -I scripts/data/ar13_photos.py --prepare --full h3image flux2
+python -I scripts/data/ar13_photos.py --sources h3image flux2 wan21 ay
+```
+
+The last two commands materialize aligned arrays under `data/training/recursive_mix/photos`. Plan for
+about 61 GiB before translated copies. The working directory can be backed by a large temporary filesystem.
+The AR12 19,957-image index and the matching 1024² shards are required to rebuild these inputs.
+To encode H3 on four cards, run the last command with `--sources h3image --parts 4 --part N` for each
+N from 0 through 3 on its own device, then `--sources h3image --parts 4` to reassemble and verify.
+Never use a partial shard as a training input.
+
+The translation cache arguments are `source:calls[:run[:weights]]`. Omit the run number for stock.
+For example, to train on the first alternating translator candidates, use the two commands below.
+The upper limit for the second call includes every approved base photo.
+
+```bash
+python -I scripts/data/cache_ar13_translations.py --prefix pilot --routes h3image:1:14 flux2:1:10 wan21:1 --modes clean quarter
+python -I scripts/data/cache_ar13_translations.py --prefix pilot --routes h3image:1:14 flux2:1:10 wan21:1 --modes clean quarter --photos --limit 19957
+```
+
+Use a separate prefix whenever the source checkpoint changes. `--modes cycled` consumes the mixture
+from `recursive_cycles.py`. Do not add the stress tests or generated examples to the input mixture.
+Use the `--holdout` flag with the evaluation script for independent 4klsdb confirmation.
+
+To reproduce the additional RF1 pilots and the round 6 upscaler inputs, first encode the
+supplementary 512² photo means and quarter-size training views. Restore the translator runs
+listed below before building their corresponding caches. Each route can run on its own device.
+
+```bash
+extra="dinac3 flux1 kvae30 sd35 sd15 sdxl ming qwen"
+python -I scripts/data/ar13_photos.py --sources $extra --sides 512
+python -I scripts/data/recursive_coverage.py --stages training --sources $extra
+python -I scripts/data/cache_ar13_translations.py --prefix wide --limit 2048 --extended --routes h3image:1:29 flux2:1:25 wan21:1:38 dinac3:1:40 flux1:1:41 kvae30:1:42 sd35:1:43 sd15:1:44 sdxl:1:45 ming:1:46 qwen:1:47
+python -I scripts/data/cache_ar13_translations.py --prefix wide --photos --limit 12288 --routes h3image:1:29 flux2:1:25 wan21:1:38
+python -I scripts/data/audit_translations.py --prefix wide --expected 74 --runs 29 25 38 {40..47}
+```
+
+The last check verifies 165,888 translated inputs against the actual training checkpoint
+hashes and the ordered source arrays. These count materialized views at different resolutions,
+including repeated images. The outputs and their digests live on the local training machine.
+
+#### AR13 comparisons
+
+```bash
+python -I research/ar13_recursive/evaluate.py --count 192 --routes h3image:2:1:100 h3image:4:1:100
+python -I research/ar13_recursive/evaluate.py --features --samples --routes flux2:2:1:100
+python -I research/ar13_recursive/evaluate.py --features --samples --folder confirmation --routes flux2:2:1:100:3:3
+python -I scripts/analysis/ar13_recursive/paired.py outputs/analysis/ar13_recursive/confirmation/axis_v1_1k_recursive/1000/flux2_2x_t1-3_u100-3_s917.json
+python -I scripts/analysis/ar13_recursive/scores.py flux2 h3image --count 1000 --sizes 100
+python -I scripts/analysis/ar13_recursive/alpha.py --cases qwen:1:0 ming:1:100 ay:0:500
+```
+
+Pairing requires both the stock and the new 1k replay with `--features` and the matching AR12 real feature
+array. Request features on the first evaluation. An existing result is reused as written. Use the same
+variant and seed in a control and its candidate. A dash selects the original translator or upscaler in
+an explicit route. To inspect a stress input, for example, add `:-:-:_noisy` after the model size.
+`scores.py` ranks paired translated 2× and 4× results by their geometric mean patch FID ratio.
+The `table.py` and `cohort.py` scripts format the individual and multi-source round tables respectively.
+
+The gallery takes real text-to-image outputs from the AR12 generation check. Prepare
+`outputs/analysis/ar12_taiga/generated/{flux,h3}/latents` and `generated/selected` as in
+[the generation study](../../reports/vaes/taiga_generated.md). Run `generated.py` from
+`scripts/analysis/ar13_recursive` with `--cases h3image:100:2:control h3image:100:2:candidate`
+and add other scales, sizes and sources in the same form. Run `gallery.py`, then `viewer.py`.
+Use `--label` to distinguish successive candidate sets. The gallery checks the original scene and hashes,
+then uses the public runtime on the exact same generator latent.
+
+#### AR13 input and control diagnostics
+
+`panel.py` resolves a matched control at the same scale, size, seed and split. For example, to
+collect a comparison of the round 2 candidates, run the commands below. `--controls` prints
+missing stock routes for the evaluation script. Use `--missing` for missing predictions instead.
+An explicit pair is `source:calls:size:translator:upscaler[:weights]`. It also accepts
+`--selection` with the same mapping as the package exporter.
+
+```bash
+python -I scripts/analysis/ar13_recursive/panel.py --pairs flux2:1:100:9:9 flux2:1:100:10:- h3image:1:100:13:13 h3image:1:100:14:-
+python -I scripts/analysis/ar13_recursive/panel.py --sources wan21 flux2 h3image --sizes 20 100 500 --controls
+python -I scripts/analysis/ar13_recursive/shift.py --sources h3image flux2
+python -I scripts/analysis/ar13_recursive/controls.py --cases ay:100:2:control flux2:100:2:control
+```
+
+The shift diagnostic uses real generator outputs and synthetic perturbations only at evaluation time.
+It compares the native code to the native re-encoding of its decoded RGB image. The controls diagnostic
+varies HFF and guidance on evenly spaced Axis examples with paired random starts and strict public
+checkpoint loading. HFF estimates describe texture and noise together.
+
+To simulate exporting an intermediate image, prepare the quarter-size anchors first. A relay case
+starts with stock translation and one enlargement, makes the 8-bit RGB image, then re-encodes using
+the original native VAE. Use 20M as the first upscaler for training examples and 100M for tests.
+The benchmark suffix `_relay` measures a 2× task on this saved intermediate, giving 4× in total.
+Include the cost of the first enlargement and re-encoding separately if reporting end-to-end latency.
+
+```bash
+python -I scripts/data/recursive_relay.py --split train --sources h3image flux2 wan21 --freeze
+python -I scripts/data/recursive_relay.py --split axis --sources h3image flux2 wan21
+python -I research/ar13_recursive/evaluate.py --count 192 --routes h3image:2:1:100:-:-:_relay
+```
+
+For a separate test of three complete doublings, prepare the 128² inputs with
+`python -I scripts/data/recursive_coverage.py --stages axis8 --sources h3image flux2 wan21 ay`.
+Use `holdout8` for 4klsdb. With the same decoder and CPU seed settings, an example is
+`python -I scripts/analysis/ar13_recursive/deployment.py --cases flux2:100:8:control`.
+This leaves the primary 1×, 2× and 4× comparisons unchanged.
+
+#### Choose shared checkpoints
+
+Use `scripts/analysis/ar13_recursive/family.py` to compare complete sets of EMA weights. Supply a
+JSON file mapping each translator and upscaler to an array of run numbers. JSON null denotes a
+released control. The example below tests several translators with a shared released upscaler.
+
+```json
+{"flux2_1":[null,0,3],"ay_100":[null]}
+```
+
+For a grid saved at `dev/ar13_recursive/grid.json`, list required controls and candidate
+measurements, then run the comparison. The printed routes are arguments to the unmodified
+`research/ar13_recursive/evaluate.py --count 192 --routes`. Use its default folder for controls
+and `--folder cross` for candidate combinations. Run different routes on each GPU.
+
+```bash
+python -I scripts/analysis/ar13_recursive/family.py dev/ar13_recursive/grid.json --missing stock
+python -I scripts/analysis/ar13_recursive/family.py dev/ar13_recursive/grid.json --missing trial
+python -I scripts/analysis/ar13_recursive/family.py dev/ar13_recursive/grid.json --count 192
+```
+
+The ranking enumerates choices of one shared upscaler per size. For each choice a translator
+must serve every tested size. Each native source and call count has equal weight, as does each
+enlargement. Only complete comparison grids are ranked. Report 1× changes and average differences
+in PSNR and LPIPS separately. To handle statistical ties, `--tie P` permits a translator within P
+percent of the best paired result to win on 1× patch FID, followed by LPIPS. Leave it at zero to
+get the exact empirical minimizer. The script can write a new package mapping via `--output`
+when all selections are tuned. Use `--count 1000` for full confirmation.
+
+#### Interpret AR13 swaps and generated inputs
+
+For a two-component swap table, run the following on the same split as the training screen.
+
+```bash
+python -I scripts/analysis/ar13_recursive/factorial.py --pairs flux2:1:100:3:3 h3image:1:100:7:7
+```
+
+Interaction is the measured joint patch FID ratio divided by the product of the two individual
+ratios, minus one. A negative result indicates an extra improvement from pairing the weights.
+The last two columns split the total log ratio by averaging each stage's contribution when
+it comes first and when it comes second. Supply `--missing trial` or `--missing stock` to
+list required routes. In a two-translator run, use `peer_ema` in the weights field for the
+second source. Its upscaler is a hard link to the same shared checkpoint.
+
+```bash
+python -I scripts/analysis/ar13_recursive/examples.py outputs/analysis/ar13_recursive/confirmation/axis_v1_1k_recursive/1000/h3image_2x_t1-14_u100-stock_s917.json
+python -I scripts/analysis/ar13_recursive/compare.py
+python -I scripts/analysis/ar13_recursive/stability.py --prepare h3image flux2 --cases h3image:100:2:control flux2:100:2:control
+python -I scripts/analysis/ar13_recursive/stability.py --cases h3image:100:2:candidate flux2:100:2:candidate
+python -I scripts/analysis/ar13_recursive/viewer.py
+```
+
+`examples.py` backfills the twelve stored examples for a measured route. It checks the per-image
+PSNR against the original score before accepting each image. `compare.py` indexes them in the
+synchronized crop viewer. The stability check takes the 16 AR12 generator latents at 1024² per
+source and pairs each with the native re-encoding of its own byte RGB reconstruction. Repeat the
+test with `--release` and `--label` for a different candidate. Keep the original seed for both
+calls. The excess is measured after downsampling to the input size and subtracting the decoded
+native RGB change. Treat this as a sensitivity check. Neither branch has a high-resolution target.
+
+#### Check a family on the same 1,000 images
+
+Use `--features --samples` for both the reference and candidate when running
+`research/ar13_recursive/evaluate.py`. Saving the per-image features costs about 125 MiB per
+route. `paired_panel.py` accepts the same selection file and route spelling as `panel.py`.
+It can reuse the image influences cached by `paired.py`.
+
+```bash
+python -I scripts/analysis/ar13_recursive/paired_panel.py --pairs h3image:1:100:29:35 flux2:1:100:25:35
+sources="h3image flux2 wan21 dinac3 flux1 kvae30 sd35 sd15 sdxl ming qwen ay"
+python -I scripts/analysis/ar13_recursive/paired_panel.py --selection outputs/analysis/ar13_recursive/selection.json --sources $sources --stock-translators --factors 2 4 --sizes 20 100 500 --output outputs/analysis/ar13_recursive/family_axis.json
+```
+
+The baseline is the corresponding released checkpoint at each size and call count. Supply a
+second selection with `--against` to compare two tuned families. The combined 2× and 4× number
+is the geometric mean of the per-route patch FID ratios. The script averages the derivatives
+of their logarithms for each image before computing a standard error. This keeps shared scenes,
+patches, calls, sizes and seeds paired. The result is a local sensitivity to image composition
+in percentage points. It excludes training variability and selection effects. The LPIPS tail
+count uses the per-image average difference across the selected routes. Inspect an individual
+case with `examples.py --indices` and regenerate `compare.html`.
+
+For additional 4× restoration tests, the following commands prepare 256² observations from the
+same reserved images. The relay uses one released 2× upscaler on a translated 128² input, byte
+RGB export and native re-encoding. The subsequent two passes share the candidate upscaler.
+The other tests use a mild correlated latent perturbation or JPEG quality 72.
+
+```bash
+python -I scripts/data/recursive_coverage.py --sources h3image flux2 --stages axis8
+python -I scripts/data/recursive_relay.py --split axis --test-sides 256 --sources h3image flux2
+python -I scripts/data/recursive_blind.py --sides 256 --sources h3image flux2
+```
+
+#### Diagnose artifacts and check the exported model family
+
+For the noisy native round trip at 4×, prepare 256² from the same test set. Compare
+a clean checkpoint to each restoration candidate on matched inputs, including the
+original undamaged version. For example, the following commands compare RF1 to
+the early translator fine-tunes at 2× with released U100.
+
+```bash
+python -I scripts/data/recursive_cycles.py --profiles noisy --test-sides 256 --sources h3image flux2
+python -I scripts/analysis/ar13_recursive/stress_panel.py --factors 2 --variants mild noisy --changes H3:h3image:1:100:-:-:29:- FLUX:flux2:1:100:-:-:25:-
+```
+
+Each entry supplies group, source, calls, size, reference T/U and candidate T/U.
+Use the same group for a geometric mean across sources. The adjusted patch FID
+column divides the candidate-to-reference ratio on damaged observations by the
+corresponding ratio on clean ones. Negative values indicate a larger relative
+gain on damaged inputs. PSNR and LPIPS use differences of differences.
+
+For 4× transparency tests, encode the reserved 128² inputs and run a second pass
+without replacing the predicted opacity channels. The second command below only
+precomputes inputs from the training pool. It is useful for reproducing a run with
+explicit supervision on translated transparent inputs at 4×.
+
+```bash
+python -I scripts/data/recursive_coverage.py --sources ming qwen ay --stages alpha4
+python -I scripts/data/cache_ar13_translations.py --prefix quarter --modes alpha4 --routes ming:1:46 qwen:1:47
+python -I scripts/analysis/ar13_recursive/alpha.py --recursive --cases ay:0:100 ming:1:100 qwen:1:100 ming:1:100:46:35 qwen:1:100:47:35
+```
+
+Use the diagnostic files saved next to a benchmark result to separate periodic bias
+from edge alignment. The P2, P4, P8 and P16 columns are RMS byte levels after removing
+all shorter periods and the constant component. Their squares sum to the total squared
+RMS of the mean pattern. The debiased estimate removes the contribution of an image
+paired with itself and clips negative variance estimates at zero.
+
+```bash
+python -I scripts/analysis/ar13_recursive/synthesis_grid.py outputs/analysis/ar13_recursive/trial5/axis_v1_1k_recursive/h3image_100_2_*.safetensors
+python -I scripts/analysis/ar13_recursive/check_release.py --family upscalers --output outputs/analysis/ar13_recursive/weights.json
+```
+
+For the second check, first create the 25-file stock control with `package.py --stock`.
+The check compares model configuration, conditioning projection, calibration, architecture,
+source file hash, keys, shapes and precision against that control, and reports the relative
+L2 change in exported parameters. With a manual-detail calibration, the exporter checks each
+tensor against the uncalibrated upscaler and records a hash of the parameters used by the
+default path. The verifier accepts only the declared changes inside the masked HFF projection.
+For the separate translator package use `--release outputs/exports/Steppe-Translators-AR13 --family translators`.
+Use `--partial` for a smaller experiment.
+
+#### Attribute a change and trace a public prediction
+
+`factorial.py` compares each joint pair with its two single-component swaps. The default
+reference is the matched Steppe 2.0 release. To measure what an additional joint
+training pass achieved after separate fine-tuning, supply the starting selection
+to `--against`. Use the same inputs, seed, call count, weights and upscaler size
+for all four cells. A peer translator shares one upscaler with the primary
+translator. For the peer swap against a separately trained upscaler, add the
+corresponding hard link to that upscaler's EMA, just as the coupled trainer does.
+
+```bash
+base=outputs/research/ar13_recursive/run_0070/checkpoints
+test "$base/upscaler_ema.safetensors" -ef "$base/upscaler_peer_ema.safetensors" || ln "$base/upscaler_ema.safetensors" "$base/upscaler_peer_ema.safetensors"
+mkdir -p dev/ar13_recursive
+echo '{"h3image_1":{"run":29},"flux2_1":{"run":25},"ay_100":{"run":70}}' > dev/ar13_recursive/starting9.json
+python -I scripts/analysis/ar13_recursive/factorial.py --against dev/ar13_recursive/starting9.json --pairs h3image:1:100:81:81 flux2:1:100:81:81:peer_ema --missing trial
+```
+
+Pass the missing routes to `research/ar13_recursive/evaluate.py --count 192 --folder cross --routes`,
+then drop `--missing trial`. Every marginal change is relative to the other component
+already being in place. The interaction compares the joint ratio with the product
+of the individual ratios. The last two columns split the total log change by
+averaging over the two possible orders.
+
+Use `deployment.py --features` for public comparisons. The paired analysis needs
+the 16 ordered patch feature vectors for every image. To recover missing vectors,
+repeat a case under `--folder checks/deployment`. The analysis checks the original
+model digests and scores before using these vectors. Supply explicit candidate
+cases when only some sources have a legacy route. Native refers to Steppe 1.x
+including H3 via FLUX.2. Drop `--native` for the matched Steppe 2.0 control.
+
+```bash
+out=outputs/analysis/ar13_recursive
+python -I scripts/analysis/ar13_recursive/public_deltas.py --folder trial6 --release "$out/package_trial6" --native
+python -I scripts/analysis/ar13_recursive/trace_public.py "$out/trial6/axis_v1_1k_recursive/h3image_500_4_candidate.json" --indices 323 --box 484 192 708 416 --release "$out/package_trial6"
+python -I scripts/analysis/ar13_recursive/compare.py
+```
+
+The trace decodes the native input, the translated latent and every intermediate
+upscale. It verifies the final PSNR against the original per-image result before
+saving the diagnostic. Boxes use 1024² output pixels.
+
+For seed sensitivity, first run the projection preparation described above with
+`stability.py --prepare h3image flux2`. On each of 16 square generated latents,
+`resampling.py` adds 73000 to only the translator seed, first pass seed or second
+pass seed. It compares two final decodes of the same input, including the size of
+the change after returning to the input resolution. Values are RMS byte levels.
+Small changes can indicate a more repeatable model or simply less generated detail.
+Review them alongside the fixed-seed gallery and the reconstruction scores.
+
+```bash
+python -I scripts/analysis/ar13_recursive/resampling.py --label trial6 --release "$out/package_trial6" --cases h3image:500:4:control h3image:500:4:candidate flux2:500:4:control flux2:500:4:candidate
+```
+
+#### Evaluate both splits with frozen translation
+
+For the upscaler-only selection, name the sources explicitly. A manifest
+containing only the three Ay students otherwise selects only Ay inputs.
+Use these commands to prepare the exact full-size matrix. The two route
+lists use separate folders. If a list is empty, skip its rendering command.
+Use the same `--holdout` setting for both discovery and rendering.
+
+```bash
+out=outputs/analysis/ar13_recursive
+analysis=scripts/analysis/ar13_recursive
+sources="h3image flux2 wan21 dinac3 flux1 kvae30 sd35 sd15 sdxl ming qwen ay"
+matrix=(--count 1000 --sources $sources --sizes 500 100 20 --calls 1 4 --factors 2 4)
+for split in axis holdout
+do
+    extra=()
+    if [[ "$split" == holdout ]]; then extra=(--holdout); fi
+    python -I "$analysis/panel.py" "${matrix[@]}" "${extra[@]}" --controls > "$out/stock_$split.txt"
+    python -I "$analysis/panel.py" "${matrix[@]}" "${extra[@]}" --selection "$out/selection.json" --stock-translators --missing > "$out/chosen_$split.txt"
+    for kind in stock chosen
+    do
+        mapfile -t routes < "$out/${kind}_$split.txt"
+        folder=references
+        if [[ "$kind" == chosen ]]; then folder=confirmation; fi
+        if (( ${#routes[@]} )); then
+            python -I research/ar13_recursive/evaluate.py "${extra[@]}" --count 1000 --features --samples --folder "$folder" --routes "${routes[@]}"
+        fi
+    done
+done
+```
+
+This serial example evaluates every missing route. On multiple GPUs,
+partition each route list first. The expected set is 138 release and
+138 student results per split, counting direct Ay once per size and
+scale. For restoration use H3 and FLUX.2 only, one translator call,
+and `--variants mild noisy jpeg relay` on Axis. Use mild and JPEG on
+the 4klsdb holdout with the 100M model. On clean Axis inputs repeat
+H3 and FLUX.2 with `--seeds 1279 3017` for sensitivity to the
+Gaussian draws. The primary seed is 917.
+
+#### Check the saved deployment package
+
+After the export and weight audit, pass each checkpoint through the same pinned
+runtime. A default run checks all 22 translators with each upscaler, plus the
+three direct Ay routes. It uses cropped latent regions to force non-square,
+non-window-aligned boundaries. It tests both BCHW and BC1HW translation inputs,
+two consecutive enlargements, all decoder efforts and explicit 512-pixel tiles.
+Ming and Qwen use a held-out transparent Prism layer. File inspection proves
+the precise identity of all three components. This exercise checks inference,
+opacity variance and absolute RGB differences under tiling. It does not assign
+a benchmark score. Use `--sources` to partition work between GPUs and
+`--control` to run the same checks on the stock export.
+
+```bash
+python -I scripts/analysis/ar13_recursive/integration.py --label final --stock-translators
+python -I scripts/analysis/ar13_recursive/integration.py --label reference --control
+```
+
+To reproduce the compact results from the recorded model selection, use
+`release_matrix.py`. It requires both the released and the exact selected
+checkpoints for each combination and stops if an endpoint is missing.
+Use `--selection` with a selection file or an exported manifest during the
+search. Use `--stock-translators` for the upscaler-only study. For joint training, drop that flag and supply a combined selection. The joint CSV also includes the 1× changes.
+For a checkout with the final repository tables but no local artifacts, use
+`--archive` with the same options.
+
+```bash
+python -I scripts/analysis/ar13_recursive/release_matrix.py --stock-translators --csv outputs/analysis/ar13_recursive/axis.csv
+python -I scripts/analysis/ar13_recursive/release_matrix.py --stock-translators --holdout --csv outputs/analysis/ar13_recursive/holdout.csv
+```
+
+#### Extend the training pools for artifact and standalone tests
+
+Run these after preparing the training round trips, RGB relays and screened
+photos above. The extra high-resolution means are the first 6,144 photos per
+source, in the same order as the 19,957 lower-resolution means. The script
+checks the index digest and compares the resized bytes of each full image
+against its cached half-size counterpart. Use separate source lists to run
+in parallel. Avoid two jobs producing the same destination.
+
+```bash
+more="wan21 dinac3 flux1 kvae30 sd35 sd15 sdxl ming qwen"
+python -I scripts/data/recursive_high.py --sources $more --limit 6144
+python -I scripts/data/ar13_photos.py --sources $more --sides 256
+python -I scripts/data/recursive_drift.py --sources h3image flux2 --limit 1280
+python -I scripts/data/cache_ar13_translations.py --prefix damage --modes cycled relay --limit 2048 --routes h3image:1:29 flux2:1:25 wan21:1:38
+python -I scripts/data/cache_ar13_translations.py --prefix damage --modes drift --limit 1280 --routes h3image:1:29 flux2:1:25
+python -I scripts/data/audit_translations.py --prefix damage --expected 24 --runs 29 25 38
+python -I scripts/data/audit_translations.py --prefix quarter --expected 2 --runs 46 47
+```
+
+The drift generator projects out the part of a random perturbation that
+survives a native encode-decode cycle. It uses training images only. The
+`damage` inputs contain translated cycles and relays for three sources and
+translated drift for H3 and FLUX.2. Other sources still contribute undamaged,
+mixed-scale examples in the same training runs. The held-out mild and JPEG
+stress rows stay separate, as do actual generated codes.
+
+#### Compare continuations with the same training draws
+
+Runs 0086, 0087 and 0083 begin from warmed EMA weights. The matching studies
+use the same 4,800 updates, training scenes, seeds, augmentation, replay and
+initial model states. `ablation_v17.py` changes which networks receive a
+gradient. Use the following check on the machine with the original training
+outputs and 1,000-image feature arrays.
+
+```bash
+python -I scripts/analysis/ar13_recursive/continuations.py --missing --count 192
+python -I scripts/analysis/ar13_recursive/continuations.py --missing
+python -I scripts/analysis/ar13_recursive/continuations.py --paired
+```
+
+Feed any missing paths to the regular `evaluate.py --routes` job with
+the matching count. Include `--features` for the 1,000-image set. The
+comparison checks model fingerprints, schedule, source draws and bucket
+counts before reporting 1× and the two enlargement scales. Separate means
+combining the two independent single-component updates at inference. Stop
+blocks the path from the enlargement losses into T while preserving direct
+translation supervision. A paired standard error estimates sensitivity to
+the chosen images at fixed training and inference seeds.
+
+For the restoration comparison in `recursive.html`, use the Test dropdown to
+fix the source, split, size, scale and call count. Select a translator and
+upscaler row as a reference. The clean, mild, severe, JPEG and previous-upscale
+columns now show the same change against that row. Switch from patch FID to
+PSNR or LPIPS to inspect what happens to fidelity. A dash is missing evidence.
+
+#### Inspect a virtual 16× crop
+
+After preparing Axis 1024² FLUX.2 means and the public exports, use
+the following check. Each command uses its own destination label. Preserve
+earlier labels if the weights change.
+
+```bash
+python -I scripts/analysis/ar13_recursive/zoom.py --cases native:native:200 stock:control:100
+python -I scripts/analysis/ar13_recursive/zoom.py --cases final100:upscaler:100 final500:upscaler:500 final20:upscaler:20
+python -I scripts/analysis/ar13_recursive/zoom_viewer.py
+python -I scripts/analysis/ar13_recursive/viewer.py
+```
+
+The default scene is Axis 0720. The data live in
+`outputs/analysis/ar13_recursive/zoom/flux2/0720/<label>/`, with the input
+one folder up and the comparison at `outputs/analysis/ar13_recursive/zoom.html`.
+The older `joint` path uses T0083 peer EMA and U0083 EMA. The `pilot500`
+path uses T0025 and U0037. Pass an appropriate `--release` directory to
+`zoom.py` when testing pilots. Use the same four upscaler seeds, context
+and input hash for a visual comparison. Each call keeps at most a 2048²
+input region in latent space. It doubles the resolution, decodes up to the
+inner 2048² and keeps the central 1024² as a PNG. Subsequent enlargements
+reuse latents directly. The image comparison reports the RGB RMS difference
+from the clean input over the central 1024 / scale pixels after averaging
+down. This checks drift, while the actual high-resolution detail remains
+unknown. Cropping before a pass can change the result compared with
+upscaling the whole image. The CLI also accepts an alternate `--context`
+or seed `--offset` under an independent label.
+
+#### Reproduce the frozen-translator inputs
+
+The experiments from 0128 use the published one-step translators.
+The clean, native round-trip, previous-upscale and drift inputs share
+source rows with the earlier caches. Each input carries the translator hash,
+ordered row hash and intended noise seed. Do this after the multiscale
+means, additional photos, alpha and damaged native inputs above.
+
+```bash
+all="h3image:1 flux2:1 wan21:1 dinac3:1 flux1:1 kvae30:1 sd35:1 sd15:1 sdxl:1 ming:1 qwen:1"
+anchors="h3image:1 flux2:1 wan21:1"
+python -I scripts/data/cache_ar13_translations.py --prefix base --seed 31317 --extended --limit 2048 --modes clean alpha alpha4 quarter --routes $all
+python -I scripts/data/cache_ar13_translations.py --prefix base --seed 31317 --photos --limit 12288 --modes clean quarter --routes $anchors
+python -I scripts/data/cache_ar13_translations.py --prefix base --seed 31317 --limit 2048 --modes cycled relay drift --routes h3image:1 flux2:1
+python -I scripts/data/cache_ar13_translations.py --prefix base --seed 31317 --limit 2048 --modes cycled relay --routes wan21:1
+python -I scripts/data/audit_translations.py --prefix base --stock 1 --expected 100
+python -I scripts/data/cache_ar13_translations.py --prefix basealpha --limit 4096 --modes alpha4 --routes ming:1 qwen:1
+python -I scripts/data/audit_translations.py --prefix basealpha --stock 1 --expected 2
+```
+
+On the smaller sides the cache script halves the requested limit. The
+larger `basealpha` prefix keeps all 2,048 Prism training layers available
+on the second pass. It leaves the 256 held-out alpha images untouched.
+
+#### Train on real compression between native passes
+
+The compression variant requires the first 1,536 rows of the 1024²
+training pool and the first 1,024 rows of each smaller pool. Use
+posterior means at half and quarter resolution. The clean arrays
+and target images stay intact. The generator decodes with the native
+codec, rounds to bytes, applies a JPEG export, re-encodes and
+translates with the released one-call model. With probability .5
+it shifts the JPEG grid by 0 through 15 pixels on each axis. The
+qualities are 45, 54, 62, 68, 77, 84, 90 and 96.
+
+```bash
+for source in h3image flux2 wan21
+do
+    python -I scripts/data/recursive_compression.py --source "$source" --smoke
+    python -I scripts/data/recursive_compression.py --source "$source"
+done
+python -I scripts/data/audit_translations.py --prefix repair --expected 18 --stock 1
+```
+
+Split each source with `--sizes 1024` and `--sizes 768 512` to use
+six GPUs. Run the audit after every job succeeds. The 18 translated
+arrays contain 21,504 observations. Each row points to the original
+target for the loss. Use the `repair_` sources in
+[0162](../../research/ar13_recursive/runs/run_0162.py) for the first
+and second pass only. Report JPEG quality 72 as an untrained strength
+of a trained corruption family for this variant.
+
+#### Add observed 8× and 16× tests
+
+Use repeated 2× bilinear reductions of the existing 256² views.
+Every scale keeps the original 1024² target. Preparing and encoding
+these extra views leaves the original 2× and 4× inputs unchanged.
+
+```bash
+python -I scripts/data/recursive_depth.py --prepare
+python -I scripts/data/recursive_depth.py --splits axis holdout --sources h3image flux2 wan21 ay
+python -I scripts/data/recursive_depth.py --splits training photos --sources h3image flux2 wan21 ay
+python -I scripts/data/audit_translations.py --prefix deep --stock 1 --expected 12
+python -I scripts/analysis/ar13_recursive/depth.py --smoke --routes flux2:4:1:100 flux2:8:1:100 flux2:16:1:100
+```
+
+The 4× smoke case requires identical latents to the phase renderer. Use
+`depth.py --count 1000 --features --samples --routes ...` for the longer
+chains with paired uncertainty and image examples. Use
+`depth_panel.py --runs stock 117 --size 100 --missing` to list missing
+screening paths. Supply any missing 2× and 4× entries to the phase
+evaluator. Use `depth.py` for 8× and 16× entries. Drop `--missing` to
+print a paired table. These tests start with 128² and 64² inputs.
+The separate virtual zoom starts with a full 1024² image.
+
+#### Measure error over four virtual enlargements
+
+Start with the full-size Axis posterior means and the saved AR12 generated
+latents. Each source contributes 32 equally spaced Axis rows and the 16
+square 1024² generated rows. The photo reference is the original RGB
+image. For a generated latent use its native decode. Only the original
+latent enters the translator. Each enlargement reuses the preceding
+output codes directly. Run the commands below after building the
+upscaler exports and restoring the published Steppe 2.0 and 1.x weights.
+
+```bash
+analysis=scripts/analysis/ar13_recursive
+out=outputs/analysis/ar13_recursive
+for source in h3image flux2; do
+    python -I "$analysis/zoom_panel.py" --label reference --cases "$source:200:native" "$source:20:native" "$source:500:control" "$source:100:control" "$source:20:control"
+    python -I "$analysis/zoom_panel.py" --label final --cases "$source:500:upscaler" "$source:100:upscaler" "$source:20:upscaler"
+done
+python -I "$analysis/zoom_summary.py" --output "$out/zoom_summary.json"
+python -I "$analysis/zoom_viewer.py"
+python -I "$analysis/viewer.py"
+```
+
+Each model saves five center crops on eight scenes per source. The other
+scenes retain all measurements. The viewer includes completed comparisons
+and the original city scene. Use the scene selector and arrow keys to
+inspect the same part of a scene across models and stages. The summary
+checks source hashes, random draws and context before pairing results.
+It reports the median RGB RMS relative to the original, to the first
+translation and to the preceding pass after area reduction. A small
+difference alone cannot establish that added detail is realistic.
+
+#### Exchange early and late upscaler weights
+
+The following public-loader experiment isolates the contribution of the
+last enlargement. S uses the released student and R uses its recursive
+replacement. Use the same released one-call translator and 100M student
+size throughout. The script checks both pure paths for exact agreement
+with the public API before evaluating a mixed schedule. Run one source
+at a time, or distribute sources across devices.
+
+```bash
+analysis=scripts/analysis/ar13_recursive
+out=outputs/analysis/ar13_recursive
+for source in h3image flux2; do
+    python -I "$analysis/deployment.py" --features --folder deployment --cases "$source:100:4:control" "$source:100:16:control"
+    python -I "$analysis/deployment.py" --features --folder final --cases "$source:100:4:upscaler" "$source:100:16:upscaler"
+    python -I "$analysis/handoff.py" --cases "$source:100:SR" "$source:100:RS" "$source:100:SSSR" "$source:100:RRRS"
+done
+python -I "$analysis/handoff_table.py" --cases h3image:100:4 flux2:100:4 h3image:100:16 flux2:100:16 --output "$out/handoff_axis.json"
+python -I "$analysis/viewer.py"
+```
+
+If an old deployment replay lacks patch features, use the same public
+command with `--folder checks/deployment` and `--features`. The analysis
+checks the scores before reusing these features. For a held-out comparison
+pass `--holdout` to every replay and the table command and use a distinct
+output such as `handoff_holdout.json`. A negative interaction means that
+changing both parts lowers patch FID more than adding the two separate
+effects would predict.
+
+#### Train and verify higher resolution views of the same scenes
+
+Keep the original `ayvae_scaling/4klsdb/images` payloads, the screened AR13
+1024² rows with all four native means, and the two 4klsdb holdout parquet
+shards. Run the depth preparation and the following wider translation
+cache before making the 2048² targets.
+
+```bash
+anchors="h3image:1 flux2:1 wan21:1"
+python -I scripts/data/cache_ar13_translations.py --prefix broad --seed 31317 --limit 8192 --extended --modes clean quarter --routes $anchors
+python -I scripts/data/audit_translations.py --prefix broad --expected 18 --stock 1
+python -I scripts/data/recursive_detail.py --training
+python -I scripts/data/recursive_detail.py --holdout
+python -I scripts/data/recursive_detail.py --translate h3image flux2 wan21
+python -I scripts/data/audit_translations.py --prefix large --stock 1 --expected 3
+```
+
+The training command recovers the same random crop as the multi-source
+cache and requires an exact match at 1024². Only accept sources with
+enough real pixels to downsample to 2048². It preserves the original
+image and source model digests, skips similar benchmark thumbnails
+and selects 512 eligible views from the existing 2,048-row prefix. The
+holdout command writes to `data/benchmarks/recursive_detail_4klsdb` and
+takes the first 256 eligible rows of the original held-out order. No
+training command samples this directory.
+
+The `detail_v25` trainer uses `detail_views` to redirect a specified
+fraction of photo examples at each training depth to their registered
+higher-resolution targets. Weights for all depths, the 512² final
+crop and the full-frame input convention stay fixed. These examples
+use 1024², 512², 256² or 128² native observations. Only the 1024²
+translated observations require new inference. They are frozen RF1
+predictions stored under the `large` prefix.
+
+The 2048² check is separate from both normal 1,000-image comparisons.
+It requires the public exports. Use `--prepare` once, followed by one or
+more cases per GPU. The example below compares one chain. Include the
+entire desired case list on the summary command for the live viewer.
+
+```bash
+analysis=scripts/analysis/ar13_recursive
+out=outputs/analysis/ar13_recursive
+python -I "$analysis/detail.py" --prepare
+python -I "$analysis/detail.py" --smoke --cases flux2:100:4:control
+python -I "$analysis/detail.py" --label reference --cases flux2:100:4:control
+python -I "$analysis/detail.py" --label final --cases flux2:100:4:upscaler
+python -I "$analysis/detail.py" --label final --cases flux2:100:4:upscaler --summary "$out/detail_pairs.json"
+python -I "$analysis/compare.py"
+python -I "$analysis/viewer.py"
+```
+
+Each replay uses 64 native 256² patches per full image, all 256 paired
+images for the local standard error, and the original holdout row as the
+first upscaler seed. The saved high-frequency measurements remove each
+2×2 block's mean from its RGB values. Compare the cosine of those residuals
+with the strength ratio and RMS error together. A model that invents more
+local contrast may move the ratio closer to one without recovering the
+measured pattern.
+
+The scale in each row of the 2048² table opens the same photo, scale,
+source and model size in `compare.html`. Fit or move all three images
+together. The files in `detail/real` are registered originals. The four
+example indices are positions among the 256 eligible images. The
+identity record stores their original 1k row numbers.
+
+#### Additional input mixtures for long runs
+
+The `four` prefix uses the released four-call translator for each
+opaque half-size and quarter-size training input. Prepare and verify
+all sources. For distributed preparation split the route list across
+GPUs and audit once they have all finished.
+
+```bash
+routes="h3image:4 flux2:4 wan21:4 dinac3:4 flux1:4 kvae30:4 sd35:4 sd15:4 sdxl:4 ming:4 qwen:4"
+python -I scripts/data/cache_ar13_translations.py --prefix four --seed 31317 --limit 1536 --extended --modes clean quarter --routes $routes
+python -I scripts/data/audit_translations.py --prefix four --expected 66 --stock 4
+```
+
+Use the plan's `sources` and mode overrides for the exact weights. The
+custom 4klsdb photo pool and the transparent Prism pool have their own
+source weights. The share of four-call translations within the general
+translated pool is higher than its share of all training examples.
+
+#### Measure sensitivity through four passes
+
+Use the same public sampler, frozen one-call translator and center
+geometry as for the ordinary zoom panel. Change a seed by 73,000 at
+translation or the first enlargement, then keep every other draw fixed.
+On the shared first pass the released upscaler produces both inputs for
+both consumers. On the own first pass each consumer supplies its own.
+The summary checks that the two projected RGB inputs at each shared
+intervention are byte-for-byte identical across consumers.
+
+```bash
+analysis=scripts/analysis/ar13_recursive
+out=outputs/analysis/ar13_recursive
+python -I "$analysis/propagation.py" --label reference --cases h3image:100:control flux2:100:control
+python -I "$analysis/propagation.py" --label final --cases h3image:100:upscaler flux2:100:upscaler
+python -I "$analysis/propagation.py" --label final --cases h3image:100:upscaler flux2:100:upscaler --summary "$out/propagation_pairs.json"
+python -I "$analysis/viewer.py"
+```
+
+The experiment uses 16 Axis photos and 16 generated 1024² inputs per
+source. At each scale crop the pixels corresponding to the same final
+field of view, then area-average back to 64². The final-to-initial ratio
+uses the RGB RMS between the two trajectories. A ratio above one
+indicates more variation at the scale of the original image. A random
+draw can change image content in a useful way. Evaluate fidelity and
+detail separately.
+
+#### Compare effects at matched resolution
+
+After the full 1k evaluations with per-image features and the selection
+file are ready, calculate differences in relative patch FID effects,
+preserving image pairing between models, sources and scales.
+
+```bash
+analysis=scripts/analysis/ar13_recursive
+out=outputs/analysis/ar13_recursive
+python -I "$analysis/interactions.py" --selection "$out/selection.json" --output "$out/interactions_axis.json"
+python -I "$analysis/interactions.py" --selection "$out/selection.json" --holdout --output "$out/interactions_holdout.json"
+python -I "$analysis/interactions.py" --selection "$out/selection.json" --sources h3image flux2 wan21 --calls 1 --factors 2 4 8 16 --output "$out/interactions_depth.json"
+```
+
+Each interaction is a ratio of candidate-to-stock patch FID ratios.
+A negative percentage indicates a larger improvement in the first
+named condition. Fidelity interactions are differences of changes.
+Direct Ay and translation start from the same source pixels but
+different codecs. The 4× and 2× conditions have different input
+resolutions. Use the separate handoff test to isolate the influence
+of changing one stage's weights with a shared input.
+
+#### Inspect single-image failures
+
+`strata.py` pairs saved per-image errors with the same released
+translator, upscaler size, seed, input and magnification. To see one
+image's average result across three sources, use a single invocation
+with `--pool-sources`. The threshold for the adverse group is a .02
+increase in AlexNet LPIPS, after averaging sources.
+
+```bash
+analysis=scripts/analysis/ar13_recursive
+scores=outputs/analysis/ar13_recursive/confirmation/axis_v1_1k_recursive/1000
+paths=("$scores"/{h3image,flux2,wan21}_4x_t1-stock_u20-167_s917.json)
+python -I "$analysis/strata.py" --pool-sources --frequency "${paths[@]}"
+python -I "$analysis/strata.py" --pool-sources --examples --limit 3 "${paths[@]}"
+```
+
+The last invocation prints a command for `examples.py`. Run that
+command and regenerate `compare.html` with `compare.py`. Every new
+example is checked against the original score. The default groups
+rank the 1,000 references by target gradient. `--frequency` adds
+deciles ranked by the ratio of raw Immerkaer estimates in the 1024²
+reference and its 512² or 256² input, adding .1 byte levels to both
+terms. This signal measures the relative amount of fine structure.
+Its value also depends on resampling and noise. Cache the reference
+estimates under `texture_profiles` and check the RGB digests on reuse.
+
+#### Inspect the alignment of fine texture
+
+Use `local_texture.py` on the same saved Axis images from both endpoints.
+It checks each file against the stored per-image PSNR. If a record lacks
+the default examples, run `examples.py` with that record as its argument
+to re-render just those frames. The following panels use released RF1
+translation with no HFF label.
+
+```bash
+out=outputs/analysis/ar13_recursive
+split=axis_v1_1k_recursive/1000
+python -I scripts/analysis/ar13_recursive/local_texture.py \
+    "$out"/references/$split/{h3image,flux2}_4x_t1-stock_u{20,100,500}-stock_s917.json \
+    "$out"/confirmation/$split/{h3image,flux2,wan21}_{2,4}x_t1-stock_u{20-158,100-155,500-154}_s917.json \
+    --output "$out/texture18_initial.json"
+```
+
+Each 32² tile covers the same original pixels at all three scales.
+Compute the RMS of luma minus its 3×3 mean at native resolution and
+after one and two box reductions. Select the busiest and quietest
+quartiles by the original image at each scale. Compare the ratio of
+mean contrast in busy tiles, cosine agreement of the corresponding
+high-frequency samples, absolute local contrast error across all
+tiles and the strength of texture in quiet tiles. The 12 saved
+frames form a small visual diagnostic. Use all registered 2048²
+photos in `detail.py` and `--texture` with `recovery.py` for larger
+tests. The primary patch FID protocol stays the same.
+
+#### Attribute the error that survives one more pass
+
+Use the [recovery comparison](../../scripts/analysis/ar13_recursive/recovery.py)
+after packaging an upscaler. It supplies paired **512²** observations
+to both consumers, with released RF1 translation and High throughout.
+The common reference input is a direct Ay encoding. The alternatives
+are a translated 512² observation and two enlargements from 256²,
+one produced by each model. When starting with Ay there is no
+translation. Every final step receives the same noise with seed
+100,000 plus the image index. On a 4× path these draws match the
+public deployment replay. The isolated replacement with translation
+uses that same final draw so every 512² input has a common control.
+
+```bash
+analysis=scripts/analysis/ar13_recursive
+out=outputs/analysis/ar13_recursive
+cases="h3image:100 flux2:100 ay:100"
+python -I "$analysis/recovery.py" --texture --smoke --cases $cases
+python -I "$analysis/recovery.py" --texture --cases $cases
+python -I "$analysis/recovery.py" --texture --cases $cases --summary "$out/recovery_final_axis_1000.json"
+python -I "$analysis/viewer.py"
+```
+
+Distribute individual cases across devices for the rendering step.
+Use the same `--label`, `--release`, `--count` and optional `--holdout`
+on the summary command. Use separate summary paths per split and
+label. The summary checks per-image 4× PSNR wherever the corresponding
+public replay or mixed schedule exists. The `verified` field gives
+the number of these paths. Inputs are evenly spaced in the original
+order for `--count 100` or `--count 200`. Use the default 1,000 for
+the primary result.
+
+For each model, the gap is the change in its result relative to its
+own clean path. Average the final output over 2×2 blocks to measure
+this gap at 512². The error column compares to that same downsampling
+of the true original. The high decile ranks the **decoded input**
+gap before either final enlargement. Report detail error at 1024²
+and PSNR as well, since a model can reduce sensitivity by removing
+texture.
+
+#### Recover calibration parents
+
+The upscaler export in `outputs/exports/Steppe-AyVAE-Recursive`
+records the SHA-256 of the native training checkpoint. A model
+calibrated with `calibration_v22` also records the parent run, weight
+label, SHA-256 and the HFF projection tensors that may change.
+`artifacts.py` includes both native checkpoints in the research
+copy so the null-HFF identity check can be repeated after restoration.
+Use `--only exports` for inference or omit it to recover both forms.
+Use the exact manifest digest and checkpoint prefix from the matching
+result report. Do not mix translator and upscaler export directories.
+
+#### Verify the selected AR13 weights
+
+The [upscaler report](../../reports/ayvae/recursive.md) lists the pinned
+R2 prefixes and SHA-256 digests. Restore the calibrated inference files
+to `outputs/exports/Steppe-AyVAE-Recursive/` and the pre-calibration
+copies to `outputs/exports/Steppe-AyVAE-Recursive-R19/`. Use the
+[component report](../../reports/ayvae/recursive_components.md) for
+the optional translators. The recommended path keeps released translation.
+
+```bash
+analysis=scripts/analysis/ar13_recursive
+out=outputs/analysis/ar13_recursive
+python -I "$analysis/check_release.py" --family upscalers --output "$out/weights.json"
+python -I "$analysis/bundle.py"
+python -I "$analysis/integration.py" --control --label reference
+python -I "$analysis/integration.py" --stock-translators --label final
+```
+
+The bundle contains three weights, the manifest, a usage example and
+SHA-256 sums. The integration test runs the public loader with all
+22 one-call and four-call translators plus direct Ay, two doublings
+and all three decoder efforts on rectangular inputs. Use the Axis
+and reserved Prism caches. Compare full decoding to 512-pixel tiles.
+
+For a repeat of the slider checks, first render the references and
+the calibrated candidates. The label convention during the search
+was `manual` plus the calibration run number. A new render can use
+one shared label for the selected family.
+
+```bash
+for size in 500 100 20; do
+    for source in ay h3image flux2; do
+        for scale in 2 4; do
+            test_case="$source:$size:$scale"
+            python -I "$analysis/controls.py" --label reference --cases "$test_case:control"
+            python -I "$analysis/controls.py" --label final --cases "$test_case:upscaler"
+        done
+    done
+done
+python -I "$analysis/qualification.py" --parts controls integration --control-label final
+```
+
+On the original training machine, `qualification.py` also has the
+two per-image evaluation files per calibration and its parent.
+Use the following command to check the serializations, both aggregate
+FIDs, PSNR, LPIPS and every array of per-image measurements. It reads
+the original per-run slider labels unless `--control-label` is supplied.
+
+```bash
+python -I "$analysis/qualification.py" --output "$out/qualification.json"
+```
+
+#### Inspect the selected models without retraining
+
+The repository archives training summaries, evaluation rows and
+diagnostics. The full 1,000-image quality results use the automatic
+path of 0162, 0165 and 0167. The calibrated weights are linked by
+the hashes of their shared default parameters. The viewer and
+comparison tools prefer `selection_r19.json` for these measurements.
+Use `selection.json` for the calibrated inference exports.
+
+```bash
+analysis=scripts/analysis/ar13_recursive
+python -I "$analysis/ledger.py" --archive
+python -I "$analysis/viewer.py" --archive
+python -I "$analysis/release_matrix.py" --archive --stock-translators \
+    --calls 1 --sources h3image flux2 wan21 ay
+python -I "$analysis/release_matrix.py" --archive --stock-translators --count 192 --calls 1
+python -I "$analysis/release_matrix.py" --archive --stock-translators --count 192 \
+    --calls 4 --sources h3image flux2 wan21
+```
+
+Open `outputs/analysis/ar13_recursive/archived.html` for the numeric
+dashboard. Rebuilding the images requires the original examples or
+another render. The original machine also provides a separate ZIP
+with the viewer and selected images. Extract it as a directory and
+open `recursive.html`. The image subset contains Axis rows 0000,
+0323, 0713 and 0995 for each included path. In Research mode,
+FLUX.2 4× also includes rows 0263, 0437 and 0572 when the extra
+renders are available. They reproduce the three largest per-image
+LPIPS regressions for 20M across the three sources. The 16× center zoom
+uses FLUX.2 row 0720, starting at 1024² and preserving 2048² of
+working context. A generated image is eligible when both output
+sides are at most 4096 pixels. With the AR12 samples that gives 40
+scenes per generator at 2× and 16 at 4×.
+
+```bash
+out=outputs/analysis/ar13_recursive
+for source in h3image flux2; do
+    python -I "$analysis/generated.py" --cases "$source:100:2:control" "$source:100:4:control"
+    python -I "$analysis/generated.py" --label final --cases "$source:100:2:upscaler" "$source:100:4:upscaler"
+done
+python -I "$analysis/generated_pairs.py" --output "$out/generated_pairs.json" \
+    --cases h3image:100:2 h3image:100:4 flux2:100:2 flux2:100:4
+python -I "$analysis/zoom.py" --cases native:native:200 stock:control:100 stock20:control:20 stock500:control:500 \
+    final500:upscaler:500 final100:upscaler:100 final20:upscaler:20
+python -I "$analysis/zoom_viewer.py"
+python -I "$analysis/gallery.py"
+python -I "$analysis/compare.py"
+python -I "$analysis/viewer.py"
+python -I "$analysis/review.py"
+```
+
+The final review command expects the full-resolution benchmark PNGs
+for the selected and reference routes. Generate them with `--samples`
+on the original research evaluation or rerender the missing rows
+with `examples.py`. The review command checks the ZIP inventory
+and CRCs. It writes `outputs/exports/ar13_recursive_review.zip`.
+To add the texture examples before running the viewer commands, use
+
+```bash
+split=axis_v1_1k_recursive/1000
+python -I "$analysis/examples.py" \
+    "$out/references/$split"/flux2_4x_t1-stock_u{20,100,500}-stock_s917.json \
+    "$out/confirmation/$split"/flux2_4x_t1-stock_u{20-167,100-165,500-162}_s917.json \
+    --indices 263 572 437
+```
+
+#### Reproduce the final AR13 public sampling comparisons
+
+Restore the selected upscalers and prepare the released translator,
+upscaler and native controls as above. Use the Axis and disjoint 4klsdb
+caches. The public sampler uses CPU noise. To compare with the frozen
+research results, use the matching stock row within each sampler.
+
+```bash
+analysis=scripts/analysis/ar13_recursive
+out=outputs/analysis/ar13_recursive
+release=outputs/exports/Steppe-AyVAE-Recursive
+for source in h3image flux2; do
+    python -I "$analysis/deployment.py" --features --release "$release" --cases \
+        "$source":200:{2,4}:native "$source":100:{2,4}:control
+    python -I "$analysis/deployment.py" --features --folder final --release "$release" \
+        --cases "$source":100:{2,4}:upscaler
+done
+python -I "$analysis/deployment.py" --features --release "$release" --cases flux2:500:{2,4}:control
+python -I "$analysis/deployment.py" --features --folder final --release "$release" --cases flux2:500:{2,4}:upscaler
+python -I "$analysis/public_panel.py" --native
+python -I "$analysis/public_deltas.py" --output "$out/final_sensitivity.json"
+python -I "$analysis/public_deltas.py" --native --output "$out/final_legacy.json"
+python -I "$analysis/deployment.py" --features --holdout --release "$release" --cases flux2:100:4:control
+python -I "$analysis/deployment.py" --features --holdout --folder final --release "$release" --cases flux2:100:4:upscaler
+python -I "$analysis/public_panel.py" --holdout
+python -I "$analysis/public_deltas.py" --holdout --output "$out/final_holdout_sensitivity.json"
+```
+
+Existing destinations are reused. If earlier controls omitted features,
+repeat those cases with `--folder checks/deployment --features`. The
+sensitivity script checks the paired rerun against the original before
+using its features.

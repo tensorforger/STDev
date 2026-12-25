@@ -45,6 +45,7 @@ Editing rules:
 | KVAE 3.0 2D → Ay RGB translation | trained | Axis v1 1k 1024², corrected four-step zero-start null HFF, compact EMA / raw patch FID 0.4794 / 0.4863 vs native 1.6984. | R2 `ayvae_kvae30_v1/{final,raw}.safetensors` | [RGB series](reports/ayvae/rgb_translators.md) |
 | dinac3_96 → Ay RGB translation | trained | Axis v1 1k 1024², corrected four-step zero-start null HFF, compact EMA / raw patch FID 3.0606 / 3.0766 vs native 0.6835. | R2 `ayvae_dinac3_v1/{final,raw}.safetensors` | [RGB series](reports/ayvae/rgb_translators.md) |
 | AyVAE compact translator release pairs | trained | Axis v1 1k 1024², EMA, null HFF, corrected 4 vs 1 call, RGB noise 1 and alpha noise 0. Median relative patch FID increase with distillation 6.3% High and 6.4% Medium. One-step High beats native patch FID on 8 of 11 sources, Medium on 6. | R2 base prefixes and `_rf4` siblings, each with `final.safetensors` and `raw.safetensors` | [Benchmarks and keys](reports/ayvae/translator_release.md) |
+| Steppe-AyVAE-Recursive 500M / 100M / 20M | trained | Axis v1 1k 1024², EMA 0162 / 0165 / 0167, released RF1, one step per doubling, High, guidance 1, null HFF. Geometric mean patch FID over H3, FLUX.2 and Wan 2.1 at 2× is 2.436 / 2.636 / 3.127 vs Steppe 2.0 3.371 / 3.349 / 4.384. At 4× it is 6.968 / 7.429 / 9.168 vs 13.621 / 13.102 / 17.380. | R2 `ar13_recursive_upscalers_20261225` with manual detail EMAs 0179 / 0176 / 0177 | [Recursive upscalers](reports/ayvae/recursive.md) |
 | Taiga v1 · MiniMax-H3-Image decoder | trained | Axis v1 1k 1024², native means, BF16, no HFF, seed 917, RTX 5090 CUDA graphs. High 0188 EMA 2 calls (shift 2/3, correction 0.66, noise 1), Medium 0194 raw single call (noise 1), Low 0192 EMA direct. Patch FID 1.0694 / 1.1572 / 4.5290 at 95.48 / 23.16 / 0.230 ms vs stock 2.4689 at 45.87 ms. | R2 `taiga_h3_v1_{high,medium,low}` | [Taiga v1](reports/vaes/taiga.md) |
 | Taiga v1 · FLUX.2 decoder | trained | Axis v1 1k 1024², native means, BF16, no HFF, seed 917, RTX 5090 CUDA graphs. Raw High 0189 and Medium 0191 use 3 calls (shift 5/6, correction 0.40 / 0.55, noise 0.75 / 0.3), raw Low 0193 direct. Patch FID 0.3444 / 0.3675 / 4.0099 at 316.21 / 113.40 / 0.146 ms vs stock 0.7128 at 173.19 ms. | R2 `taiga_flux_v1_{high,medium,low}` | [Taiga v1](reports/vaes/taiga.md) |
 | AR09 local RGB VAE (8×, 32 channels) | research | Axis v1 1k roundtrip (1024², posterior means, no HFF), 30-minute fine-tunes 0103 and 0111 mean patch_fid 0.2788, PSNR 38.30 dB (FLUX.2 full 0.7150 / 36.57, small decoder 0.6811 / 36.53) | none published | [paired conversions and evaluation](reports/vaes/ar09_vae.md) |
@@ -512,3 +513,14 @@ on H3 are 1.069 / 1.157 / 4.529 at 95.48 / 23.16 / 0.230 ms vs native 2.469 at 4
 Start with Medium. Use High for best patch FID and Low for previews. A second 1,000 photos confirmed the ordering.
 FLUX.2 Medium trails stock on whole-image FID. Direct H3 samples can amplify grain. Recheck those tradeoffs on new
 encoders. [Selections](reports/vaes/taiga.md) · [Recipe](reports/vaes/taiga_recipe.md) · [Log](research/ar12_taiga/log.md#final-recipe).
+
+### 35. AR13 · Steppe-AyVAE-Recursive (2026-12-24–25, 8× RTX 5090)
+
+Keep AyVAE frozen. After testing all 11 translator pairs, retain the released translators and train the one-step
+upscalers on their errors and on the students’ own outputs. Supervise the first, second and third enlargement
+on 80%, 14% and 6% of updates. A small fraction of compressed native round trips improves JPEG recovery.
+
+Axis v1 1k at 1024², released RF1 for H3, FLUX.2 and Wan 2.1, EMA, High, null HFF, guidance 1.
+Against the same Steppe 2.0 sizes, geometric mean patch FID falls 27.7% / 21.3% / 28.7% at 2× and
+48.8% / 43.3% / 47.3% at 4× for 500M / 100M / 20M. Prefer 500M for quality. Severe H3 noise remains difficult.
+[Results and weights](reports/ayvae/recursive.md) · [Component tests](reports/ayvae/recursive_components.md) · [Recipe](research/ar13_recursive/log.md#final-recipe).
